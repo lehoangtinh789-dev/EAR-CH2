@@ -6827,6 +6827,18 @@
       }, { passive:true });
     })();
 
+    // Chỉ cho phép một menu chọn nhanh dấu hiệu sinh tồn mở tại một thời điểm.
+    // Khi mở menu mới, tự động đóng tất cả menu còn lại.
+    document.addEventListener('toggle', (event) => {
+      const openedMenu = event.target;
+      if (!(openedMenu instanceof HTMLDetailsElement) ||
+          !openedMenu.classList.contains('vital-quick-select') ||
+          !openedMenu.open) return;
+      document.querySelectorAll('details.vital-quick-select[open]').forEach(menu => {
+        if (menu !== openedMenu) menu.open = false;
+      });
+    }, true);
+
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
     applyRecordLockUI();
     startMedicationReminderMonitor();
