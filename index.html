@@ -74,6 +74,19 @@
       background: #475569;
     }
 
+    .airway-notes-dropdown > summary::-webkit-details-marker { display:none; }
+    .airway-notes-dropdown[open] > summary .airway-dropdown-chevron { transform:rotate(180deg); }
+    .airway-notes-dropdown > summary:focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }
+    body.light-mode .airway-notes-dropdown { background:#fff !important; border-color:#cbd5e1 !important; }
+    body.light-mode .airway-notes-dropdown > summary { color:#1e293b !important; }
+    body.light-mode .airway-notes-dropdown > summary > svg { color:#475569 !important; }
+    body.light-mode .airway-notes-dropdown > div { border-color:#cbd5e1 !important; }
+    @media print {
+      .airway-notes-dropdown { display:block !important; }
+      .airway-notes-dropdown > summary { display:none !important; }
+      .airway-notes-dropdown > div { display:grid !important; }
+    }
+
     /* Định dạng riêng cho chế độ In / Xuất PDF chuẩn bệnh án */
     @media print {
       html, body {
@@ -1404,40 +1417,48 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
-            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
-                <input id="airway-check-peripheral" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
-                <span>Vị trí đặt tĩnh mạch ngoại biên</span>
-              </label>
-              <input id="airway-note-peripheral" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
-                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+          <details id="airway-notes-dropdown" class="airway-notes-dropdown mt-2 rounded-xl border border-slate-700 bg-slate-900/50">
+            <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm font-bold text-slate-200">
+              <span class="flex items-center gap-2">
+                <span>Đường truyền & lưu ý khác</span>
+              </span>
+              <svg class="airway-dropdown-chevron h-4 w-4 shrink-0 transition-transform" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
+            </summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 border-t border-slate-700 p-2">
+              <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                  <input id="airway-check-peripheral" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                  <span>Vị trí đặt tĩnh mạch ngoại biên</span>
+                </label>
+                <input id="airway-note-peripheral" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                  class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                  <input id="airway-check-central" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                  <span>Vị trí đặt tĩnh mạch trung tâm</span>
+                </label>
+                <input id="airway-note-central" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                  class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                  <input id="airway-check-arterial" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                  <span>Vị trí đặt động mạch xâm lấn</span>
+                </label>
+                <input id="airway-note-arterial" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
+                  class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
+                <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
+                  <input id="airway-check-other" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
+                  <span>Diễn biến và lưu ý khác</span>
+                </label>
+                <input id="airway-notes" type="text" placeholder="Nhập diễn biến / lưu ý khác..." onchange="saveVentAndNotes()"
+                  class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
             </div>
-            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
-                <input id="airway-check-central" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
-                <span>Vị trí đặt tĩnh mạch trung tâm</span>
-              </label>
-              <input id="airway-note-central" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
-                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
-                <input id="airway-check-arterial" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
-                <span>Vị trí đặt động mạch xâm lấn</span>
-              </label>
-              <input id="airway-note-arterial" type="text" placeholder="Nhập vị trí..." onchange="saveVentAndNotes()"
-                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-            <div class="airway-note-option rounded-lg border border-slate-700 bg-slate-900/70 p-2 min-w-0">
-              <label class="flex items-start gap-2 text-[11px] font-semibold text-slate-200">
-                <input id="airway-check-other" type="checkbox" onchange="saveVentAndNotes()" class="accent-sky-500 mt-0.5 shrink-0" />
-                <span>Diễn biến và lưu ý khác</span>
-              </label>
-              <input id="airway-notes" type="text" placeholder="Nhập diễn biến / lưu ý khác..." onchange="saveVentAndNotes()"
-                class="mt-1.5 w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-          </div>
+          </details>
         </div>
       </section>
 
@@ -5935,91 +5956,6 @@
 
       const durationsText = `TG Gây mê: ${document.getElementById('duration-anes').textContent} | TG Phẫu thuật: ${document.getElementById('duration-surg').textContent}`;
 
-      // Chỉ viết tắt tên thuốc/dịch trong dải hiển thị của file xuất phiếu;
-      // dữ liệu gốc và tên thuốc trong phần nhập liệu vẫn được giữ nguyên.
-      const printDrugAbbreviations = [
-        // Tên đầy đủ dài/biến thể phải đứng trước tên ngắn để tránh thay thế một phần.
-        ['Ampicillin / Sulbactam (Unasyn)', 'Ampi-Sul'],
-        ['Amoxicillin / Clavulanate (Augmentin)', 'Amox-Clav'],
-        ['Piperacillin / Tazobactam (Tazocin)', 'Pip-Tazo'],
-        ['Metronidazole (Flagyl)', 'Metro / Flagyl'],
-        ['Teicoplanin (Targocid)', 'Teico'],
-        ['Imipenem / Cilastatin', 'Imi'],
-        ['Rocuronium truyền', 'Rocu BTĐ'],
-        ['Huyết tương tươi đông lạnh (FFP)', 'FFP / HTTĐL'],
-        ['Huyết tương tươi (FFP)', 'FFP / HTTĐL'],
-        ['Hồng cầu lắng (PRBC)', 'PRBC / HCL'],
-        ['Tiểu cầu đậm đặc / gạn tách (PLT)', 'PLT / TC'],
-        ['Kết tủa lạnh (Cryoprecipitate)', 'Cryo / KTL'],
-        ['Dung dịch Acid Amin (Alvesin / Morihepamin)', 'AA / Đạm'],
-        ['Nhũ tương Lipid (Intralipid / SMOFlipid)', 'Lipid / Béo'],
-        ['Gelofusine / Succinylated Gelatin', 'Gelo / Colloid'],
-        ['HES 130/0.4 (Voluven / Volulyte)', 'HES / Volu'],
-        ['Ringer Acetate / Plasma-Lyte', 'RA / PL'],
-        ['Ringerfundin (B. Braun)', 'RF / Ringerfundin'],
-        ['Glucose 5% + NaCl 0.9% (D5NS)', 'G5/NaCl'],
-        ['Natri Bicarbonate 4.2% / 8.4%', 'NaHCO3 8.4%'],
-        ['Natri Bicarbonate 1.4%', 'NaHCO3 1.4%'],
-        ['Glucose 20% / 30%', 'G20% / G30%'],
-        ['Propofol TCI', 'Prop TCI'],
-        ['Ringer Lactate', 'RL'],
-        ['Cefazolin', 'Cefaz / K1'],
-        ['Cefuroxime', 'Cefur / K2'],
-        ['Ceftriaxone', 'Ceftri / K3'],
-        ['Cefotaxime', 'Cefotax'],
-        ['Ceftazidime', 'Ceftaz'],
-        ['Cefepime', 'Cefep'],
-        ['Gentamicin', 'Genta'],
-        ['Vancomycin', 'Vanco'],
-        ['Ciprofloxacin', 'Cipro'],
-        ['Levofloxacin', 'Levo'],
-        ['Meropenem', 'Mero'],
-        ['Clindamycin', 'Clinda'],
-        ['Dexmedetomidine', 'Dex'],
-        ['Phenylephrine', 'Phe'],
-        ['Succinylcholine', 'Sux'],
-        ['Neostigmine', 'Neo'],
-        ['Ondansetron', 'Ondan'],
-        ['Paracetamol', 'Para'],
-        ['Noradrenaline', 'Nora'],
-        ['Rocuronium', 'Rocu'],
-        ['Atracurium', 'Atra'],
-        ['Sufentanil', 'Suf'],
-        ['Etomidate', 'Eto'],
-        ['Ketamine', 'Ket'],
-        ['Fentanyl', 'Fent'],
-        ['Morphine', 'Mor'],
-        ['Ephedrine', 'Eph'],
-        ['Atropine', 'Atro'],
-        ['Midazolam', 'Mida'],
-        ['Sugammadex', 'Suga'],
-        ['Lidocaine 2%', 'Lido'],
-        ['Propofol', 'Prop'],
-        ['Remifentanil', 'Remi'],
-        ['Dobutamine', 'Dobu'],
-        ['Sevoflurane', 'Sevo'],
-        ['Desflurane', 'Des'],
-        ['NaCl 0.45%', 'NaCl 0.45%'],
-        ['NaCl 0.9%', 'NaCl'],
-        ['NaCl 3%', 'NaCl 3%'],
-        ['Glucolyte-2', 'Gluco-2 / GL2'],
-        ['Glucose 10%', 'G10%'],
-        ['Glucose 5%', 'G5%'],
-        ['Mannitol 20%', 'Manni 20%'],
-        ['Albumin 20%', 'Alb 20%'],
-        ['Albumin 5%', 'Alb 5%'],
-        ['Hồng cầu rửa', 'HCR'],
-        ['Máu toàn phần', 'MTP / WB']
-      ];
-      const abbreviatePrintDrugNames = value => {
-        let result = String(value ?? '');
-        printDrugAbbreviations.forEach(([fullName, shortName]) => {
-          const pattern = fullName.trim().split(/\s+/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
-          result = result.replace(new RegExp(pattern, 'gi'), shortName);
-        });
-        return result;
-      };
-
       // Gom toàn bộ Thuốc tiêm, Truyền liên tục & Dịch truyền theo từng cột thời gian
       const allSlotItems = Array.from({ length: state.slots.length }, () => []);
 
@@ -6083,8 +6019,36 @@
         pageStart = pageEnd > pageStart ? pageEnd : pageStart + 1;
       }
 
+      // Bỏ hẳn trang theo dõi nếu toàn bộ khoảng thời gian của trang
+      // không có dữ liệu được nhập ở bất kỳ nhóm nào.
+      // Không chỉ kiểm tra biểu đồ: rSO₂/CVP/nhiệt độ, máy thở, thuốc/dịch
+      // hoặc mốc sự kiện riêng vẫn đủ điều kiện giữ lại trang.
+      const hasRecordedValue = value =>
+        value !== null && value !== undefined && String(value).trim() !== '';
+      const pageHasAnyData = range => {
+        const pageSlots = state.slots.slice(range.startIdx, range.endIdx + 1);
+        const hasVitals = pageSlots.some(slot =>
+          ['sbp', 'dbp', 'hr', 'spo2', 'etco2', 'mac',
+           'rso2', 'cvp', 'temperature',
+           'vt', 'rr', 'pi', 'peep', 'fio2']
+            .some(key => hasRecordedValue(slot[key]))
+        );
+        const hasMedicationOrFluid = allSlotItems
+          .slice(range.startIdx, range.endIdx + 1)
+          .some(items => items.length > 0);
+        const startOffset = Number(state.slots[range.startIdx]?.minuteOffset ?? range.startIdx * (parseInt(state.timeStep, 10) || 5));
+        const endOffset = Number(state.slots[range.endIdx]?.minuteOffset ?? range.endIdx * (parseInt(state.timeStep, 10) || 5));
+        const stepMinutes = parseInt(state.timeStep, 10) || 5;
+        const hasEvent = (state.events || []).some(ev => {
+          const offset = Number(ev.minuteOffset ?? state.slots[ev.slotIndex]?.minuteOffset ?? ev.slotIndex * stepMinutes);
+          return offset >= startOffset && offset <= endOffset;
+        });
+        return hasVitals || hasMedicationOrFluid || hasEvent;
+      };
+      const nonEmptyPageRanges = pageRanges.filter(pageHasAnyData);
+
       const pagesContainer = document.getElementById('print-monitoring-pages');
-      pagesContainer.innerHTML = pageRanges.map((range, pageIdx) => {
+      pagesContainer.innerHTML = nonEmptyPageRanges.map((range, pageIdx) => {
         const offscreenCanvas = document.createElement('canvas');
         drawVitalsChart(offscreenCanvas, true, range);
         const chartDataUrl = offscreenCanvas.toDataURL('image/png');
@@ -6126,7 +6090,7 @@
           // gọn trong cùng trang in, không bị tách riêng sang trang kế tiếp.
           const maxMedsInOneColumn = Math.max(1, ...pageSlotItems.map(items => items.length));
           const maxMedTextLength = Math.max(1, ...pageSlotItems.flat().map(it =>
-            String(abbreviatePrintDrugNames(it.text) + (it.time ? ` (${it.time})` : '')).length
+            String(String(it.text ?? '') + (it.time ? ` (${it.time})` : '')).length
           ));
           let medFontSize = 7;
           if (maxMedsInOneColumn >= 4) medFontSize = 6.5;
@@ -6152,7 +6116,7 @@
                           : it.type === 'inf-stop'
                             ? 'bg-rose-50 text-rose-950 border-rose-300'
                             : 'bg-amber-50 text-slate-950 border-amber-300';
-                      return `<div style="font-size:${medFontSize}px;line-height:${medLineHeight};padding:${medVerticalPadding} 2px;margin-bottom:1px" class="${badgeStyle} border rounded break-words font-medium">${escapeHtmlAttr(abbreviatePrintDrugNames(it.text) + exactNote)}</div>`;
+                      return `<div style="font-size:${medFontSize}px;line-height:${medLineHeight};padding:${medVerticalPadding} 2px;margin-bottom:1px" class="${badgeStyle} border rounded break-words font-medium">${escapeHtmlAttr(String(it.text ?? '') + exactNote)}</div>`;
                     }).join('')
                   : `<span class="text-slate-300 text-center">-</span>`
                 }
@@ -6174,7 +6138,7 @@
         const miniHeaderHtml = pageIdx > 0 ? `
           <div class="flex justify-between items-center border-b border-black pb-1 mb-2 text-[11px]">
             <span><strong>PHIẾU THEO DÕI GÂY MÊ (Tiếp theo)</strong> — BN: <strong class="uppercase">${escapeHtmlAttr(p.name || '---')}</strong> (Mã BN: <strong>${escapeHtmlAttr(p.id || '---')}</strong>)</span>
-            <span class="font-mono font-bold">Trang theo dõi ${pageIdx + 1}/${pageRanges.length} (${startLabel} – ${endLabel})</span>
+            <span class="font-mono font-bold">Trang theo dõi ${pageIdx + 1}/${nonEmptyPageRanges.length} (${startLabel} – ${endLabel})</span>
           </div>
         ` : '';
 
@@ -6183,7 +6147,7 @@
             ${miniHeaderHtml}
             <div class="flex justify-between text-[11px] font-bold mb-1">
               <span>BIỂU ĐỒ THEO DÕI SINH HIỆU [${startLabel} – ${endLabel}] ${chartLegend}</span>
-              <span>${pageIdx === 0 ? durationsText : `Trang ${pageIdx + 1}/${pageRanges.length}`}</span>
+              <span>${pageIdx === 0 ? durationsText : `Trang ${pageIdx + 1}/${nonEmptyPageRanges.length}`}</span>
             </div>
             <img src="${chartDataUrl}" alt="Biểu đồ sinh hiệu trang ${pageIdx + 1}" style="height:${Number(state.yAxisStep) === 10 ? 245 : 200}px" class="w-full ${Number(state.yAxisStep) === 10 ? 'object-fill' : 'h-[200px] object-contain'} border border-slate-300" />
             ${buildAdditionalVitalsStripHtml(range, true)}
