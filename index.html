@@ -919,6 +919,26 @@
     body.light-mode #app-workspace button[class*="bg-violet-"]:hover { background:#f8fafc !important; }
 
 
+    /* iPhone: ẩn thanh tiêu đề và dải liều khi mở hộp Hồ sơ để modal có toàn bộ chiều cao màn hình. */
+    @media screen and (max-width: 820px) {
+      body.archive-modal-open #app-workspace > header {
+        display: none !important;
+      }
+      body.archive-modal-open #archive-modal {
+        z-index: 130 !important;
+        align-items: flex-start !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        padding-top: calc(12px + env(safe-area-inset-top)) !important;
+        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+      }
+      body.archive-modal-open #archive-modal > div {
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
     /* Universal input/confirm modal */
     #universal-input-modal { z-index: 120; }
     #universal-input-modal .universal-panel { max-height: min(88dvh, 760px); overflow:auto; }
@@ -3071,11 +3091,11 @@
       if (search) search.value = '';
       renderArchiveList();
       document.getElementById('archive-modal').classList.remove('hidden');
-      updateMobileHeaderAutoHide();
+      document.body.classList.add('archive-modal-open');
     }
     function closeArchiveModal() {
       document.getElementById('archive-modal').classList.add('hidden');
-      updateMobileHeaderAutoHide();
+      document.body.classList.remove('archive-modal-open');
     }
     function renderArchiveList() {
       const host = document.getElementById('archive-list');
@@ -7465,31 +7485,7 @@
 
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
     applyRecordLockUI();
-    updateMobileHeaderAutoHide();
     startMedicationReminderMonitor();
-
-    // Tự ẩn thanh đầu trang trên điện thoại khi đang ở Hồ sơ hoặc đang nhập liệu.
-    function updateMobileHeaderAutoHide() {
-      const isPhone = window.matchMedia('(max-width: 767px)').matches;
-      const archiveOpen = !document.getElementById('archive-modal')?.classList.contains('hidden');
-      const active = document.activeElement;
-      const isEditing = active instanceof HTMLElement &&
-        active.matches('input:not([type="hidden"]), textarea, select') &&
-        !active.closest('#print-preview-modal');
-      document.body.classList.toggle('mobile-header-auto-hidden', isPhone && (archiveOpen || isEditing));
-    }
-
-    document.addEventListener('focusin', event => {
-      if (event.target instanceof HTMLElement &&
-          event.target.matches('input:not([type="hidden"]), textarea, select')) {
-        updateMobileHeaderAutoHide();
-      }
-    }, true);
-    document.addEventListener('focusout', () => {
-      // Chờ Safari chuyển activeElement sang trường kế tiếp nếu người dùng đang đổi ô nhập.
-      window.setTimeout(updateMobileHeaderAutoHide, 120);
-    }, true);
-    window.addEventListener('resize', updateMobileHeaderAutoHide);
 
     // Tự đưa trường nhập liệu vào vùng nhìn thấy phía trên bàn phím ảo (iOS Safari/Android).
     // Ưu tiên cuộn panel/modal đang chứa trường; nếu không có thì cuộn trang.
