@@ -280,65 +280,6 @@
     }
 
 
-    /* iPhone/iPad: dùng fullscreen giả lập bằng CSS vì Safari không hỗ trợ
-       requestFullscreen ổn định cho phần tử HTML trên mọi phiên bản. */
-    #chart-workspace-card.chart-fullscreen-fallback {
-      position:fixed !important; inset:0 !important; z-index:2147483000 !important;
-      width:100vw !important; height:100vh !important; height:100dvh !important;
-      max-width:none !important; max-height:none !important; margin:0 !important;
-      border:0 !important; border-radius:0 !important; overflow-y:auto !important;
-      overflow-x:hidden !important; overscroll-behavior:contain !important;
-      -webkit-overflow-scrolling:touch !important; touch-action:pan-y;
-    }
-    body.chart-fullscreen-fallback-active { overflow:hidden !important; }
-    body.chart-fullscreen-fallback-active #chart-workspace-card { box-sizing:border-box !important; }
-    /* Chế độ toàn màn hình dành riêng cho khu vực theo dõi biểu đồ. */
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) {
-      width:100vw !important; height:100dvh !important; max-height:100dvh !important;
-      margin:0 !important; padding:10px !important; border:0 !important;
-      border-radius:0 !important; overflow-y:auto !important; overflow-x:hidden !important;
-      background:#111827 !important; color:#f8fafc !important;
-      display:flex !important; flex-direction:column !important;
-    }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-container {
-      flex:1 1 0 !important; min-height:220px !important;
-      height:auto !important; max-height:none !important;
-      overflow:auto !important;
-    }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar,
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-additional-vitals {
-      display:block !important; visibility:visible !important;
-      opacity:1 !important; pointer-events:auto !important;
-      flex:0 0 auto !important;
-    }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-quick-actions { z-index:1000 !important; }
-    /* Hộp xác nhận/nhập liệu phải nằm trong cây DOM của phần tử fullscreen
-       để không bị trình duyệt che khi thao tác xóa hoặc nhập nhanh. */
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal {
-      position:fixed !important; inset:0 !important; z-index:12000 !important;
-      display:flex; visibility:visible; pointer-events:auto;
-    }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal.hidden { display:none !important; }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal .universal-panel {
-      position:relative; z-index:12001; max-height:min(88dvh,760px); overflow:auto;
-    }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #vitals-canvas { height:100% !important; }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-fullscreen-btn {
-      position:sticky; top:0; z-index:5;
-    }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-fullscreen-label { display:inline; }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar { flex-shrink:0; }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-additional-vitals { flex-shrink:0; }
-    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) .chart-fullscreen-tip { display:none !important; }
-    body.light-mode #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) { background:#fff !important; color:#0f172a !important; }
-    @media (max-width:640px) {
-      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) { padding:6px !important; }
-      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-container {
-        height:auto !important; min-height:180px !important; flex:1 1 0 !important;
-      }
-      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar { padding:6px !important; }
-    }
-
     /* FIX: Ngăn kéo phải phủ lên header sticky và toàn bộ nội dung ứng dụng.
        Thứ tự lớp: nội dung < backdrop < drawer < nút mở/đóng. */
     #clinical-drawer-backdrop { z-index:90 !important; }
@@ -1569,7 +1510,7 @@
       <section id="section-monitoring" class="lg:col-span-7 flex flex-col gap-3 scroll-mt-24">
 
         <!-- Card Biểu đồ Sinh Hiệu -->
-        <div id="chart-workspace-card" class="bg-or-panel border border-or-border rounded-2xl p-3 shadow-xl flex flex-col">
+        <div class="bg-or-panel border border-or-border rounded-2xl p-3 shadow-xl flex flex-col">
           <!-- Thanh công cụ điều khiển Biểu đồ & Nhập sinh hiệu 1 chạm -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2 border-b border-slate-800">
             <div class="flex items-center gap-2">
@@ -1595,12 +1536,6 @@
                 <button type="button" data-chart-view="scroll" onclick="setChartDisplayMode('scroll')" aria-pressed="false"
                   class="rounded-md px-2.5 py-1.5 text-slate-300 hover:bg-slate-700">Cuộn ngang</button>
               </div>
-              <button type="button" id="chart-fullscreen-btn" onclick="toggleChartFullscreen()"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-950/60 hover:bg-cyan-900/70 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 no-print"
-                aria-label="Mở biểu đồ toàn màn hình" title="Mở biểu đồ toàn màn hình">
-                <svg id="chart-fullscreen-icon" class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
-                <span id="chart-fullscreen-label">Toàn màn hình</span>
-              </button>
             </div>
             <!-- Chú giải ký hiệu chuẩn gây mê -->
             <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium">
@@ -2697,28 +2632,10 @@
 
 <script>
     let universalModalResolver = null;
-    let universalModalPlaceholder = null;
-    function placeUniversalModalInFullscreen() {
-      const modal = document.getElementById('universal-input-modal');
-      const card = document.getElementById('chart-workspace-card');
-      if (!modal || !card || !isChartFullscreenActive() || modal.parentElement === card) return;
-      universalModalPlaceholder = document.createComment('universal-input-modal-home');
-      modal.parentNode.insertBefore(universalModalPlaceholder, modal);
-      card.appendChild(modal);
-    }
-    function restoreUniversalModalHome() {
-      const modal = document.getElementById('universal-input-modal');
-      if (modal && universalModalPlaceholder?.parentNode) {
-        universalModalPlaceholder.parentNode.insertBefore(modal, universalModalPlaceholder);
-      }
-      universalModalPlaceholder?.remove();
-      universalModalPlaceholder = null;
-    }
     function closeUniversalModal(result = null) {
       const modal = document.getElementById('universal-input-modal');
       if (!modal) return;
       modal.classList.add('hidden'); modal.classList.remove('flex');
-      restoreUniversalModalHome();
       const resolve = universalModalResolver; universalModalResolver = null;
       if (resolve) resolve(result);
     }
@@ -2734,7 +2651,6 @@
     function openUniversalModal({title='Nhập thông tin', message='', fields=[], confirmText='Lưu', size='normal'}={}) {
       if (universalModalResolver) closeUniversalModal(null);
       const modal=document.getElementById('universal-input-modal');
-      placeUniversalModalInFullscreen();
       document.getElementById('universal-modal-title').textContent=title;
       document.getElementById('universal-modal-message').textContent=message;
       document.getElementById('universal-modal-submit').textContent=confirmText;
@@ -4327,57 +4243,6 @@
       if (event.key === 'Escape') toggleClinicalDrawer(false);
     });
 
-    // Bàn phím điều khiển biểu đồ nhất quán cả ở chế độ thường và toàn màn hình.
-    document.addEventListener('keydown', (event) => {
-      const card = document.getElementById('chart-workspace-card');
-      const canvas = document.getElementById('vitals-canvas');
-      const modal = document.getElementById('chart-quick-actions');
-      if (!card || !(isChartFullscreenActive() || card.contains(document.activeElement) || document.activeElement === canvas)) return;
-      const editing = event.target?.closest?.('input,textarea,select,[contenteditable="true"]');
-      if (editing) return;
-      const modalOpen = modal && !modal.classList.contains('hidden');
-      if (modalOpen) {
-        if (event.key === 'Escape') { event.preventDefault(); closeChartQuickActions(); return; }
-        if (['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(event.key)) {
-          const buttons = [...modal.querySelectorAll('button:not([disabled])')];
-          if (!buttons.length) return;
-          event.preventDefault();
-          const current = buttons.indexOf(document.activeElement);
-          const delta = (event.key === 'ArrowRight' || event.key === 'ArrowDown') ? 1 : -1;
-          buttons[(current + delta + buttons.length) % buttons.length].focus({ preventScroll:true });
-          return;
-        }
-        if (event.code === 'Space' || event.key === ' ') {
-          const focused = modal.contains(document.activeElement) ? document.activeElement : modal.querySelector('button:not([disabled])');
-          if (focused?.tagName === 'BUTTON') { event.preventDefault(); focused.click(); }
-          return;
-        }
-        return; // Enter giữ hành vi xác nhận mặc định của nút đang focus.
-      }
-      if (state.isLocked) return;
-      if (event.code === 'Space' || event.key === ' ') {
-        if (document.activeElement === canvas) {
-          event.preventDefault(); openChartQuickActions(state.activeSlotIndex);
-        }
-        return;
-      }
-      if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key) &&
-          document.activeElement === canvas) {
-        event.preventDefault();
-        const direction = (event.key === 'ArrowRight' || event.key === 'ArrowDown') ? 1 : -1;
-        selectSlot(state.activeSlotIndex + direction);
-        selectedChartSlotIndex = state.activeSlotIndex;
-        canvas?.focus({ preventScroll:true });
-        return;
-      }
-      if ((event.key === 'Delete' || event.key === 'Backspace') &&
-          document.activeElement === canvas) {
-        event.preventDefault();
-        const idx = selectedChartSlotIndex ?? state.activeSlotIndex;
-        clearChartSlotVitals(idx, true).then(() => { selectedChartSlotIndex = null; });
-      }
-    }, true);
-
     function toggleClinicalDrawer(open = null) {
       const drawer = document.getElementById('clinical-drawer');
       const backdrop = document.getElementById('clinical-drawer-backdrop');
@@ -4722,172 +4587,76 @@
       saveState();
     }
 
-    function hasSlotValue(value) {
-      return value !== null && value !== undefined && value !== '';
-    }
-
-    function findNearestPreviousSlotWithData(index, keys) {
-      for (let i = index - 1; i >= 0; i--) {
-        const candidate = state.slots[i];
-        if (candidate && keys.some(key => hasSlotValue(candidate[key]))) return { slot: candidate, index: i };
-      }
-      return null;
-    }
-
     function inheritVentToCurrentSlot() {
       const idx = state.activeSlotIndex;
-      const current = state.slots[idx];
-      if (!current) return;
-      const ventKeys = ['vt', 'rr', 'pi', 'peep', 'fio2'];
-      const found = findNearestPreviousSlotWithData(idx, ventKeys);
-      if (!found) {
-        showToast('Không có thông số máy thở ở các mốc quá khứ để kế thừa', 'error');
-        return;
-      }
-      const next = { ...current };
-      let copied = false;
-      ventKeys.forEach(key => {
-        if (!hasSlotValue(next[key]) && hasSlotValue(found.slot[key])) {
-          next[key] = found.slot[key];
-          copied = true;
+      let source = state.ventilator || {};
+      for (let i = idx - 1; i >= 0; i--) {
+        const s = state.slots[i];
+        if (s && (s.vt || s.rr || s.pi || s.peep || s.fio2)) {
+          source = s;
+          break;
         }
-      });
-      if (!copied) {
-        showToast('Các thông số máy thở tại mốc hiện tại đã có dữ liệu', 'error');
+      }
+      if (!source.vt && !source.rr && !source.pi && !source.peep && !source.fio2) {
+        showToast('Chưa có thông số máy thở trước đó để kế thừa', 'error');
         return;
       }
-      state.slots[idx] = next;
+      state.slots[idx] = {
+        ...state.slots[idx],
+        vt: source.vt || null,
+        rr: source.rr || null,
+        pi: source.pi || null,
+        peep: source.peep || null,
+        fio2: source.fio2 || null
+      };
       updateActiveSlotUI();
       drawVitalsChart();
       saveState();
-      showToast(`Đã kế thừa thông số máy thở từ ${getSlotTimeLabel(found.index)} → ${getSlotTimeLabel(idx)}`);
+      showToast(`<svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 11V3m0 8c-2-4-4-5-5-4-2 2-4 7-4 10 0 3 2 5 5 5 3 0 4-2 4-5v-6Zm0 0c2-4 4-5 5-4 2 2 4 7 4 10 0 3-2 5-5 5-3 0-4-2-4-5v-6Z"/></svg> Đã cập nhật thông số máy thở cho mốc ${getSlotTimeLabel(idx)}`);
     }
 
     function clonePreviousVitals() {
       const idx = state.activeSlotIndex;
-      const current = state.slots[idx];
-      if (!current) return;
-      const vitalKeys = ['sbp', 'dbp', 'hatb', 'hr', 'spo2', 'etco2', 'rso2', 'cvp', 'temperature', 'mac'];
-      const ventKeys = ['vt', 'rr', 'pi', 'peep', 'fio2'];
-      const vitalSource = findNearestPreviousSlotWithData(idx, vitalKeys);
-      const ventSource = findNearestPreviousSlotWithData(idx, ventKeys);
-      if (!vitalSource && !ventSource) {
-        showToast('Không có dữ liệu ở các mốc quá khứ để sao chép', 'error');
+      if (idx === 0) {
+        state.slots[0] = { ...state.slots[0], sbp: 120, dbp: 75, hatb: 90, hr: 78, spo2: 99, etco2: 35, mac: 'Sevo 1.0' };
+        updateActiveSlotUI();
+        drawVitalsChart();
+        saveState();
+        showToast('Đã điền bộ sinh hiệu chuẩn ban đầu');
         return;
       }
 
-      const next = { ...current };
-      let copiedVitals = false;
-      let copiedVent = false;
-      if (vitalSource) {
-        vitalKeys.forEach(key => {
-          if (!hasSlotValue(next[key]) && hasSlotValue(vitalSource.slot[key])) {
-            next[key] = vitalSource.slot[key];
-            copiedVitals = true;
-          }
-        });
-        if (!hasSlotValue(current.sbp) && hasSlotValue(vitalSource.slot.sbp)) {
-          next.bpRed = vitalSource.slot.bpRed !== false;
-        }
-      }
-      if (ventSource) {
-        ventKeys.forEach(key => {
-          if (!hasSlotValue(next[key]) && hasSlotValue(ventSource.slot[key])) {
-            next[key] = ventSource.slot[key];
-            copiedVent = true;
-          }
-        });
-      }
-      if (!copiedVitals && !copiedVent) {
-        showToast('Mốc hiện tại đã có đầy đủ dữ liệu, không ghi đè', 'error');
+      const prev = state.slots[idx - 1];
+      if (!prev || (prev.sbp === null && prev.hr === null && prev.spo2 === null && prev.rso2 == null && prev.cvp == null && prev.temperature == null && !prev.vt && !prev.rr && !prev.pi && !prev.peep && !prev.fio2)) {
+        showToast('Mốc liền trước chưa có dữ liệu để sao chép', 'error');
         return;
       }
 
-      state.slots[idx] = next;
+      state.slots[idx] = {
+        ...state.slots[idx],
+        sbp: prev.sbp,
+        dbp: prev.dbp,
+        hatb: prev.hatb ?? null,
+        bpRed: prev.bpRed !== false,
+        hr: prev.hr,
+        spo2: prev.spo2,
+        etco2: prev.etco2,
+        rso2: prev.rso2,
+        cvp: prev.cvp,
+        temperature: prev.temperature,
+        mac: prev.mac,
+        vt: prev.vt ?? state.slots[idx].vt ?? null,
+        rr: prev.rr ?? state.slots[idx].rr ?? null,
+        pi: prev.pi ?? state.slots[idx].pi ?? null,
+        peep: prev.peep ?? state.slots[idx].peep ?? null,
+        fio2: prev.fio2 ?? state.slots[idx].fio2 ?? null
+      };
+
       updateActiveSlotUI();
       drawVitalsChart();
       saveState();
-      const sourceLabels = [];
-      if (copiedVitals) sourceLabels.push(`sinh hiệu từ ${getSlotTimeLabel(vitalSource.index)}`);
-      if (copiedVent) sourceLabels.push(`máy thở từ ${getSlotTimeLabel(ventSource.index)}`);
-      showToast(`Đã sao chép ${sourceLabels.join(' và ')} → ${getSlotTimeLabel(idx)} (chỉ điền ô trống)`);
+      showToast(`<svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg> Đã sao chép sinh hiệu & máy thở từ ${getSlotTimeLabel(idx - 1)} → ${getSlotTimeLabel(idx)}`);
     }
-
-    // iOS/iPadOS dùng CSS fullscreen để tránh Safari không hỗ trợ hoặc tự thoát
-    // native element fullscreen khi chạm. Các trình duyệt khác dùng Fullscreen API.
-    function isIOSLikeDevice() {
-      const ua = navigator.userAgent || '';
-      return /iPhone|iPad|iPod/i.test(ua) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    }
-    function isChartFullscreenActive() {
-      const card = document.getElementById('chart-workspace-card');
-      return !!card && (document.fullscreenElement === card || card.classList.contains('chart-fullscreen-fallback'));
-    }
-    function setChartFallbackFullscreen(active) {
-      const card = document.getElementById('chart-workspace-card');
-      if (!card) return;
-      card.classList.toggle('chart-fullscreen-fallback', !!active);
-      document.body.classList.toggle('chart-fullscreen-fallback-active', !!active);
-      updateChartFullscreenUI();
-    }
-    async function toggleChartFullscreen() {
-      const target = document.getElementById('chart-workspace-card');
-      if (!target) return;
-      // iPhone/iPad: tránh phụ thuộc requestFullscreen vốn không đồng nhất giữa Safari versions.
-      if (isIOSLikeDevice() || (!target.requestFullscreen && !document.fullscreenEnabled)) {
-        setChartFallbackFullscreen(!target.classList.contains('chart-fullscreen-fallback'));
-        return;
-      }
-      try {
-        if (document.fullscreenElement === target) {
-          await document.exitFullscreen();
-        } else if (!document.fullscreenElement && target.requestFullscreen) {
-          await target.requestFullscreen();
-        } else if (document.fullscreenElement && document.exitFullscreen) {
-          await document.exitFullscreen();
-          await target.requestFullscreen();
-        } else {
-          setChartFallbackFullscreen(true);
-        }
-      } catch (error) {
-        // Nếu API bị từ chối, vẫn cung cấp chế độ toàn màn hình CSS.
-        setChartFallbackFullscreen(true);
-      }
-    }
-
-    function updateChartFullscreenUI() {
-      const target = document.getElementById('chart-workspace-card');
-      const button = document.getElementById('chart-fullscreen-btn');
-      const label = document.getElementById('chart-fullscreen-label');
-      const icon = document.getElementById('chart-fullscreen-icon');
-      const active = !!target && isChartFullscreenActive();
-      if (button) {
-        button.setAttribute('aria-label', active ? 'Thoát chế độ toàn màn hình' : 'Mở biểu đồ toàn màn hình');
-        button.title = active ? 'Thoát chế độ toàn màn hình (Esc)' : 'Mở biểu đồ toàn màn hình';
-      }
-      if (label) label.textContent = active ? 'Thu nhỏ' : 'Toàn màn hình';
-      if (icon) {
-        icon.innerHTML = active
-          ? '<path d="M8 3v5H3m13-5v5h5M3 16h5v5m8-5h5v5"/>'
-          : '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/>';
-      }
-      const quickModal = document.getElementById('chart-quick-actions');
-      if (quickModal && !quickModal.classList.contains('hidden')) {
-        if (active) placeQuickActionsInFullscreen(); else restoreQuickActionsHome();
-      }
-      const universalModal = document.getElementById('universal-input-modal');
-      if (universalModal && !universalModal.classList.contains('hidden')) {
-        if (active) placeUniversalModalInFullscreen(); else restoreUniversalModalHome();
-      }
-      requestAnimationFrame(() => {
-        drawVitalsChart();
-        renderAdditionalVitalsStrip();
-      });
-    }
-    document.addEventListener('fullscreenchange', updateChartFullscreenUI);
-    window.addEventListener('orientationchange', () => { if (isChartFullscreenActive()) requestAnimationFrame(() => { drawVitalsChart(); renderAdditionalVitalsStrip(); }); });
-    window.addEventListener('resize', () => { if (isChartFullscreenActive()) requestAnimationFrame(() => { drawVitalsChart(); renderAdditionalVitalsStrip(); }); }, { passive:true });
 
     // Chế độ hiển thị chỉ tác động biểu đồ trên màn hình, không thay đổi dữ liệu
     // và không ảnh hưởng canvas được dựng riêng cho phiếu in/xuất.
@@ -5323,44 +5092,23 @@
       ctx.restore();
     }
 
-    let quickActionsHome = null;
-    let quickActionsPlaceholder = null;
-    function placeQuickActionsInFullscreen() {
-      const modal = document.getElementById('chart-quick-actions');
-      const card = document.getElementById('chart-workspace-card');
-      if (!modal || !card || !isChartFullscreenActive() || modal.parentElement === card) return;
-      quickActionsHome = modal.parentElement;
-      quickActionsPlaceholder = document.createComment('chart-quick-actions-home');
-      quickActionsHome.insertBefore(quickActionsPlaceholder, modal);
-      card.appendChild(modal);
-    }
-    function restoreQuickActionsHome() {
-      const modal = document.getElementById('chart-quick-actions');
-      if (modal && quickActionsPlaceholder?.parentNode) quickActionsPlaceholder.parentNode.insertBefore(modal, quickActionsPlaceholder);
-      quickActionsPlaceholder?.remove();
-      quickActionsPlaceholder = null;
-      quickActionsHome = null;
-    }
     function openChartQuickActions(slotIndex) {
       // Khi khóa chỉnh sửa, không mở hộp thao tác nhanh từ biểu đồ.
       if (state.isLocked) return;
       selectSlot(slotIndex);
-      selectedChartSlotIndex = slotIndex;
       document.getElementById('quick-action-time').textContent = getSlotTimeLabel(slotIndex);
-      placeQuickActionsInFullscreen();
-      const modal = document.getElementById('chart-quick-actions');
-      modal.dataset.spaceArmed = 'false';
-      modal.classList.remove('hidden');
-      requestAnimationFrame(() => modal.querySelector('.grid button:not([disabled])')?.focus({ preventScroll: true }));
+      document.getElementById('chart-quick-actions').dataset.spaceArmed = 'false';
+      document.getElementById('chart-quick-actions').classList.remove('hidden');
+      requestAnimationFrame(() => document.querySelector('#chart-quick-actions .grid button:not([disabled])')?.focus({ preventScroll: true }));
     }
     function focusChartNavigation() {
       const canvas = document.getElementById('vitals-canvas');
       if (canvas && !state.isLocked) canvas.focus({ preventScroll: true });
     }
     function closeChartQuickActions(returnToChart = true) {
+      document.getElementById('chart-quick-actions').classList.add('hidden');
       const modal = document.getElementById('chart-quick-actions');
-      if (modal) { modal.classList.add('hidden'); modal.dataset.spaceArmed = 'false'; }
-      restoreQuickActionsHome();
+      if (modal) modal.dataset.spaceArmed = 'false';
       if (returnToChart) requestAnimationFrame(focusChartNavigation);
     }
     function quickSelectDrug(drugId) {
@@ -5513,10 +5261,8 @@
         if (e.pointerType !== 'touch' || state.isLocked) return;
         const vitalIdx = getVitalMarkerSlotFromEvent(e);
         const ev = vitalIdx === null ? getEventFromEvent(e) : null;
-        const slotIdx = getSlotFromEvent(e);
-        longPressTarget = ev && vitalIdx === null
-          ? { type:'event', id:ev.id }
-          : { type:'vitals', index: vitalIdx !== null ? vitalIdx : slotIdx };
+        if (vitalIdx === null && !ev) return;
+        longPressTarget = vitalIdx !== null ? { type:'vitals', index:vitalIdx } : { type:'event', id:ev.id };
         longPressTimer = window.setTimeout(async () => {
           if (longPressTarget?.type === 'vitals') await clearChartSlotVitals(longPressTarget.index, true);
           else if (longPressTarget?.type === 'event') {
@@ -5535,9 +5281,31 @@
         const markerIdx = getVitalMarkerSlotFromEvent(e);
         const hitEvent = markerIdx === null ? getEventFromEvent(e) : null;
         const idx = markerIdx !== null ? markerIdx : (hitEvent ? findClosestSlotIndexForTime(hitEvent.time, false) : getSlotFromEvent(e));
-        selectedChartSlotIndex = idx;
+        selectedChartSlotIndex = markerIdx !== null ? markerIdx : null;
         selectSlot(idx);
         canvas.focus({ preventScroll: true });
+      });
+      canvas.addEventListener('keydown', e => {
+        if ((e.key === 'Delete' || e.key === 'Backspace') && selectedChartSlotIndex !== null && !state.isLocked) {
+          e.preventDefault();
+          clearChartSlotVitals(selectedChartSlotIndex, true);
+          selectedChartSlotIndex = null;
+        }
+      });
+      canvas.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const direction = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
+          selectSlot(state.activeSlotIndex + direction);
+          selectedChartSlotIndex = null;
+          return;
+        }
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          if (state.isLocked) return;
+          chartSpaceArmed = false;
+          openChartQuickActions(state.activeSlotIndex);
+        }
       });
       canvas.addEventListener('dblclick', (e) => {
         e.preventDefault();
