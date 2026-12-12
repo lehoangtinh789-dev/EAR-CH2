@@ -1037,6 +1037,21 @@
       }
     }
 
+
+    /* Mobile: chừa vùng cuộn cho trường nhập khi bàn phím ảo xuất hiện. */
+    @media screen and (max-width: 1023px) {
+      html { scroll-padding-top: 96px; scroll-padding-bottom: 120px; }
+      input, textarea, select, [contenteditable="true"] {
+        scroll-margin-top: 96px;
+        scroll-margin-bottom: 120px;
+      }
+      #universal-input-modal .universal-panel,
+      #header-collapsible-body:not(.hidden),
+      #clinical-drawer {
+        scroll-padding-top: 18px;
+        scroll-padding-bottom: 28px;
+      }
+    }
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -7453,76 +7468,98 @@
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
     applyRecordLockUI();
     startMedicationReminderMonitor();
-</script>
 
-<script>
-
-    /* iPhone/iPad: giữ ô đang nhập nằm ngay trên bàn phím, tránh cuộn giật/nhảy quá xa. */
-    (function installKeyboardAwareFocus() {
-      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if (!isIOS) return;
-
+    // Tự đưa ô đang nhập lên trên bàn phím ảo trên iOS Safari/Android.
+    // Dùng visualViewport (chiều cao vùng thực sự còn nhìn thấy) và cuộn
+    // đúng container gần nhất nếu ô nằm trong modal/ngăn kéo/hành chính.
+    (() => {
+      const mobileInputQuery = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="hidden"]), textarea, select, [contenteditable="true"]';
       let activeField = null;
-      let settleTimer = null;
-      let lastViewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      let adjustTimer = null;
 
-      const isEditableField = (el) => el instanceof HTMLElement && (
-        el.matches('input:not([type="hidden"]), textarea, select, [contenteditable="true"]')
-      );
-
-      const keepFieldVisible = (behavior = 'smooth') => {
-        if (!activeField || !activeField.isConnected) return;
+      const getVisibleViewport = () => {
         const vv = window.visualViewport;
-        const viewportTop = vv ? vv.offsetTop : 0;
-        const viewportBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-        const rect = activeField.getBoundingClientRect();
-        const margin = 12;
-        let delta = 0;
+        return {
+          top: vv ? vv.offsetTop : 0,
+          bottom: vv ? vv.offsetTop + vv.height : window.innerHeight
+        };
+      };
 
-        if (rect.bottom > viewportBottom - margin) {
-          delta = rect.bottom - (viewportBottom - margin);
-        } else if (rect.top < viewportTop + margin) {
-          delta = rect.top - (viewportTop + margin);
+      const getScrollParent = element => {
+        let node = element.parentElement;
+        while (node && node !== document.body && node !== document.documentElement) {
+          const style = getComputedStyle(node);
+          const canScroll = /(auto|scroll|overlay)/.test(style.overflowY) &&
+            node.scrollHeight > node.clientHeight + 2;
+          if (canScroll) return node;
+          node = node.parentElement;
         }
-        if (Math.abs(delta) > 2) {
-          window.scrollBy({ top: delta, left: 0, behavior });
+        return document.scrollingElement || document.documentElement;
+      };
+
+      const keepFieldVisible = () => {
+        if (!activeField || !activeField.isConnected ||
+            !activeField.matches(mobileInputQuery) ||
+            !window.matchMedia('(max-width: 1023px)').matches) return;
+
+        const field = activeField;
+        const viewport = getVisibleViewport();
+        const marginTop = 18;
+        const marginBottom = 22;
+        const rect = field.getBoundingClientRect();
+        const visibleTop = viewport.top + marginTop;
+        const visibleBottom = viewport.bottom - marginBottom;
+
+        // Chỉ cuộn khi trường nhập thực sự bị che hoặc sát mép bàn phím.
+        let delta = 0;
+        if (rect.bottom > visibleBottom) {
+          delta = rect.bottom - visibleBottom;
+        } else if (rect.top < visibleTop) {
+          delta = rect.top - visibleTop;
+        }
+        if (Math.abs(delta) < 3) return;
+
+        const scroller = getScrollParent(field);
+        if (scroller === document.scrollingElement ||
+            scroller === document.documentElement ||
+            scroller === document.body) {
+          window.scrollBy({ top: delta, behavior: 'smooth' });
+        } else {
+          scroller.scrollBy({ top: delta, behavior: 'smooth' });
         }
       };
 
-      document.addEventListener('focusin', (event) => {
-        if (!isEditableField(event.target)) return;
-        activeField = event.target;
-        clearTimeout(settleTimer);
-        // Để iOS bắt đầu mở bàn phím trước, sau đó mới căn chỉnh nhẹ nhàng.
-        settleTimer = setTimeout(() => keepFieldVisible('smooth'), 220);
-        setTimeout(() => keepFieldVisible('smooth'), 420);
-        setTimeout(() => keepFieldVisible('smooth'), 700);
+      const scheduleFieldAdjustment = () => {
+        if (!activeField) return;
+        clearTimeout(adjustTimer);
+        // Safari cập nhật visualViewport sau focus; thử lại qua vài frame/thời điểm.
+        requestAnimationFrame(() => {
+          keepFieldVisible();
+          requestAnimationFrame(keepFieldVisible);
+        });
+        adjustTimer = setTimeout(keepFieldVisible, 220);
+      };
+
+      document.addEventListener('focusin', event => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement) || !target.matches(mobileInputQuery)) return;
+        activeField = target;
+        scheduleFieldAdjustment();
       }, true);
 
-      document.addEventListener('focusout', (event) => {
+      document.addEventListener('focusout', event => {
         if (event.target === activeField) {
-          clearTimeout(settleTimer);
           activeField = null;
+          clearTimeout(adjustTimer);
         }
       }, true);
 
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-          const currentHeight = window.visualViewport.height;
-          if (activeField && currentHeight < lastViewportHeight - 80) {
-            setTimeout(() => keepFieldVisible('smooth'), 100);
-            setTimeout(() => keepFieldVisible('smooth'), 280);
-          }
-          lastViewportHeight = currentHeight;
-        });
-        window.visualViewport.addEventListener('scroll', () => {
-          if (activeField) {
-            clearTimeout(settleTimer);
-            settleTimer = setTimeout(() => keepFieldVisible('auto'), 80);
-          }
-        });
+        window.visualViewport.addEventListener('resize', scheduleFieldAdjustment, { passive:true });
+        window.visualViewport.addEventListener('scroll', scheduleFieldAdjustment, { passive:true });
       }
+      window.addEventListener('orientationchange', scheduleFieldAdjustment, { passive:true });
+      window.addEventListener('resize', scheduleFieldAdjustment, { passive:true });
     })();
 
 </script>
