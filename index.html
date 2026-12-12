@@ -3721,6 +3721,89 @@
       customInput.classList.toggle('hidden', hasOption || !value && select.value !== '__other');
     }
 
+
+    // iPhone/iPad: giữ trường đang nhập phía trên bàn phím ảo.
+    (function installKeyboardAwareFieldScrolling() {
+      let focusedField = null;
+      let scheduled = false;
+
+      const isEditableField = el =>
+        el instanceof HTMLElement &&
+        (el.matches('input:not([type="hidden"]), textarea, select, [contenteditable="true"]'));
+
+      function nearestScrollContainer(el) {
+        let parent = el.parentElement;
+        while (parent && parent !== document.body && parent !== document.documentElement) {
+          const style = getComputedStyle(parent);
+          const canScroll = /(auto|scroll|overlay)/.test(style.overflowY) &&
+            parent.scrollHeight > parent.clientHeight + 2;
+          if (canScroll) return parent;
+          parent = parent.parentElement;
+        }
+        return null;
+      }
+
+      function keepFieldAboveKeyboard() {
+        scheduled = false;
+        const el = focusedField;
+        if (!el || !el.isConnected || document.activeElement !== el) return;
+
+        const vv = window.visualViewport;
+        const viewportTop = vv ? vv.offsetTop : 0;
+        const viewportBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+        const marginTop = Math.max(14, parseFloat(getComputedStyle(el).scrollMarginTop) || 14);
+        const marginBottom = 18;
+        const rect = el.getBoundingClientRect();
+
+        let delta = 0;
+        if (rect.bottom > viewportBottom - marginBottom) {
+          delta = rect.bottom - (viewportBottom - marginBottom);
+        } else if (rect.top < viewportTop + marginTop) {
+          delta = rect.top - (viewportTop + marginTop);
+        }
+        if (Math.abs(delta) < 3) return;
+
+        const scroller = nearestScrollContainer(el);
+        if (scroller) {
+          scroller.scrollBy({ top: delta, behavior: 'smooth' });
+        } else {
+          window.scrollBy({ top: delta, behavior: 'smooth' });
+        }
+      }
+
+      function scheduleKeepVisible() {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(keepFieldAboveKeyboard);
+      }
+
+      document.addEventListener('focusin', event => {
+        if (!isEditableField(event.target)) return;
+        focusedField = event.target;
+
+        // Chạy lại sau khi iOS đã mở bàn phím và cập nhật visualViewport.
+        [80, 220, 420, 700].forEach(delay => {
+          window.setTimeout(scheduleKeepVisible, delay);
+        });
+      }, true);
+
+      document.addEventListener('focusout', event => {
+        if (event.target === focusedField) {
+          window.setTimeout(() => {
+            if (document.activeElement !== focusedField) focusedField = null;
+          }, 120);
+        }
+      }, true);
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleKeepVisible, { passive: true });
+        window.visualViewport.addEventListener('scroll', scheduleKeepVisible, { passive: true });
+      }
+      window.addEventListener('orientationchange', () => {
+        window.setTimeout(scheduleKeepVisible, 350);
+      }, { passive: true });
+    })();
+
     function updatePatientInfo() {
       state.patient.name = document.getElementById('pt-name').value;
       state.patient.age = document.getElementById('pt-age').value;
