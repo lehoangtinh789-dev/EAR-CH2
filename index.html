@@ -76,40 +76,6 @@
     }
     body.light-mode #app-workspace > header { background-color:#ffffff !important; }
 
-    /* Khối Mở hành chính nằm gọn trong header; nội dung dài cuộn bên trong,
-       không đẩy/tràn khỏi cửa sổ làm việc trên desktop, tablet và điện thoại. */
-    #header-collapsible-body {
-      box-sizing:border-box;
-      width:100%;
-      min-width:0;
-      max-width:100%;
-      max-height:min(68dvh, 680px);
-      overflow-x:hidden;
-      overflow-y:auto;
-      overscroll-behavior:contain;
-      -webkit-overflow-scrolling:touch;
-      scrollbar-width:thin;
-      scrollbar-gutter:stable;
-      padding-right:2px;
-    }
-    #header-collapsible-body > *,
-    #header-collapsible-body input,
-    #header-collapsible-body select,
-    #header-collapsible-body textarea { min-width:0; max-width:100%; box-sizing:border-box; }
-    @media (min-width:641px) and (max-width:1023px) {
-      #header-collapsible-body { max-height:min(66dvh, 620px); }
-    }
-    @media (max-width:640px) {
-      #header-collapsible-body {
-        max-height:min(62dvh, calc(100dvh - 112px));
-        padding-right:1px;
-      }
-      #header-collapsible-body .grid { min-width:0; }
-    }
-    @supports not (height: 100dvh) {
-      #header-collapsible-body { max-height:68vh; }
-    }
-
     /* Khi mở phần hành chính: tạm ẩn chọn nhanh và khóa các trường nhập bên ngoài. */
     body.admin-details-open .vital-quick-select,
     body.admin-details-open .patient-choice-btn,
