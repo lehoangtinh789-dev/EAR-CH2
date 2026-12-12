@@ -242,6 +242,11 @@
     }
 
 
+    /* FIX: Ngăn kéo phải phủ lên header sticky và toàn bộ nội dung ứng dụng.
+       Thứ tự lớp: nội dung < backdrop < drawer < nút mở/đóng. */
+    #clinical-drawer-backdrop { z-index:90 !important; }
+    #clinical-drawer { z-index:100 !important; }
+
     #clinical-drawer { transform:translateX(var(--drawer-hidden-x, -102%)); transition:transform .25s ease; touch-action:pan-y; }
     #clinical-drawer.open { transform:translateX(0); }
     #clinical-drawer.dragging, #clinical-drawer-open.dragging { transition:none !important; }
@@ -253,7 +258,7 @@
       border:1px solid rgba(255,255,255,.95) !important; box-shadow:0 0 0 1px rgba(255,255,255,.12) !important; color:#e2e8f0; font-size:16px;
       font-weight:500; line-height:1; opacity:.82; border-radius:var(--drawer-opener-radius, 0 7px 7px 0) !important;
       transition:opacity .12s ease, color .12s ease, background .12s ease, transform .12s ease;
-      touch-action:none; position:fixed; z-index:60;
+      touch-action:none; position:fixed; z-index:110 !important;
     }
     #clinical-drawer-open.drawer-opener-right { border-radius:12px 0 0 12px !important; }
     #clinical-drawer-open.drawer-opener-left { border-radius:0 12px 12px 0 !important; }
