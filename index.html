@@ -1038,19 +1038,13 @@
     }
 
 
-    /* Mobile: chừa vùng cuộn cho trường nhập khi bàn phím ảo xuất hiện. */
+    /* Mobile: chừa khoảng cuộn khi input/textarea nhận focus, đặc biệt khi bàn phím ảo mở. */
     @media screen and (max-width: 1023px) {
-      html { scroll-padding-top: 96px; scroll-padding-bottom: 120px; }
-      input, textarea, select, [contenteditable="true"] {
-        scroll-margin-top: 96px;
+      input:focus, textarea:focus, select:focus {
+        scroll-margin-top: 88px;
         scroll-margin-bottom: 120px;
       }
-      #universal-input-modal .universal-panel,
-      #header-collapsible-body:not(.hidden),
-      #clinical-drawer {
-        scroll-padding-top: 18px;
-        scroll-padding-bottom: 28px;
-      }
+      html { scroll-padding-top: 88px; scroll-padding-bottom: 120px; }
     }
 </style>
 </head>
@@ -7469,99 +7463,93 @@
     applyRecordLockUI();
     startMedicationReminderMonitor();
 
-    // Tự đưa ô đang nhập lên trên bàn phím ảo trên iOS Safari/Android.
-    // Dùng visualViewport (chiều cao vùng thực sự còn nhìn thấy) và cuộn
-    // đúng container gần nhất nếu ô nằm trong modal/ngăn kéo/hành chính.
+    // Tự đưa trường nhập liệu vào vùng nhìn thấy phía trên bàn phím ảo (iOS Safari/Android).
+    // Ưu tiên cuộn panel/modal đang chứa trường; nếu không có thì cuộn trang.
     (() => {
-      const mobileInputQuery = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="hidden"]), textarea, select, [contenteditable="true"]';
-      let activeField = null;
-      let adjustTimer = null;
+      const isMobileLayout = () =>
+        window.matchMedia('(max-width: 1023px)').matches ||
+        (navigator.maxTouchPoints > 0 && window.innerWidth < 1200);
 
-      const getVisibleViewport = () => {
+      let activeField = null;
+      let adjustQueued = false;
+
+      function getVisibleViewport() {
         const vv = window.visualViewport;
         return {
           top: vv ? vv.offsetTop : 0,
           bottom: vv ? vv.offsetTop + vv.height : window.innerHeight
         };
-      };
+      }
 
-      const getScrollParent = element => {
-        let node = element.parentElement;
-        while (node && node !== document.body && node !== document.documentElement) {
-          const style = getComputedStyle(node);
-          const canScroll = /(auto|scroll|overlay)/.test(style.overflowY) &&
-            node.scrollHeight > node.clientHeight + 2;
-          if (canScroll) return node;
-          node = node.parentElement;
-        }
-        return document.scrollingElement || document.documentElement;
-      };
-
-      const keepFieldVisible = () => {
-        if (!activeField || !activeField.isConnected ||
-            !activeField.matches(mobileInputQuery) ||
-            !window.matchMedia('(max-width: 1023px)').matches) return;
-
+      function adjustFocusedField() {
+        adjustQueued = false;
         const field = activeField;
+        if (!field || !field.isConnected || document.activeElement !== field ||
+            !isMobileLayout() || field.type === 'hidden') return;
+
         const viewport = getVisibleViewport();
-        const marginTop = 18;
-        const marginBottom = 22;
         const rect = field.getBoundingClientRect();
-        const visibleTop = viewport.top + marginTop;
-        const visibleBottom = viewport.bottom - marginBottom;
-
-        // Chỉ cuộn khi trường nhập thực sự bị che hoặc sát mép bàn phím.
+        const marginTop = 84;
+        const marginBottom = 24;
         let delta = 0;
-        if (rect.bottom > visibleBottom) {
-          delta = rect.bottom - visibleBottom;
-        } else if (rect.top < visibleTop) {
-          delta = rect.top - visibleTop;
-        }
-        if (Math.abs(delta) < 3) return;
 
-        const scroller = getScrollParent(field);
-        if (scroller === document.scrollingElement ||
-            scroller === document.documentElement ||
-            scroller === document.body) {
-          window.scrollBy({ top: delta, behavior: 'smooth' });
-        } else {
-          scroller.scrollBy({ top: delta, behavior: 'smooth' });
+        if (rect.bottom > viewport.bottom - marginBottom) {
+          delta = rect.bottom - (viewport.bottom - marginBottom);
+        } else if (rect.top < viewport.top + marginTop) {
+          delta = rect.top - (viewport.top + marginTop);
         }
-      };
+        if (Math.abs(delta) < 2) return;
 
-      const scheduleFieldAdjustment = () => {
-        if (!activeField) return;
-        clearTimeout(adjustTimer);
-        // Safari cập nhật visualViewport sau focus; thử lại qua vài frame/thời điểm.
-        requestAnimationFrame(() => {
-          keepFieldVisible();
-          requestAnimationFrame(keepFieldVisible);
-        });
-        adjustTimer = setTimeout(keepFieldVisible, 220);
-      };
+        // Cuộn vùng chứa gần nhất có thể cuộn (ví dụ modal, ngăn kéo hành chính).
+        let parent = field.parentElement;
+        while (parent && parent !== document.body && parent !== document.documentElement) {
+          const style = getComputedStyle(parent);
+          const canScroll = /(auto|scroll|overlay)/.test(style.overflowY) &&
+            parent.scrollHeight > parent.clientHeight + 2;
+          if (canScroll) {
+            const before = parent.scrollTop;
+            parent.scrollTop += delta;
+            if (parent.scrollTop !== before) return;
+          }
+          parent = parent.parentElement;
+        }
+
+        // Cuộn tài liệu; dùng instant để tránh giật khi bàn phím đang chuyển động.
+        window.scrollBy({ top: delta, left: 0, behavior: 'auto' });
+      }
+
+      function scheduleAdjustment(delay = 80) {
+        if (adjustQueued) return;
+        adjustQueued = true;
+        window.setTimeout(() => {
+          requestAnimationFrame(adjustFocusedField);
+        }, delay);
+      }
 
       document.addEventListener('focusin', event => {
         const target = event.target;
-        if (!(target instanceof HTMLElement) || !target.matches(mobileInputQuery)) return;
+        if (!(target instanceof HTMLElement) ||
+            !target.matches('input:not([type="hidden"]), textarea, select')) return;
         activeField = target;
-        scheduleFieldAdjustment();
+        // Safari thường cập nhật visualViewport sau khi focus và sau khi bàn phím xuất hiện.
+        scheduleAdjustment(250);
+        window.setTimeout(() => scheduleAdjustment(80), 500);
       }, true);
 
       document.addEventListener('focusout', event => {
         if (event.target === activeField) {
-          activeField = null;
-          clearTimeout(adjustTimer);
+          window.setTimeout(() => {
+            if (document.activeElement !== activeField) activeField = null;
+          }, 100);
         }
       }, true);
 
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', scheduleFieldAdjustment, { passive:true });
-        window.visualViewport.addEventListener('scroll', scheduleFieldAdjustment, { passive:true });
+        window.visualViewport.addEventListener('resize', () => scheduleAdjustment(80));
+        window.visualViewport.addEventListener('scroll', () => scheduleAdjustment(80));
       }
-      window.addEventListener('orientationchange', scheduleFieldAdjustment, { passive:true });
-      window.addEventListener('resize', scheduleFieldAdjustment, { passive:true });
+      window.addEventListener('orientationchange', () => scheduleAdjustment(350));
     })();
-
 </script>
 </body>
 </html>
