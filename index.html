@@ -247,6 +247,11 @@
     #clinical-drawer-backdrop { z-index:90 !important; }
     #clinical-drawer { z-index:100 !important; }
 
+    /* Ẩn thanh tiêu đề và dải liều thuốc khi đang ở chế độ xem/xuất phiếu. */
+    body.print-preview-active #app-workspace > header {
+      display: none !important;
+    }
+
     #clinical-drawer { transform:translateX(var(--drawer-hidden-x, -102%)); transition:transform .25s ease; touch-action:pan-y; }
     #clinical-drawer.open { transform:translateX(0); }
     #clinical-drawer.dragging, #clinical-drawer-open.dragging { transition:none !important; }
@@ -6793,6 +6798,7 @@
         button.classList.toggle('text-slate-300', !active);
         button.classList.toggle('hover:bg-slate-800', !active);
       });
+      document.body.classList.add('print-preview-active');
       previewModal.classList.remove('hidden');
     }
 
@@ -6821,6 +6827,7 @@
 
     function closePrintPreview() {
       document.getElementById('print-preview-modal').classList.add('hidden');
+      document.body.classList.remove('print-preview-active');
     }
 
     function confirmResetCase() {
