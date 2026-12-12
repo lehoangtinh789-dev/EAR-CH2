@@ -295,6 +295,15 @@
       pointer-events:none !important;
     }
 
+    /* Tự ẩn biểu tượng mở Ngăn kéo khi hộp Lưu trữ hồ sơ hoặc Tạo phiếu mới đang mở (mọi thiết bị). */
+    body.archive-modal-open #clinical-drawer-open,
+    body.reset-modal-open #clinical-drawer-open {
+      display:none !important;
+      visibility:hidden !important;
+      opacity:0 !important;
+      pointer-events:none !important;
+    }
+
     /* Dropdown đường truyền không bị cắt; chừa khoảng cho thanh điều hướng cố định dưới đáy. */
     #airway-notes-dropdown { position:relative; z-index:2; overflow:visible !important; }
     #airway-notes-dropdown[open] { z-index:35; }
@@ -7035,10 +7044,12 @@
 
     function confirmResetCase() {
       document.getElementById('reset-modal').classList.remove('hidden');
+      document.body.classList.add('reset-modal-open');
     }
 
     function closeResetModal() {
       document.getElementById('reset-modal').classList.add('hidden');
+      document.body.classList.remove('reset-modal-open');
     }
 
     function openNewCaseTab() {
