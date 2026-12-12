@@ -1025,6 +1025,18 @@
       }
     }
 
+
+    /* Ngăn iOS Safari tự phóng to trang khi chạm vào trường nhập liệu.
+       Giữ quyền pinch-zoom thủ công của người dùng. */
+    @media screen and (max-width: 767px) {
+      input,
+      select,
+      textarea,
+      [contenteditable="true"] {
+        font-size:16px !important;
+      }
+    }
+
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
