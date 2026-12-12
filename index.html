@@ -280,51 +280,63 @@
     }
 
 
+    /* iPhone/iPad: dùng fullscreen giả lập bằng CSS vì Safari không hỗ trợ
+       requestFullscreen ổn định cho phần tử HTML trên mọi phiên bản. */
+    #chart-workspace-card.chart-fullscreen-fallback {
+      position:fixed !important; inset:0 !important; z-index:2147483000 !important;
+      width:100vw !important; height:100vh !important; height:100dvh !important;
+      max-width:none !important; max-height:none !important; margin:0 !important;
+      border:0 !important; border-radius:0 !important; overflow-y:auto !important;
+      overflow-x:hidden !important; overscroll-behavior:contain !important;
+      -webkit-overflow-scrolling:touch !important; touch-action:pan-y;
+    }
+    body.chart-fullscreen-fallback-active { overflow:hidden !important; }
+    body.chart-fullscreen-fallback-active #chart-workspace-card { box-sizing:border-box !important; }
     /* Chế độ toàn màn hình dành riêng cho khu vực theo dõi biểu đồ. */
-    #chart-workspace-card:fullscreen {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) {
       width:100vw !important; height:100dvh !important; max-height:100dvh !important;
       margin:0 !important; padding:10px !important; border:0 !important;
       border-radius:0 !important; overflow-y:auto !important; overflow-x:hidden !important;
       background:#111827 !important; color:#f8fafc !important;
       display:flex !important; flex-direction:column !important;
     }
-    #chart-workspace-card:fullscreen #chart-container {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-container {
       flex:1 1 0 !important; min-height:220px !important;
       height:auto !important; max-height:none !important;
       overflow:auto !important;
     }
-    #chart-workspace-card:fullscreen #active-slot-toolbar,
-    #chart-workspace-card:fullscreen #chart-additional-vitals {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar,
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-additional-vitals {
       display:block !important; visibility:visible !important;
       opacity:1 !important; pointer-events:auto !important;
       flex:0 0 auto !important;
     }
-    #chart-workspace-card:fullscreen #chart-quick-actions { z-index:1000 !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-quick-actions { z-index:1000 !important; }
     /* Hộp xác nhận/nhập liệu phải nằm trong cây DOM của phần tử fullscreen
        để không bị trình duyệt che khi thao tác xóa hoặc nhập nhanh. */
-    #chart-workspace-card:fullscreen #universal-input-modal {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal {
       position:fixed !important; inset:0 !important; z-index:12000 !important;
       display:flex; visibility:visible; pointer-events:auto;
     }
-    #chart-workspace-card:fullscreen #universal-input-modal.hidden { display:none !important; }
-    #chart-workspace-card:fullscreen #universal-input-modal .universal-panel {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal.hidden { display:none !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #universal-input-modal .universal-panel {
       position:relative; z-index:12001; max-height:min(88dvh,760px); overflow:auto;
     }
-    #chart-workspace-card:fullscreen #vitals-canvas { height:100% !important; }
-    #chart-workspace-card:fullscreen #chart-fullscreen-btn {
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #vitals-canvas { height:100% !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-fullscreen-btn {
       position:sticky; top:0; z-index:5;
     }
-    #chart-workspace-card:fullscreen #chart-fullscreen-label { display:inline; }
-    #chart-workspace-card:fullscreen #active-slot-toolbar { flex-shrink:0; }
-    #chart-workspace-card:fullscreen #chart-additional-vitals { flex-shrink:0; }
-    #chart-workspace-card:fullscreen .chart-fullscreen-tip { display:none !important; }
-    body.light-mode #chart-workspace-card:fullscreen { background:#fff !important; color:#0f172a !important; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-fullscreen-label { display:inline; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar { flex-shrink:0; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-additional-vitals { flex-shrink:0; }
+    #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) .chart-fullscreen-tip { display:none !important; }
+    body.light-mode #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) { background:#fff !important; color:#0f172a !important; }
     @media (max-width:640px) {
-      #chart-workspace-card:fullscreen { padding:6px !important; }
-      #chart-workspace-card:fullscreen #chart-container {
+      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) { padding:6px !important; }
+      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-container {
         height:auto !important; min-height:180px !important; flex:1 1 0 !important;
       }
-      #chart-workspace-card:fullscreen #active-slot-toolbar { padding:6px !important; }
+      #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar { padding:6px !important; }
     }
 
     /* FIX: Ngăn kéo phải phủ lên header sticky và toàn bộ nội dung ứng dụng.
@@ -2689,7 +2701,7 @@
     function placeUniversalModalInFullscreen() {
       const modal = document.getElementById('universal-input-modal');
       const card = document.getElementById('chart-workspace-card');
-      if (!modal || !card || document.fullscreenElement !== card || modal.parentElement === card) return;
+      if (!modal || !card || !isChartFullscreenActive() || modal.parentElement === card) return;
       universalModalPlaceholder = document.createComment('universal-input-modal-home');
       modal.parentNode.insertBefore(universalModalPlaceholder, modal);
       card.appendChild(modal);
@@ -4320,7 +4332,7 @@
       const card = document.getElementById('chart-workspace-card');
       const canvas = document.getElementById('vitals-canvas');
       const modal = document.getElementById('chart-quick-actions');
-      if (!card || !(document.fullscreenElement === card || card.contains(document.activeElement) || document.activeElement === canvas)) return;
+      if (!card || !(isChartFullscreenActive() || card.contains(document.activeElement) || document.activeElement === canvas)) return;
       const editing = event.target?.closest?.('input,textarea,select,[contenteditable="true"]');
       if (editing) return;
       const modalOpen = modal && !modal.classList.contains('hidden');
@@ -4801,10 +4813,32 @@
       showToast(`Đã sao chép ${sourceLabels.join(' và ')} → ${getSlotTimeLabel(idx)} (chỉ điền ô trống)`);
     }
 
-    // Mở rộng riêng khu vực biểu đồ để theo dõi và nhập liệu nhanh.
+    // iOS/iPadOS dùng CSS fullscreen để tránh Safari không hỗ trợ hoặc tự thoát
+    // native element fullscreen khi chạm. Các trình duyệt khác dùng Fullscreen API.
+    function isIOSLikeDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function isChartFullscreenActive() {
+      const card = document.getElementById('chart-workspace-card');
+      return !!card && (document.fullscreenElement === card || card.classList.contains('chart-fullscreen-fallback'));
+    }
+    function setChartFallbackFullscreen(active) {
+      const card = document.getElementById('chart-workspace-card');
+      if (!card) return;
+      card.classList.toggle('chart-fullscreen-fallback', !!active);
+      document.body.classList.toggle('chart-fullscreen-fallback-active', !!active);
+      updateChartFullscreenUI();
+    }
     async function toggleChartFullscreen() {
       const target = document.getElementById('chart-workspace-card');
       if (!target) return;
+      // iPhone/iPad: tránh phụ thuộc requestFullscreen vốn không đồng nhất giữa Safari versions.
+      if (isIOSLikeDevice() || (!target.requestFullscreen && !document.fullscreenEnabled)) {
+        setChartFallbackFullscreen(!target.classList.contains('chart-fullscreen-fallback'));
+        return;
+      }
       try {
         if (document.fullscreenElement === target) {
           await document.exitFullscreen();
@@ -4814,11 +4848,11 @@
           await document.exitFullscreen();
           await target.requestFullscreen();
         } else {
-          showToast('Trình duyệt chưa hỗ trợ chế độ toàn màn hình', 'error');
-          return;
+          setChartFallbackFullscreen(true);
         }
       } catch (error) {
-        showToast('Không thể mở toàn màn hình. Vui lòng thử lại.', 'error');
+        // Nếu API bị từ chối, vẫn cung cấp chế độ toàn màn hình CSS.
+        setChartFallbackFullscreen(true);
       }
     }
 
@@ -4827,7 +4861,7 @@
       const button = document.getElementById('chart-fullscreen-btn');
       const label = document.getElementById('chart-fullscreen-label');
       const icon = document.getElementById('chart-fullscreen-icon');
-      const active = !!target && document.fullscreenElement === target;
+      const active = !!target && isChartFullscreenActive();
       if (button) {
         button.setAttribute('aria-label', active ? 'Thoát chế độ toàn màn hình' : 'Mở biểu đồ toàn màn hình');
         button.title = active ? 'Thoát chế độ toàn màn hình (Esc)' : 'Mở biểu đồ toàn màn hình';
@@ -4852,6 +4886,8 @@
       });
     }
     document.addEventListener('fullscreenchange', updateChartFullscreenUI);
+    window.addEventListener('orientationchange', () => { if (isChartFullscreenActive()) requestAnimationFrame(() => { drawVitalsChart(); renderAdditionalVitalsStrip(); }); });
+    window.addEventListener('resize', () => { if (isChartFullscreenActive()) requestAnimationFrame(() => { drawVitalsChart(); renderAdditionalVitalsStrip(); }); }, { passive:true });
 
     // Chế độ hiển thị chỉ tác động biểu đồ trên màn hình, không thay đổi dữ liệu
     // và không ảnh hưởng canvas được dựng riêng cho phiếu in/xuất.
@@ -5292,7 +5328,7 @@
     function placeQuickActionsInFullscreen() {
       const modal = document.getElementById('chart-quick-actions');
       const card = document.getElementById('chart-workspace-card');
-      if (!modal || !card || document.fullscreenElement !== card || modal.parentElement === card) return;
+      if (!modal || !card || !isChartFullscreenActive() || modal.parentElement === card) return;
       quickActionsHome = modal.parentElement;
       quickActionsPlaceholder = document.createComment('chart-quick-actions-home');
       quickActionsHome.insertBefore(quickActionsPlaceholder, modal);
