@@ -2488,6 +2488,30 @@
   <!-- ===================================================================== -->
   <!-- CHẾ ĐỘ XEM TRƯỚC & IN PHIẾU GÂY MÊ CHUẨN BỆNH ÁN (PRINT SHEET)        -->
   <!-- ===================================================================== -->
+  <div id="signature-pad-modal" class="no-print hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="signature-pad-title">
+    <div class="w-full max-w-2xl rounded-2xl border border-slate-600 bg-slate-900 text-white shadow-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <h2 id="signature-pad-title" class="font-bold text-base sm:text-lg">Ký tên trực tiếp</h2>
+        <button type="button" onclick="closeSignaturePad()" class="rounded-lg px-3 py-2 bg-slate-700 hover:bg-slate-600 text-sm">Đóng</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 mb-3">Dùng ngón tay, bút cảm ứng hoặc chuột để ký trong khung bên dưới.</p>
+      <div class="rounded-xl overflow-hidden border-2 border-dashed border-slate-500 bg-white">
+        <svg id="signature-pad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-label="Vùng ký tên" class="block w-full h-auto" style="touch-action:none;cursor:crosshair">
+          <path d="M20 190 H700" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="5 5" fill="none"/>
+          <g id="signature-pad-preview-paths" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></g>
+          <path id="signature-pad-current-path" d="" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="flex flex-wrap justify-between gap-2 mt-4">
+        <button type="button" onclick="clearSignaturePad()" class="rounded-xl px-4 py-2.5 bg-rose-700 hover:bg-rose-600 text-sm font-semibold">Xóa / Ký lại</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closeSignaturePad()" class="rounded-xl px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-sm">Hủy</button>
+          <button type="button" onclick="saveSignaturePad()" class="rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-sm font-bold">Lưu chữ ký</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="print-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 overflow-y-auto p-3 sm:p-6">
     <div id="print-preview-toolbar" class="no-print max-w-5xl mx-auto flex items-center justify-end bg-slate-900 border border-slate-700 rounded-2xl px-2 sm:px-4 py-2 sm:py-3 mb-4">
       <div id="print-preview-actions" class="flex items-center gap-1 sm:gap-2 flex-nowrap justify-end w-full min-w-0">
@@ -2495,6 +2519,7 @@
           <button type="button" id="print-mode-color" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white">In màu</button>
           <button type="button" id="print-mode-bw" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800">In trắng đen</button>
         </div>
+        <button type="button" onclick="openSignaturePad()" class="print-preview-action bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">✍ Ký trực tiếp</button>
         <button id="print-action-button" onclick="handlePrintAction()" class="print-preview-action bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-4 py-2 rounded-xl shadow">
           <svg class="svg-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg> In / Lưu file PDF
         </button>
@@ -2577,8 +2602,9 @@
         <div id="print-clinical-notes" class="w-1/2 space-y-1 text-left"></div>
         <div class="w-1/2 text-center">
           <p class="font-bold">BÁC SĨ GÂY MÊ HỒI SỨC</p>
-          <p class="italic text-slate-600 mt-8">(Ký và ghi rõ họ tên)</p>
-          <p id="print-anes1-signature-name" class="font-bold uppercase mt-12 min-h-[1.25rem"></p>
+          <div id="print-anes1-signature-svg" class="mx-auto mt-1 h-[76px] w-full max-w-[300px] flex items-center justify-center"></div>
+          <p class="italic text-slate-600 mt-1">(Ký và ghi rõ họ tên)</p>
+          <p id="print-anes1-signature-name" class="font-bold uppercase mt-2 min-h-[1.25rem]"></p>
         </div>
       </div>
       </div>
@@ -2960,6 +2986,7 @@
         startTime: getRoundedCurrentDateTime().slice(11, 16),
         startDateTime: getRoundedCurrentDateTime(),
         isLocked: false,
+        signaturePaths: [],
         additionalVitalsEnabled: false,
         chartSeriesVisible: { rso2: true, cvp: true },
         anesthesiaDetails: { methods: [], method: '', ettSize: '', ettCuff: 'Cuff', ettDepth: '', dltSide: 'Trái', dltSize: '', lmaSize: '', sedationEnabled: false, sedationDrug: 'Midazolam', sedationOther: '', regionalEnabled: false, regionalDetails: '' },
@@ -3042,6 +3069,7 @@
             merged.patient.procedure = legacyParts.slice(1).join(' / ') || '';
           }
 
+          merged.signaturePaths = Array.isArray(parsed.signaturePaths) ? parsed.signaturePaths.filter(d => typeof d === 'string' && /^[MmLlQqCcSsTtHhVv0-9.,\s-]+$/.test(d)) : [];
           merged.team = { ...getInitialState().team, ...(parsed.team || {}) };
           merged.clinicalNotes = { allergy: '', relatedFindings: '', relatedHistory: '', ...(parsed.clinicalNotes || {}) };
           if (!parsed.startDateTime) merged.startDateTime = getRoundedCurrentDateTime();
@@ -6623,6 +6651,7 @@
       const leadAnesthesiologist = `BS Gây mê 1: ${tm.anes1 || '---'}`;
       const signatureName = document.getElementById('print-anes1-signature-name');
       if (signatureName) signatureName.textContent = tm.anes1 || '';
+      renderPrintedSignature();
       const anes2 = tm.anes2 ? `BS Gây mê 2: ${tm.anes2}` : '';
       const techStr = tm.tech1 ? `KTV GM: ${tm.tech1}` : '';
       const teamParts = [...surgList, leadAnesthesiologist, anes2, techStr].filter(Boolean);
@@ -7035,6 +7064,105 @@
         return;
       }
       window.print();
+    }
+
+    let signatureDrawing = false;
+    let signatureCurrentPoints = [];
+    let signatureWorkingPaths = [];
+
+    function openSignaturePad() {
+      signatureWorkingPaths = Array.isArray(state.signaturePaths) ? [...state.signaturePaths] : [];
+      renderSignaturePadPaths();
+      const modal = document.getElementById('signature-pad-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSignaturePad() {
+      const modal = document.getElementById('signature-pad-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      signatureDrawing = false;
+    }
+
+    function signaturePointFromEvent(event) {
+      const svg = document.getElementById('signature-pad-svg');
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(720, (event.clientX - rect.left) / rect.width * 720)),
+        y: Math.max(0, Math.min(220, (event.clientY - rect.top) / rect.height * 220))
+      };
+    }
+
+    function signaturePointsToPath(points) {
+      if (!points.length) return '';
+      return points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    }
+
+    function renderSignaturePadPaths() {
+      const host = document.getElementById('signature-pad-preview-paths');
+      if (!host) return;
+      host.innerHTML = signatureWorkingPaths.map(d => `<path d="${d}"/>`).join('');
+      const current = document.getElementById('signature-pad-current-path');
+      if (current) current.setAttribute('d', signaturePointsToPath(signatureCurrentPoints));
+    }
+
+    function clearSignaturePad() {
+      signatureWorkingPaths = [];
+      signatureCurrentPoints = [];
+      renderSignaturePadPaths();
+    }
+
+    function saveSignaturePad() {
+      state.signaturePaths = [...signatureWorkingPaths];
+      saveState();
+      renderPrintedSignature();
+      closeSignaturePad();
+      showToast(state.signaturePaths.length ? 'Đã lưu chữ ký vào hồ sơ' : 'Đã xóa chữ ký khỏi hồ sơ');
+    }
+
+    function renderPrintedSignature() {
+      const host = document.getElementById('print-anes1-signature-svg');
+      if (!host) return;
+      const paths = Array.isArray(state.signaturePaths) ? state.signaturePaths : [];
+      host.innerHTML = paths.length
+        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">${paths.map(d => `<path d="${d}" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`
+        : '';
+    }
+
+    function initializeSignaturePad() {
+      const svg = document.getElementById('signature-pad-svg');
+      if (!svg || svg.dataset.bound === '1') return;
+      svg.dataset.bound = '1';
+      svg.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        signatureDrawing = true;
+        signatureCurrentPoints = [signaturePointFromEvent(event)];
+        try { svg.setPointerCapture(event.pointerId); } catch (_) {}
+        renderSignaturePadPaths();
+      });
+      svg.addEventListener('pointermove', event => {
+        if (!signatureDrawing) return;
+        event.preventDefault();
+        signatureCurrentPoints.push(signaturePointFromEvent(event));
+        renderSignaturePadPaths();
+      });
+      const finish = event => {
+        if (!signatureDrawing) return;
+        event.preventDefault();
+        signatureDrawing = false;
+        if (signatureCurrentPoints.length === 1) {
+          const p = signatureCurrentPoints[0];
+          signatureCurrentPoints.push({ x: p.x + 0.2, y: p.y + 0.2 });
+        }
+        const d = signaturePointsToPath(signatureCurrentPoints);
+        if (d) signatureWorkingPaths.push(d);
+        signatureCurrentPoints = [];
+        renderSignaturePadPaths();
+      };
+      svg.addEventListener('pointerup', finish);
+      svg.addEventListener('pointercancel', finish);
+      svg.addEventListener('lostpointercapture', finish);
     }
 
     function closePrintPreview() {
@@ -7585,6 +7713,8 @@
       }
       window.addEventListener('orientationchange', () => scheduleAdjustment(350));
     })();
+    initializeSignaturePad();
+    renderPrintedSignature();
 </script>
 </body>
 </html>
