@@ -3071,8 +3071,12 @@
       if (search) search.value = '';
       renderArchiveList();
       document.getElementById('archive-modal').classList.remove('hidden');
+      updateMobileHeaderAutoHide();
     }
-    function closeArchiveModal() { document.getElementById('archive-modal').classList.add('hidden'); }
+    function closeArchiveModal() {
+      document.getElementById('archive-modal').classList.add('hidden');
+      updateMobileHeaderAutoHide();
+    }
     function renderArchiveList() {
       const host = document.getElementById('archive-list');
       if (!host) return;
@@ -7461,7 +7465,31 @@
 
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
     applyRecordLockUI();
+    updateMobileHeaderAutoHide();
     startMedicationReminderMonitor();
+
+    // Tự ẩn thanh đầu trang trên điện thoại khi đang ở Hồ sơ hoặc đang nhập liệu.
+    function updateMobileHeaderAutoHide() {
+      const isPhone = window.matchMedia('(max-width: 767px)').matches;
+      const archiveOpen = !document.getElementById('archive-modal')?.classList.contains('hidden');
+      const active = document.activeElement;
+      const isEditing = active instanceof HTMLElement &&
+        active.matches('input:not([type="hidden"]), textarea, select') &&
+        !active.closest('#print-preview-modal');
+      document.body.classList.toggle('mobile-header-auto-hidden', isPhone && (archiveOpen || isEditing));
+    }
+
+    document.addEventListener('focusin', event => {
+      if (event.target instanceof HTMLElement &&
+          event.target.matches('input:not([type="hidden"]), textarea, select')) {
+        updateMobileHeaderAutoHide();
+      }
+    }, true);
+    document.addEventListener('focusout', () => {
+      // Chờ Safari chuyển activeElement sang trường kế tiếp nếu người dùng đang đổi ô nhập.
+      window.setTimeout(updateMobileHeaderAutoHide, 120);
+    }, true);
+    window.addEventListener('resize', updateMobileHeaderAutoHide);
 
     // Tự đưa trường nhập liệu vào vùng nhìn thấy phía trên bàn phím ảo (iOS Safari/Android).
     // Ưu tiên cuộn panel/modal đang chứa trường; nếu không có thì cuộn trang.
