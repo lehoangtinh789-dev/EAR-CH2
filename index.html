@@ -307,14 +307,15 @@
     #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) {
       width:100vw !important; height:100dvh !important; max-height:100dvh !important;
       margin:0 !important; padding:10px !important; border:0 !important;
-      border-radius:0 !important; overflow-y:auto !important; overflow-x:hidden !important;
+      border-radius:0 !important; overflow-y:auto !important; overflow-x:auto !important;
       background:#111827 !important; color:#f8fafc !important;
       display:flex !important; flex-direction:column !important;
     }
     #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-container {
       flex:1 1 0 !important; min-height:220px !important;
       height:auto !important; max-height:none !important;
-      overflow:auto !important;
+      overflow-x:auto !important; overflow-y:hidden !important;
+      -webkit-overflow-scrolling:touch !important; touch-action:pan-x pan-y;
     }
     #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #active-slot-toolbar,
     #chart-workspace-card:is(:fullscreen, .chart-fullscreen-fallback) #chart-additional-vitals {
@@ -380,6 +381,18 @@
       }
       #chart-fullscreen-label { display:none !important; }
       #chart-fullscreen-icon { margin:0 !important; }
+    }
+
+    @media (max-width:640px) {
+      #chart-workspace-card.chart-fullscreen-fallback.ios-compact-inputs #active-slot-toolbar { flex:0 0 auto !important; }
+      #chart-workspace-card.chart-fullscreen-fallback.ios-compact-inputs #chart-container { flex:1 1 auto !important; min-height:220px !important; }
+      #chart-workspace-card.chart-fullscreen-fallback.ios-compact-inputs #ios-fullscreen-inputs { margin-top:5px; }
+      #chart-workspace-card.chart-fullscreen-fallback.ios-compact-inputs #ios-fullscreen-inputs > summary {
+        list-style:none; cursor:pointer; padding:7px 10px; border:1px solid rgba(56,189,248,.35);
+        border-radius:9px; background:rgba(15,23,42,.92); color:#bae6fd; font-size:12px; font-weight:700;
+      }
+      #chart-workspace-card.chart-fullscreen-fallback.ios-compact-inputs #ios-fullscreen-inputs > summary::-webkit-details-marker { display:none; }
+      #chart-workspace-card.chart-fullscreen-fallback.ios-compact-inputs #ios-fullscreen-inputs[open] { max-height:42dvh; overflow:auto; }
     }
 
     @media (max-width:640px) {
@@ -4629,6 +4642,7 @@
       if (!container) return;
       container.innerHTML = buildAdditionalVitalsStripHtml();
       container.style.overflowX = chartDisplayMode === 'scroll' ? 'auto' : 'hidden';
+      container.style.touchAction = chartDisplayMode === 'scroll' ? 'pan-x pan-y' : 'pan-y';
       container.style.overflowY = 'hidden';
       container.style.maxWidth = '100%';
 
@@ -4866,6 +4880,37 @@
 
     // iOS/iPadOS dùng CSS fullscreen để tránh Safari không hỗ trợ hoặc tự thoát
     // native element fullscreen khi chạm. Các trình duyệt khác dùng Fullscreen API.
+    // iPhone fullscreen: gom các vùng nhập liệu vào một dropdown ngay dưới dòng mốc.
+    function setIOSFullscreenCompactInputs(active) {
+      const card = document.getElementById('chart-workspace-card');
+      const toolbar = document.getElementById('active-slot-toolbar');
+      if (!card || !toolbar || !/iPhone|iPod/i.test(navigator.userAgent || '')) return;
+      let details = toolbar.querySelector('#ios-fullscreen-inputs');
+      const nav = toolbar.querySelector('#active-slot-navigation');
+      const navWrap = nav?.parentElement;
+      if (active) {
+        if (details) return;
+        if (!navWrap) return;
+        details = document.createElement('details');
+        details.id = 'ios-fullscreen-inputs';
+        details.innerHTML = '<summary>▾ Nhập liệu sinh hiệu, máy thở và thông số bổ sung</summary>';
+        navWrap.appendChild(details);
+        const quick = toolbar.querySelector('#active-slot-quick-controls');
+        if (quick) details.appendChild(quick);
+        Array.from(toolbar.children).forEach(child => {
+          if (child !== navWrap) details.appendChild(child);
+        });
+        card.classList.add('ios-compact-inputs');
+      } else if (details) {
+        const summary = details.querySelector('summary');
+        const quick = details.querySelector('#active-slot-quick-controls');
+        if (quick && navWrap) navWrap.appendChild(quick);
+        while (details.children.length > 1) toolbar.appendChild(details.children[1]);
+        details.remove();
+        card.classList.remove('ios-compact-inputs');
+      }
+    }
+
     function isIOSLikeDevice() {
       const ua = navigator.userAgent || '';
       return /iPhone|iPad|iPod/i.test(ua) ||
@@ -4879,6 +4924,7 @@
       const card = document.getElementById('chart-workspace-card');
       if (!card) return;
       card.classList.toggle('chart-fullscreen-fallback', !!active);
+      setIOSFullscreenCompactInputs(!!active);
       document.body.classList.toggle('chart-fullscreen-fallback-active', !!active);
       updateChartFullscreenUI();
     }
@@ -4913,6 +4959,7 @@
       const label = document.getElementById('chart-fullscreen-label');
       const icon = document.getElementById('chart-fullscreen-icon');
       const active = !!target && isChartFullscreenActive();
+      setIOSFullscreenCompactInputs(active);
       if (button) {
         button.setAttribute('aria-label', active ? 'Thoát chế độ toàn màn hình' : 'Mở biểu đồ toàn màn hình');
         button.title = active ? 'Thoát chế độ toàn màn hình (Esc)' : 'Mở biểu đồ toàn màn hình';
