@@ -2788,6 +2788,7 @@
         <div>Tư thế: <strong id="print-pt-position">---</strong></div>
         <div>Tình trạng dạ dày: <strong id="print-pt-stomach" class="text-rose-700">---</strong></div>
         <div>Tính chất phẫu thuật: <strong id="print-pt-urgency">---</strong></div>
+        <div class="col-span-3">Dị ứng: <strong id="print-pt-allergy">Chưa ghi nhận</strong></div>
         <div class="col-span-4">Chẩn đoán & Phẫu thuật: <strong id="print-pt-surgery">---</strong></div>
         <div id="print-team-summary" class="col-span-4 pt-1 border-t border-slate-300 text-[11px]"></div>
         <div id="print-anesthesia-summary" class="col-span-4 text-[11px]"></div>
@@ -7701,9 +7702,15 @@
       const notes = state.clinicalNotes || {};
       const allergyText = String(notes.allergy || '').trim();
       const allergyIsNotRecorded = !allergyText || /^(không|khong|chưa ghi nhận|chua ghi nhan|không rõ|khong ro)$/i.test(allergyText);
+      const printAllergy = document.getElementById('print-pt-allergy');
+      if (printAllergy) {
+        printAllergy.textContent = allergyIsNotRecorded ? 'Chưa ghi nhận' : allergyText;
+        printAllergy.style.textDecoration = allergyIsNotRecorded ? 'none' : 'underline';
+        printAllergy.style.textDecorationColor = allergyIsNotRecorded ? '' : '#dc2626';
+        printAllergy.style.textDecorationThickness = allergyIsNotRecorded ? '' : '2px';
+        printAllergy.style.textUnderlineOffset = allergyIsNotRecorded ? '' : '2px';
+      }
       const clinicalRows = [];
-      if (!allergyIsNotRecorded) clinicalRows.push(`<div><strong>Dị ứng:</strong> <span style="text-decoration: underline; text-decoration-color: #dc2626; text-decoration-thickness: 2px; text-underline-offset: 2px;">${escapeHtmlAttr(allergyText)}</span></div>`);
-      else clinicalRows.push('<div><strong>Dị ứng:</strong> Chưa ghi nhận</div>');
       if (String(notes.relatedFindings || '').trim()) clinicalRows.push(`<div><strong>Bất thường lâm sàng/cận lâm sàng liên quan GMHS:</strong> ${escapeHtmlAttr(notes.relatedFindings).replace(/\n/g, '<br>')}</div>`);
       if (String(notes.relatedHistory || '').trim()) clinicalRows.push(`<div><strong>Tiền sử/thuốc liên quan đến GMHS:</strong> ${escapeHtmlAttr(notes.relatedHistory).replace(/\n/g, '<br>')}</div>`);
       document.getElementById('print-clinical-notes').innerHTML = clinicalRows.join('');
@@ -7919,8 +7926,11 @@
             const globalIdx = range.startIdx + localIdx;
             const timeLbl = getSlotTimeLabel(globalIdx);
             const currentDate = getSlotDateLabel(globalIdx);
-            const previousDate = globalIdx > 0 ? getSlotDateLabel(globalIdx - 1) : '';
-            const compactTimeLbl = (globalIdx === range.startIdx || currentDate !== previousDate)
+            const previousDate = globalIdx > 0 ? getSlotDateLabel(globalIdx - 1) : getPrintMedicationBaseDate();
+            const baseDate = getPrintMedicationBaseDate();
+            // Ẩn ngày nền của ca (ví dụ 03/12); chỉ hiện ngày ở cột đầu tiên
+            // thực sự chuyển sang ngày mới (ví dụ 04/12), không lặp lại khi sang trang.
+            const compactTimeLbl = (currentDate && currentDate !== baseDate && currentDate !== previousDate)
               ? `${formatShortDate(currentDate)} ${timeLbl}` : timeLbl;
             return `
               <div class="med-col flex flex-col items-stretch border-r border-slate-300 last:border-r-0 px-0.5 min-w-0 flex-1 text-[8.5px] leading-tight">
