@@ -1031,6 +1031,47 @@
     body.light-mode #app-workspace button[class*="bg-fuchsia-"],
     body.light-mode #app-workspace button[class*="bg-pink-"] { color:#6d28d9 !important; border-color:#7c3aed !important; }
     body.light-mode #app-workspace button[class*="bg-lime-"] { color:#4d7c0f !important; border-color:#65a30d !important; }
+
+    /* Nền sáng: các khung/nút nhấn màu trong cài đặt, lưu trữ và thanh in
+       chuyển sang trắng, giữ màu viền nhận diện; giao diện tối không đổi. */
+    body.light-mode #app-workspace details.mb-2.rounded-lg.border-slate-700.bg-slate-950\/70,
+    body.light-mode #archive-modal button[class*="bg-"],
+    body.light-mode #print-preview-toolbar .print-preview-action,
+    body.light-mode #print-preview-toolbar #print-mode-group,
+    body.light-mode #print-preview-toolbar .print-mode-option {
+      background:#ffffff !important;
+      box-shadow:none !important;
+    }
+    body.light-mode #app-workspace details.mb-2.rounded-lg.border-slate-700.bg-slate-950\/70 {
+      border-color:#0284c7 !important;
+    }
+    body.light-mode #archive-modal button[onclick*="export"],
+    body.light-mode #archive-modal button[onclick*="Backup"] {
+      color:#047857 !important; border:1px solid #059669 !important;
+    }
+    body.light-mode #print-preview-toolbar .print-preview-action[onclick*="openSignaturePad"] {
+      color:#6d28d9 !important; border:1px solid #7c3aed !important;
+    }
+    body.light-mode #archive-modal button[onclick*="import"],
+    body.light-mode #archive-modal button[onclick*="click()"],
+    body.light-mode #print-preview-toolbar #print-mode-color {
+      color:#0369a1 !important; border:1px solid #0284c7 !important;
+    }
+    body.light-mode #archive-modal button[onclick*="deleteAll"],
+    body.light-mode #archive-modal button[onclick*="delete"] {
+      color:#be123c !important; border:1px solid #e11d48 !important;
+    }
+    body.light-mode #print-preview-toolbar .print-preview-action[onclick*="closePrintPreview"] {
+      color:#475569 !important; border:1px solid #cbd5e1 !important;
+    }
+    body.light-mode #print-preview-toolbar #print-action-button {
+      color:#047857 !important; border:1px solid #059669 !important;
+    }
+    body.light-mode #print-preview-toolbar #print-mode-bw {
+      color:#334155 !important; border:1px solid #cbd5e1 !important;
+    }
+    body.light-mode #print-preview-toolbar .print-preview-action:hover,
+    body.light-mode #archive-modal button[class*="bg-"]:hover { background:#f8fafc !important; }
     /* Các thẻ thuốc sinh động theo nhóm ISO: nền trắng, viền/chữ theo màu nhóm. */
     body.light-mode #drug-grid button[class*="bg-yellow-"],
     body.light-mode #drug-grid button[class*="bg-sky-"],
@@ -1953,6 +1994,10 @@
               class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
               <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Đặt NKQ
             </button>
+            <button onclick="stampEvent('Gây tê', '🔵')"
+              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
+              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 9-9m-6 6-3-3m8-8 5 5m-2-8 5 5M13 5l6 6M3 21l3-1"/></svg> Gây tê
+            </button>
             <button onclick="stampEvent('Rạch da', '🔴')"
               class="bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
               <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Rạch da
@@ -1986,9 +2031,11 @@
               <label for="vent-machine" class="block text-[10px] font-semibold text-teal-300 mb-1">Tên máy gây mê / máy thở</label>
               <select id="vent-machine" onchange="saveVentAndNotes(); document.getElementById('vent-machine-other-wrap').classList.toggle('hidden', this.value !== 'Khác')"
                 class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white">
-                <option value="Drager">Drager</option>
+                <option value="Draeger">Draeger</option>
                 <option value="GE HealthCare">GE HealthCare</option>
                 <option value="Mindray">Mindray</option>
+                <option value="Penlon">Penlon</option>
+                <option value="Loewenstein Medical">Loewenstein Medical</option>
                 <option value="Khác">Khác</option>
               </select>
               <div id="vent-machine-other-wrap" class="hidden mt-1.5">
@@ -2821,6 +2868,10 @@
       const fields = [...document.querySelectorAll('#universal-modal-fields [data-modal-field]')];
       const result = {};
       for (const el of fields) {
+        if (el.type === 'checkbox') {
+          result[el.dataset.modalField] = !!el.checked;
+          continue;
+        }
         if (el.required && !String(el.value).trim()) { el.focus(); el.reportValidity?.(); return; }
         result[el.dataset.modalField] = el.value;
       }
@@ -2836,14 +2887,22 @@
       const host=document.getElementById('universal-modal-fields'); host.innerHTML='';
       fields.forEach((f,i)=>{
         const wrap=document.createElement('div');
-        const label=document.createElement('label'); label.className='block text-xs font-bold text-slate-300 mb-1'; label.textContent=f.label||f.name; label.htmlFor='universal-field-'+i; wrap.append(label);
         const el=document.createElement(f.type==='textarea'?'textarea':'input');
-        if(f.type!=='textarea') el.type=['text','number','time'].includes(f.type)?f.type:'text';
+        if(f.type!=='textarea') el.type=['text','number','time','checkbox'].includes(f.type)?f.type:'text';
         else el.rows=f.rows||4;
         el.id='universal-field-'+i; el.dataset.modalField=f.name; el.className='universal-field';
-        el.value=f.value==null?'':String(f.value); el.placeholder=f.placeholder||''; el.required=!!f.required;
-        if(f.type==='number'){if(f.step!=null)el.step=f.step;if(f.min!=null)el.min=f.min;if(f.max!=null)el.max=f.max;}
-        wrap.append(el);
+        if(f.type==='checkbox') {
+          el.checked=f.checked!==false;
+          el.className='h-4 w-4 rounded border-slate-500 accent-sky-500 shrink-0';
+          const label=document.createElement('label');
+          label.className='flex items-center gap-3 rounded-xl border border-slate-600/70 bg-slate-800/60 px-3 py-3 text-sm font-semibold text-slate-100 cursor-pointer';
+          label.htmlFor=el.id; label.append(el,document.createTextNode(f.label||f.name)); wrap.append(label);
+        } else {
+          const label=document.createElement('label'); label.className='block text-xs font-bold text-slate-300 mb-1'; label.textContent=f.label||f.name; label.htmlFor=el.id; wrap.append(label);
+          el.value=f.value==null?'':String(f.value); el.placeholder=f.placeholder||''; el.required=!!f.required;
+          if(f.type==='number'){if(f.step!=null)el.step=f.step;if(f.min!=null)el.min=f.min;if(f.max!=null)el.max=f.max;}
+          wrap.append(el);
+        }
         if(f.quick?.length){const row=document.createElement('div');row.className='flex flex-wrap gap-1.5 mt-2';f.quick.forEach(q=>{const b=document.createElement('button');b.type='button';b.className='universal-quick';b.textContent=String(q.label??q.value);b.addEventListener('click',()=>{el.value=String(q.value);el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();});row.append(b);});wrap.append(row);}
         host.append(wrap);
       });
@@ -2927,6 +2986,7 @@
     ];
 
     const PRESET_OTHER_EVENTS = [
+      { label: 'Gây tê', icon: '🔵' },
       { label: 'Khởi mê', icon: '🟢' },
       { label: 'Đặt Mask thanh quản (LMA)', icon: '🔵' },
       { label: 'Kẹp mạch máu', icon: '🔴' },
@@ -3169,7 +3229,7 @@
         additionalVitalsEnabled: false,
         chartSeriesVisible: { rso2: true, cvp: true },
         anesthesiaDetails: { methods: [], method: '', ettSize: '', ettCuff: 'Cuff', ettDepth: '', dltSide: 'Trái', dltSize: '', lmaSize: '', sedationEnabled: false, sedationDrug: 'Midazolam', sedationOther: '', regionalEnabled: false, regionalDetails: '' },
-        ventilatorMachine: 'Drager',
+        ventilatorMachine: 'Draeger',
         ventilatorMachineOther: '',
         timeStep: 5,
         yAxisStep: 10,
@@ -3220,6 +3280,7 @@
     let selectedDrugForModal = null;
     let selectedChartSlotIndex = null;
     let selectedChartMacSlotIndex = null;
+    let selectedChartEventId = null;
 
     function loadState() {
       try {
@@ -4544,7 +4605,12 @@
           document.activeElement === canvas) {
         event.preventDefault();
         const idx = selectedChartSlotIndex ?? state.activeSlotIndex;
-        clearChartSlotVitals(idx, true).then(() => { selectedChartSlotIndex = null; });
+        const eventId = selectedChartEventId;
+        deleteChartQuickSelection(idx, eventId).then(() => {
+          selectedChartEventId = null;
+          selectedChartSlotIndex = null;
+          document.getElementById('vitals-canvas')?.focus({preventScroll:true});
+        });
       }
     }, true);
 
@@ -5638,6 +5704,64 @@
       return true;
     }
 
+    async function deleteChartQuickSelection(slotIndex, eventId = null) {
+      if (state.isLocked) return false;
+      const idx = Number(slotIndex);
+      const slot = state.slots[idx];
+      if (!slot) return false;
+      const hasVitals = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature']
+        .some(key => slot[key] !== null && slot[key] !== undefined && slot[key] !== '');
+      let targetEvent = eventId !== null
+        ? state.events.find(item => String(item.id) === String(eventId))
+        : null;
+      if (!targetEvent) {
+        targetEvent = state.events.find(item => findClosestSlotIndexForTime(item.time, false) === idx) || null;
+      }
+      const hasEvent = !!targetEvent;
+      if (!hasVitals && !hasEvent) {
+        showToast('Mốc này không có dấu hiệu sinh tồn hoặc marker sự kiện để xóa', 'error');
+        return false;
+      }
+
+      let deleteVitals = hasVitals;
+      let deleteEvent = hasEvent;
+      if (hasVitals && hasEvent) {
+        const result = await openUniversalModal({
+          title: 'Chọn nội dung cần xóa',
+          message: `Tại mốc ${getSlotTimeLabel(idx)} đang có cả dấu hiệu sinh tồn và marker sự kiện. Chọn một hoặc cả hai nội dung để xóa.`,
+          confirmText: 'Xóa mục đã chọn',
+          fields: [
+            { name:'deleteVitals', type:'checkbox', label:'Xóa dấu hiệu sinh tồn', checked:true },
+            { name:'deleteEvent', type:'checkbox', label:`Xóa marker “${targetEvent.label}”`, checked:true }
+          ]
+        });
+        if (result === null) return false;
+        deleteVitals = !!result.deleteVitals;
+        deleteEvent = !!result.deleteEvent;
+        if (!deleteVitals && !deleteEvent) {
+          showToast('Chưa chọn nội dung cần xóa', 'error');
+          return false;
+        }
+      } else {
+        const description = hasVitals
+          ? `Xóa các dấu hiệu sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`
+          : `Xóa marker “${targetEvent.label}” lúc ${targetEvent.time}?`;
+        const confirmed = await openUniversalConfirm(description, {
+          title: hasVitals ? 'Xác nhận xóa dấu hiệu sinh tồn' : 'Xác nhận xóa mốc sự kiện',
+          confirmText:'Xóa', danger:true
+        });
+        if (!confirmed) return false;
+      }
+
+      if (deleteVitals && hasVitals) await clearChartSlotVitals(idx, false);
+      if (deleteEvent && hasEvent) {
+        removeEvent(targetEvent.id);
+        if (String(selectedChartEventId) === String(targetEvent.id)) selectedChartEventId = null;
+      }
+      document.getElementById('vitals-canvas')?.focus({preventScroll:true});
+      return true;
+    }
+
     async function deleteGasMacAtSlot(slotIndex) {
       if (state.isLocked) return false;
       const idx = Number(slotIndex);
@@ -5774,6 +5898,7 @@
         const gasIdx = getGasMacSlotFromEvent(e);
         if (gasIdx !== null) {
           selectedChartMacSlotIndex = gasIdx;
+          selectedChartEventId = null;
           selectedChartSlotIndex = gasIdx;
           selectSlot(gasIdx);
           drawVitalsChart();
@@ -5783,9 +5908,11 @@
         selectedChartMacSlotIndex = null;
         const markerIdx = getVitalMarkerSlotFromEvent(e);
         const hitEvent = markerIdx === null ? getEventFromEvent(e) : null;
+        selectedChartEventId = hitEvent ? hitEvent.id : null;
         const idx = markerIdx !== null ? markerIdx : (hitEvent ? findClosestSlotIndexForTime(hitEvent.time, false) : getSlotFromEvent(e));
         selectedChartSlotIndex = idx;
         selectSlot(idx);
+        if (hitEvent) showToast(`Đã chọn mốc “${hitEvent.label}” · nhấn Delete để xóa`);
         canvas.focus({ preventScroll: true });
       });
       canvas.addEventListener('dblclick', async (e) => {
@@ -5797,9 +5924,17 @@
       });
       canvas.addEventListener('keydown', async (e) => {
         if (state.isLocked || !['Delete','Backspace'].includes(e.key)) return;
-        if (selectedChartMacSlotIndex === null) return;
+        if (selectedChartMacSlotIndex !== null) {
+          e.preventDefault();
+          await deleteGasMacAtSlot(selectedChartMacSlotIndex);
+          return;
+        }
         e.preventDefault();
-        await deleteGasMacAtSlot(selectedChartMacSlotIndex);
+        const idx = selectedChartSlotIndex ?? state.activeSlotIndex;
+        await deleteChartQuickSelection(idx, selectedChartEventId);
+        selectedChartEventId = null;
+        selectedChartSlotIndex = null;
+        canvas.focus({preventScroll:true});
       });
       canvas.addEventListener('pointerup', (e) => {
         if (e.pointerType !== 'touch') return;
@@ -6004,7 +6139,7 @@
         central: document.getElementById('airway-note-central').value,
         arterial: document.getElementById('airway-note-arterial').value
       };
-      state.ventilatorMachine = document.getElementById('vent-machine')?.value || 'Drager';
+      state.ventilatorMachine = document.getElementById('vent-machine')?.value || 'Draeger';
       state.ventilatorMachineOther = document.getElementById('vent-machine-other')?.value || '';
       saveState();
     }
@@ -7747,10 +7882,10 @@
       document.getElementById('vent-peep').value = v.peep || '';
       document.getElementById('vent-fio2').value = v.fio2 || '';
       const machineSelect = document.getElementById('vent-machine');
-      if (machineSelect) machineSelect.value = state.ventilatorMachine || 'Drager';
+      if (machineSelect) machineSelect.value = state.ventilatorMachine === 'Drager' ? 'Draeger' : (state.ventilatorMachine || 'Draeger');
       const machineOther = document.getElementById('vent-machine-other');
       if (machineOther) machineOther.value = state.ventilatorMachineOther || '';
-      document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', (state.ventilatorMachine || 'Drager') !== 'Khác');
+      document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', (state.ventilatorMachine || 'Draeger') !== 'Khác');
       document.getElementById('airway-notes').value = state.airwayNotes || '';
       const airwayChecks = state.airwayNoteChecks || {};
       document.getElementById('airway-check-peripheral').checked = !!airwayChecks.peripheral;
