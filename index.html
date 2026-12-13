@@ -1425,6 +1425,57 @@
       }
     }
 
+    /* Signature pad: use the full landscape viewport while keeping controls visible. */
+    @media screen and (orientation: landscape) and (max-width: 1024px) {
+      #signature-pad-modal {
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+        overflow: hidden !important;
+      }
+      #signature-pad-modal > .signature-pad-panel {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 8px 10px !important;
+        overflow: hidden !important;
+        border-radius: 12px !important;
+        gap: 0 !important;
+      }
+      #signature-pad-modal .signature-pad-header { flex: 0 0 auto !important; margin-bottom: 4px !important; }
+      #signature-pad-modal #signature-pad-title { font-size: 16px !important; line-height: 1.25 !important; }
+      #signature-pad-modal .signature-pad-header button { min-height: 34px !important; padding: 5px 12px !important; }
+      #signature-pad-modal .signature-pad-instructions { flex: 0 0 auto !important; margin: 0 0 6px !important; font-size: 11px !important; line-height: 1.3 !important; }
+      #signature-pad-modal .signature-pad-surface {
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border-radius: 9px !important;
+      }
+      #signature-pad-modal #signature-pad-svg {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        touch-action: none !important;
+      }
+      #signature-pad-modal .signature-pad-actions {
+        flex: 0 0 auto !important;
+        align-items: center !important;
+        margin-top: 7px !important;
+        padding-bottom: 1px !important;
+        gap: 7px !important;
+      }
+      #signature-pad-modal .signature-pad-actions button { min-height: 36px !important; padding: 6px 12px !important; white-space: nowrap !important; }
+    }
+
     /* Landscape phones and tablets: dialogs fit the visible viewport and scroll internally. */
     @media screen and (orientation: landscape) and (max-width: 1024px) {
       #chart-quick-actions,
@@ -1484,214 +1535,56 @@
     }
 
 
-/* Signature dialog: keep the complete signing area inside short/landscape viewports. */
-.signature-pad-overlay {
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding-top: max(12px, env(safe-area-inset-top));
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-}
-.signature-pad-panel {
-  max-height: calc(100vh - 24px);
-  max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  flex: 0 0 auto;
-}
-.signature-pad-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: 100%;
-  max-height: 38vh;
-  max-height: 38dvh;
-  touch-action: none;
-  cursor: crosshair;
-  user-select: none;
-  -webkit-user-select: none;
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .signature-pad-overlay {
-    align-items: flex-start;
-    padding: 6px 10px;
-  }
-  .signature-pad-panel {
-    max-height: calc(100vh - 12px);
-    max-height: calc(100dvh - 12px);
-    padding: 10px 12px;
-    margin: auto 0;
-    border-radius: 14px;
-  }
-  .signature-pad-panel h2 { font-size: 1rem; }
-  .signature-pad-panel p { font-size: .75rem; margin-bottom: 8px; }
-  .signature-pad-panel .rounded-xl.overflow-hidden {
-    border-width: 1px;
-  }
-  .signature-pad-canvas {
-    max-height: 29vh;
-    max-height: 29dvh;
-  }
-  .signature-pad-panel .mt-4 { margin-top: 8px; }
-  .signature-pad-panel button { padding-top: 7px; padding-bottom: 7px; }
-}
-@media (min-height: 501px) and (orientation: landscape) {
-  .signature-pad-canvas { max-height: 42vh; max-height: 42dvh; }
-}
-
-
-/* Landscape signature dialog: match the wide, complete layout with actions always reachable. */
-@media screen and (orientation: landscape) {
-  #signature-pad-modal.signature-pad-overlay {
-    box-sizing: border-box !important;
-    align-items: center !important;
-    justify-content: center !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)) !important;
-  }
-  #signature-pad-modal > .signature-pad-panel {
-    box-sizing: border-box !important;
-    width: calc(100vw - 48px) !important;
-    max-width: 1440px !important;
-    max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    margin: auto !important;
-    padding: clamp(14px, 2vw, 28px) !important;
-  }
-  #signature-pad-modal .signature-pad-canvas {
-    width: 100% !important;
-    height: auto !important;
-    max-height: 48dvh !important;
-    max-width: 100% !important;
-    object-fit: contain;
-  }
-  #signature-pad-modal .signature-pad-panel > .rounded-xl.overflow-hidden {
-    flex: 0 1 auto !important;
-    min-height: 0 !important;
-  }
-  #signature-pad-modal .signature-pad-panel > .flex.flex-wrap.justify-between {
-    flex: 0 0 auto !important;
-    margin-top: 14px !important;
-  }
-}
-@media screen and (orientation: landscape) and (max-height: 520px) {
-  #signature-pad-modal > .signature-pad-panel {
-    max-height: calc(100dvh - 12px) !important;
-    padding: 10px 14px !important;
-  }
-  #signature-pad-modal .signature-pad-panel h2 { font-size: 1.05rem !important; }
-  #signature-pad-modal .signature-pad-panel p { margin-bottom: 7px !important; }
-  #signature-pad-modal .signature-pad-canvas { max-height: 36dvh !important; }
-  #signature-pad-modal .signature-pad-panel > .flex.flex-wrap.justify-between { margin-top: 8px !important; }
-}
-
-
-/* Extend the signature dialog vertically to nearly the full landscape viewport. */
-@media screen and (orientation: landscape) {
-  #signature-pad-modal.signature-pad-overlay {
-    padding-top: max(6px, env(safe-area-inset-top)) !important;
-    padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
-    align-items: stretch !important;
-  }
-  #signature-pad-modal > .signature-pad-panel {
-    height: calc(100vh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    min-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    margin-top: auto !important;
-    margin-bottom: auto !important;
-    justify-content: space-between !important;
-  }
-}
-@media screen and (orientation: landscape) and (max-height: 520px) {
-  #signature-pad-modal > .signature-pad-panel {
-    height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    min-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    padding-top: 10px !important;
-    padding-bottom: 10px !important;
-  }
-}
-
-
-/* Maximize the usable signing canvas in landscape; controls stay visible. */
-@media screen and (orientation: landscape) {
-  #signature-pad-modal.signature-pad-overlay {
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: stretch !important;
-    justify-content: center !important;
-    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
-    overflow: hidden !important;
-  }
-  #signature-pad-modal > .signature-pad-panel {
-    box-sizing: border-box !important;
-    width: calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
-    max-width: 1600px !important;
-    height: calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    margin: auto !important;
-    padding: clamp(8px, 1.2vw, 16px) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-    overflow: hidden !important;
-  }
-  #signature-pad-modal .signature-pad-panel > .flex.items-center.justify-between {
-    flex: 0 0 auto !important;
-    margin-bottom: 0 !important;
-  }
-  #signature-pad-modal .signature-pad-panel > p {
-    flex: 0 0 auto !important;
-    margin: 0 0 2px !important;
-  }
-  #signature-pad-modal .signature-pad-panel > .rounded-xl.overflow-hidden {
-    flex: 1 1 0% !important;
-    min-height: 0 !important;
-    width: 100% !important;
-    display: flex !important;
-    align-items: stretch !important;
-    justify-content: stretch !important;
-    overflow: hidden !important;
-  }
-  #signature-pad-modal .signature-pad-canvas {
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    flex: 1 1 auto !important;
-    object-fit: contain !important;
-    touch-action: none !important;
-  }
-  #signature-pad-modal .signature-pad-panel > .flex.flex-wrap.justify-between {
-    flex: 0 0 auto !important;
-    margin-top: 2px !important;
-    padding-top: 2px !important;
-  }
-}
-@media screen and (orientation: landscape) and (max-height: 520px) {
-  #signature-pad-modal > .signature-pad-panel {
-    padding: 6px 10px !important;
-    gap: 3px !important;
-  }
-  #signature-pad-modal .signature-pad-panel h2 { font-size: .98rem !important; }
-  #signature-pad-modal .signature-pad-panel p { font-size: .72rem !important; }
-  #signature-pad-modal .signature-pad-panel > .flex.flex-wrap.justify-between {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-  }
-  #signature-pad-modal .signature-pad-panel button {
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
-  }
-}
+    /* Signature pad: use the full landscape viewport while keeping controls visible. */
+    @media screen and (orientation: landscape) and (max-width: 1024px) {
+      #signature-pad-modal {
+        align-items: stretch !important;
+        justify-content: stretch !important;
+        padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+        overflow: hidden !important;
+      }
+      #signature-pad-modal > .signature-pad-panel {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 8px 10px !important;
+        overflow: hidden !important;
+        border-radius: 12px !important;
+        gap: 0 !important;
+      }
+      #signature-pad-modal .signature-pad-header { flex: 0 0 auto !important; margin-bottom: 4px !important; }
+      #signature-pad-modal #signature-pad-title { font-size: 16px !important; line-height: 1.25 !important; }
+      #signature-pad-modal .signature-pad-header button { min-height: 34px !important; padding: 5px 12px !important; }
+      #signature-pad-modal .signature-pad-instructions { flex: 0 0 auto !important; margin: 0 0 6px !important; font-size: 11px !important; line-height: 1.3 !important; }
+      #signature-pad-modal .signature-pad-surface {
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border-radius: 9px !important;
+      }
+      #signature-pad-modal #signature-pad-svg {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        touch-action: none !important;
+      }
+      #signature-pad-modal .signature-pad-actions {
+        flex: 0 0 auto !important;
+        align-items: center !important;
+        margin-top: 7px !important;
+        padding-bottom: 1px !important;
+        gap: 7px !important;
+      }
+      #signature-pad-modal .signature-pad-actions button { min-height: 36px !important; padding: 6px 12px !important; white-space: nowrap !important; }
+    }
 
 </style>
 </head>
@@ -3140,21 +3033,21 @@
   <!-- ===================================================================== -->
   <!-- CHẾ ĐỘ XEM TRƯỚC & IN PHIẾU GÂY MÊ CHUẨN BỆNH ÁN (PRINT SHEET)        -->
   <!-- ===================================================================== -->
-  <div id="signature-pad-modal" class="signature-pad-overlay no-print hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="signature-pad-title">
+  <div id="signature-pad-modal" class="no-print hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="signature-pad-title">
     <div class="signature-pad-panel w-full max-w-2xl rounded-2xl border border-slate-600 bg-slate-900 text-white shadow-2xl p-4 sm:p-5">
-      <div class="flex items-center justify-between gap-3 mb-2">
+      <div class="signature-pad-header flex items-center justify-between gap-3 mb-2">
         <h2 id="signature-pad-title" class="font-bold text-base sm:text-lg">Ký tên trực tiếp</h2>
         <button type="button" onclick="closeSignaturePad()" class="rounded-lg px-3 py-2 bg-slate-700 hover:bg-slate-600 text-sm">Đóng</button>
       </div>
-      <p class="text-xs sm:text-sm text-slate-300 mb-3">Dùng ngón tay, bút cảm ứng hoặc chuột để ký trong khung bên dưới.</p>
-      <div class="rounded-xl overflow-hidden border-2 border-dashed border-slate-500 bg-white">
-        <svg id="signature-pad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Vùng ký tên" class="signature-pad-canvas block w-full h-auto">
+      <p class="signature-pad-instructions text-xs sm:text-sm text-slate-300 mb-3">Dùng ngón tay, bút cảm ứng hoặc chuột để ký trong khung bên dưới.</p>
+      <div class="signature-pad-surface rounded-xl overflow-hidden border-2 border-dashed border-slate-500 bg-white">
+        <svg id="signature-pad-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" preserveAspectRatio="none" role="img" aria-label="Vùng ký tên" class="block w-full h-auto" style="touch-action:none;cursor:crosshair;display:block;width:100%;height:auto;max-width:100%;user-select:none;-webkit-user-select:none">
           <path d="M20 190 H700" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="5 5" fill="none"/>
           <g id="signature-pad-preview-paths" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></g>
           <path id="signature-pad-current-path" d="" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
-      <div class="flex flex-wrap justify-between gap-2 mt-4">
+      <div class="signature-pad-actions flex flex-wrap justify-between gap-2 mt-4">
         <button type="button" onclick="clearSignaturePad()" class="rounded-xl px-4 py-2.5 bg-rose-700 hover:bg-rose-600 text-sm font-semibold">Xóa / Ký lại</button>
         <div class="flex gap-2 ml-auto">
           <button type="button" onclick="closeSignaturePad()" class="rounded-xl px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-sm">Hủy</button>
