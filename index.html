@@ -1732,7 +1732,7 @@
               <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-xs">
                 <span class="px-2 text-slate-400">Bắt đầu:</span>
                 <input id="chart-start-time" type="datetime-local" step="600" onchange="changeStartTime(this.value)"
-                  class="bg-transparent text-white font-mono font-bold px-1 py-0.5 focus:outline-none" />
+                  class="bg-transparent text-white font-mono font-bold px-1 py-0.5 focus:outline-none" / lang="en-GB">
               </div>
             </div>
 
@@ -1774,10 +1774,10 @@
                 <div class="inline-flex items-center gap-1.5">
                   <input id="active-slot-label" type="time" step="60" aria-label="Chỉnh giờ mốc đang chọn"
                     onchange="setActiveSlotTime(this.value)" title="Chạm để nhập giờ mốc cần chọn"
-                    class="w-[100px] px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-sky-400" value="08:00" />
+                    class="w-[100px] px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-sky-400" value="08:00" / lang="en-GB">
                   <input id="active-slot-date" type="date" aria-label="Chọn ngày của mốc đang chọn"
                     onchange="setActiveSlotDate(this.value)" title="Chọn ngày của mốc thời gian"
-                    class="w-[145px] max-w-[42vw] px-2 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-200 font-mono text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                    class="w-[145px] max-w-[42vw] px-2 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-200 font-mono text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" / lang="en-GB">
                 </div>
                 <button onclick="selectPrevSlot()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">◀</button>
                 <button onclick="selectNextSlot()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">▶</button>
@@ -2419,7 +2419,7 @@
           <div>
             <label class="block text-slate-400 font-semibold mb-1">4. Thời điểm gắn mốc</label>
             <input id="custom-event-time" type="time"
-              class="w-full bg-slate-800 border border-slate-600 rounded-xl px-2.5 py-2 text-sm font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
+              class="w-full bg-slate-800 border border-slate-600 rounded-xl px-2.5 py-2 text-sm font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" / lang="en-GB">
           </div>
         </div>
 
@@ -2477,7 +2477,7 @@
       <div class="space-y-3 text-xs">
         <div><label class="block text-slate-400 mb-1">Tên thuốc</label><select id="reminder-drug" onchange="onReminderDrugChange()" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"></select></div>
         <div><label class="block text-slate-400 mb-1">Liều cần dùng</label><div class="flex gap-2"><input id="reminder-dose" type="number" min="0.01" step="any" placeholder="Nhập liều" class="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"/><span id="reminder-unit" class="self-center font-bold text-slate-300">mg</span></div></div>
-        <div><label class="block text-slate-400 mb-1">Thời điểm nhắc</label><input id="reminder-datetime" type="datetime-local" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"/></div>
+        <div><label class="block text-slate-400 mb-1">Thời điểm nhắc</label><input id="reminder-datetime" type="datetime-local" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"/ lang="en-GB"></div>
         <p class="text-[11px] text-amber-200/80 bg-amber-950/30 border border-amber-500/20 rounded-lg p-2">Chuông/rung và hộp thoại hoạt động khi trang ứng dụng đang mở. Cho phép thông báo nếu trình duyệt yêu cầu.</p>
         <div class="flex justify-end gap-2"><button onclick="closeMedicationReminderModal()" class="px-3 py-2 rounded-lg bg-slate-700">Đóng</button><button onclick="saveMedicationReminder()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-extrabold">＋ Tạo nhắc nhở</button></div>
       </div>
@@ -3219,6 +3219,27 @@
       const ov = JSON.parse(localStorage.getItem(FLUID_OVERRIDES_KEY) || '{}'); return customFluids.filter(f => f.direction === 'out').map(f => ({...f, ...(ov[f.id] || {})}));
     }
 
+    // Định dạng ngày/giờ thống nhất cho mọi thiết bị: 24 giờ và ngày/tháng/năm.
+    // Dữ liệu nội bộ vẫn lưu ISO dạng YYYY-MM-DDTHH:mm, theo múi giờ địa phương của thiết bị.
+    function formatTime24(value, withSeconds = false) {
+      const d = value instanceof Date ? value : new Date(value);
+      if (!Number.isFinite(d.getTime())) return '';
+      return new Intl.DateTimeFormat('en-GB', { hour:'2-digit', minute:'2-digit', ...(withSeconds ? {second:'2-digit'} : {}), hourCycle:'h23' }).format(d);
+    }
+    function formatDateDMY(value) {
+      const raw = String(value || '');
+      const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+      const d = value instanceof Date ? value : new Date(value);
+      if (!Number.isFinite(d.getTime())) return '';
+      return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+    }
+    function formatDateTimeDMY24(value) {
+      const d = value instanceof Date ? value : new Date(value);
+      if (!Number.isFinite(d.getTime())) return '';
+      return `${formatDateDMY(d)} ${formatTime24(d)}`;
+    }
+
     // Thời điểm hiện tại theo giờ địa phương, làm tròn xuống mốc 10 phút.
     function getRoundedCurrentDateTime(date = new Date()) {
       const d = new Date(date);
@@ -3382,7 +3403,7 @@
         }
         const indicator = document.getElementById('save-indicator');
         if (indicator) {
-          indicator.textContent = '● Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          indicator.textContent = '● Đã lưu ' + formatTime24(new Date(), true);
         }
       } catch (e) {
         console.error('Lỗi lưu dữ liệu:', e);
@@ -3438,7 +3459,7 @@
         const p = item.state.patient || {};
         const name = escapeHtmlAttr(p.name || 'Chưa nhập tên');
         const safeId = escapeHtmlAttr(id);
-        const date = item.savedAt ? new Date(item.savedAt).toLocaleString('vi-VN') : '';
+        const date = item.savedAt ? formatDateTimeDMY24(item.savedAt) : '';
         return `<div class="flex items-center justify-between gap-2 bg-slate-800 border border-slate-700 rounded-xl p-3">
           <div class="min-w-0"><div class="text-sm font-bold text-white">${safeId} · ${name}</div><div class="text-[11px] text-slate-400">Lưu gần nhất: ${date}</div></div>
           <div class="flex shrink-0 gap-1.5">
@@ -6556,7 +6577,7 @@
     }
     function triggerMedicationReminder(r){
       r.alerted=true;activeMedicationReminderId=r.id;saveState();renderBolusSummary();playMedicationReminderAlarm();
-      document.getElementById('reminder-alert-detail').innerHTML=`<strong class="text-amber-200 text-lg">${escapeHtmlAttr(r.name)}</strong><br><span class="text-xl font-mono">${r.amount} ${escapeHtmlAttr(r.unit)}</span><br><span class="text-xs text-slate-400">${new Date(r.dueAt).toLocaleString('vi-VN')}</span>`;
+      document.getElementById('reminder-alert-detail').innerHTML=`<strong class="text-amber-200 text-lg">${escapeHtmlAttr(r.name)}</strong><br><span class="text-xl font-mono">${r.amount} ${escapeHtmlAttr(r.unit)}</span><br><span class="text-xs text-slate-400">${formatDateTimeDMY24(r.dueAt)}</span>`;
       document.getElementById('medication-reminder-alert').classList.remove('hidden');
       if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Đến thời điểm dùng thuốc',{body:`${r.name} – ${r.amount} ${r.unit}`,tag:`med-reminder-${r.id}`,requireInteraction:true});}catch(e){}}
     }
@@ -6564,7 +6585,7 @@
     function startMedicationReminderMonitor(){if(reminderAlarmInterval)return;checkMedicationReminders();reminderAlarmInterval=setInterval(checkMedicationReminders,1000);}
     function completeMedicationReminder(){
       const r=(state.medicationReminders||[]).find(x=>x.id===activeMedicationReminderId);
-      if(r){state.bolusLogs.push({id:Date.now(),drugId:r.drugId,name:r.name,unit:r.unit,amount:r.amount,time:new Date(r.dueAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false})});state.medicationReminders=state.medicationReminders.filter(x=>x.id!==r.id);renderBolusSummary();saveState();showToast(`Đã ghi nhận ${r.name} ${r.amount}${r.unit} như thuốc đã tiêm`);}
+      if(r){state.bolusLogs.push({id:Date.now(),drugId:r.drugId,name:r.name,unit:r.unit,amount:r.amount,time:formatTime24(new Date(r.dueAt))});state.medicationReminders=state.medicationReminders.filter(x=>x.id!==r.id);renderBolusSummary();saveState();showToast(`Đã ghi nhận ${r.name} ${r.amount}${r.unit} như thuốc đã tiêm`);}
       dismissMedicationReminderAlert();
     }
     function cancelMedicationReminder(){state.medicationReminders=(state.medicationReminders||[]).filter(x=>x.id!==activeMedicationReminderId);renderBolusSummary();saveState();dismissMedicationReminderAlert();showToast('Đã hủy mốc nhắc thuốc');}
@@ -6660,7 +6681,7 @@
         <div class="flex items-center gap-2"><strong class="text-white">${escapeHtmlAttr(g.name)}</strong><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Tổng: ${g.total} ${escapeHtmlAttr(g.unit)}</span></div>
         <div class="text-[11px] text-slate-400 font-mono mt-1 flex flex-wrap gap-1.5">${g.entries.map(e=>`<span class="inline-flex items-center gap-1 bg-slate-900 px-1.5 rounded"><button onclick="jumpToMedicationTime('${e.time}')" class="text-sky-300 underline">${e.time}</button>: ${e.amount}${escapeHtmlAttr(e.unit)} <button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span>`).join('')}</div></div>`).join('');
       const pending = (state.medicationReminders||[]).filter(r=>r.status==='pending');
-      const planned = pending.map(r=>`<div class="bg-amber-950/35 border border-amber-400/60 rounded-lg px-2.5 py-2 flex justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><strong class="text-amber-200">${escapeHtmlAttr(r.name)}</strong><span class="text-amber-200 font-mono font-bold">Dự kiến: ${r.amount} ${escapeHtmlAttr(r.unit)}</span><span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 rounded">CHƯA THỰC HIỆN</span></div><div class="text-[11px] text-amber-100/80 mt-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> ${new Date(r.dueAt).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><button onclick="removeMedicationReminder(${r.id})" class="text-rose-300 text-lg font-bold">×</button></div>`).join('');
+      const planned = pending.map(r=>`<div class="bg-amber-950/35 border border-amber-400/60 rounded-lg px-2.5 py-2 flex justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><strong class="text-amber-200">${escapeHtmlAttr(r.name)}</strong><span class="text-amber-200 font-mono font-bold">Dự kiến: ${r.amount} ${escapeHtmlAttr(r.unit)}</span><span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 rounded">CHƯA THỰC HIỆN</span></div><div class="text-[11px] text-amber-100/80 mt-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> ${formatDateTimeDMY24(r.dueAt)}</div></div><button onclick="removeMedicationReminder(${r.id})" class="text-rose-300 text-lg font-bold">×</button></div>`).join('');
       container.innerHTML = (actual || '<p class="text-slate-500 italic py-2 text-center">Chưa ghi nhận thuốc tiêm tĩnh mạch</p>') + (planned ? `<div class="border-t border-amber-500/30 pt-2 mt-2"><div class="text-[10px] uppercase text-amber-300 font-bold mb-1.5">Nhắc thuốc sắp đến</div><div class="space-y-1.5">${planned}</div></div>` : '');
     }
 
@@ -7443,7 +7464,7 @@
       const p = state.patient;
       const formStartDate = String(state.startDateTime || '').slice(0, 10);
       const printDateObj = formStartDate ? new Date(formStartDate + 'T00:00:00') : new Date();
-      document.getElementById('print-date').textContent = 'Ngày lập phiếu: ' + printDateObj.toLocaleDateString('vi-VN');
+      document.getElementById('print-date').textContent = 'Ngày lập phiếu: ' + formatDateDMY(formStartDate || printDateObj);
       document.getElementById('print-performing-department').textContent = p.performingDepartment || 'KHOA GÂY MÊ HỒI SỨC';
       document.getElementById('print-hospital').textContent = p.hospital || 'BỆNH VIỆN NHI ĐỒNG 2';
       document.getElementById('print-treatment-department').textContent = p.treatmentDepartment || '---';
