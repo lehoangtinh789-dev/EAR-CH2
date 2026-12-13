@@ -1590,6 +1590,34 @@
   #signature-pad-modal .signature-pad-panel > .flex.flex-wrap.justify-between { margin-top: 8px !important; }
 }
 
+
+/* Extend the signature dialog vertically to nearly the full landscape viewport. */
+@media screen and (orientation: landscape) {
+  #signature-pad-modal.signature-pad-overlay {
+    padding-top: max(6px, env(safe-area-inset-top)) !important;
+    padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
+    align-items: stretch !important;
+  }
+  #signature-pad-modal > .signature-pad-panel {
+    height: calc(100vh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    min-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    margin-top: auto !important;
+    margin-bottom: auto !important;
+    justify-content: space-between !important;
+  }
+}
+@media screen and (orientation: landscape) and (max-height: 520px) {
+  #signature-pad-modal > .signature-pad-panel {
+    height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    min-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    max-height: calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+}
+
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
