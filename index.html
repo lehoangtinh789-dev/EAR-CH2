@@ -7905,6 +7905,71 @@
     let signatureCurrentPoints = [];
     let signatureWorkingPaths = [];
     let signatureActivePointerId = null;
+    let signatureCurrentPointerType = 'mouse';
+
+    // Nét cảm ứng: tốc độ cao làm nét mảnh, tốc độ thấp làm nét đậm.
+    // Áp lực bút được phối hợp khi trình duyệt cung cấp giá trị hợp lệ.
+    function signaturePointWithStyle(event, point) {
+      const now = Number(event.timeStamp) || performance.now();
+      const previous = signatureCurrentPoints[signatureCurrentPoints.length - 1];
+      let speed = 0;
+      if (previous) {
+        const dt = Math.max(1, now - (previous.time || now));
+        speed = Math.hypot(point.x - previous.x, point.y - previous.y) / dt;
+      }
+      const speedWidth = 4.9 - Math.min(1, speed / 1.35) * 2.65;
+      const pressure = Number(event.pressure);
+      const hasPressure = Number.isFinite(pressure) && pressure > 0.05 && pressure <= 1;
+      const pressureWidth = hasPressure ? 2.15 + pressure * 3.1 : 3.65;
+      const width = signatureCurrentPointerType === 'mouse'
+        ? 3.2
+        : Math.max(1.65, Math.min(5.8, speedWidth * 0.68 + pressureWidth * 0.32));
+      return { ...point, width, time: now };
+    }
+
+    // Chaikin một vòng: làm dịu góc gấp nhưng giữ nguyên hai đầu nét ký.
+    function signatureChaikin(points) {
+      if (points.length < 4) return points;
+      const result = [points[0]];
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i], b = points[i + 1];
+        result.push({
+          x: a.x * 0.75 + b.x * 0.25,
+          y: a.y * 0.75 + b.y * 0.25,
+          width: (a.width || 3.2) * 0.75 + (b.width || 3.2) * 0.25
+        });
+        result.push({
+          x: a.x * 0.25 + b.x * 0.75,
+          y: a.y * 0.25 + b.y * 0.75,
+          width: (a.width || 3.2) * 0.25 + (b.width || 3.2) * 0.75
+        });
+      }
+      result.push(points[points.length - 1]);
+      return result;
+    }
+
+    // Tạo đường bao kín theo pháp tuyến để SVG thể hiện độ dày biến thiên.
+    function signatureVariableWidthPath(sourcePoints) {
+      if (!sourcePoints.length) return '';
+      if (sourcePoints.length === 1) {
+        const p = sourcePoints[0], r = (p.width || 3.2) / 2;
+        return `M${(p.x-r).toFixed(2)},${p.y.toFixed(2)} L${(p.x+r).toFixed(2)},${p.y.toFixed(2)} Z`;
+      }
+      const points = signatureChaikin(signatureChaikin(sourcePoints));
+      const left = [], right = [];
+      points.forEach((p, i) => {
+        const before = points[Math.max(0, i - 1)];
+        const after = points[Math.min(points.length - 1, i + 1)];
+        const dx = after.x - before.x, dy = after.y - before.y;
+        const length = Math.hypot(dx, dy) || 1;
+        const half = (p.width || 3.2) / 2;
+        const nx = -dy / length, ny = dx / length;
+        left.push([p.x + nx * half, p.y + ny * half]);
+        right.push([p.x - nx * half, p.y - ny * half]);
+      });
+      const coords = [...left, ...right.reverse()];
+      return `M${coords.map(([x,y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' L')} Z`;
+    }
 
     function openSignaturePad() {
       signatureWorkingPaths = Array.isArray(state.signaturePaths) ? [...state.signaturePaths] : [];
@@ -7943,127 +8008,39 @@
       };
     }
 
-    // Làm mượt tâm nét bằng một vòng Chaikin nhưng giữ nguyên hai đầu nét.
-    // Mỗi mẫu gồm tọa độ, thời điểm và lực nhấn để tạo nét thanh/đậm tự nhiên.
-    function signatureSmoothSamples(samples) {
-      if (samples.length < 3) return samples.slice();
-      const out = [samples[0]];
-      for (let i = 0; i < samples.length - 1; i++) {
-        const a = samples[i], b = samples[i + 1];
-        const mix = (u, v, t) => u + (v - u) * t;
-        out.push({
-          x: mix(a.x, b.x, 0.25), y: mix(a.y, b.y, 0.25),
-          time: mix(a.time, b.time, 0.25), pressure: mix(a.pressure, b.pressure, 0.25)
-        });
-        out.push({
-          x: mix(a.x, b.x, 0.75), y: mix(a.y, b.y, 0.75),
-          time: mix(a.time, b.time, 0.75), pressure: mix(a.pressure, b.pressure, 0.75)
-        });
-      }
-      out.push(samples[samples.length - 1]);
-      return out;
-    }
-
-    // Chuyển tâm nét thành một đường bao kín có bề dày biến thiên.
-    // Tốc độ cao -> mảnh; tốc độ thấp/lực nhấn cao -> đậm hơn.
+    // Nội suy quadratic qua trung điểm các mẫu liên tiếp để loại bỏ góc gãy,
+    // đồng thời giữ nguyên định dạng chuỗi SVG path đang được lưu trong state.
     function signaturePointsToPath(points) {
       if (!points.length) return '';
-      const fmt = p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
-      const samples = signatureSmoothSamples(points);
-      if (samples.length === 1) {
-        const r = Math.max(1.1, samples[0].width || 1.8);
-        return `M${(samples[0].x-r).toFixed(2)},${samples[0].y.toFixed(2)} a${r.toFixed(2)},${r.toFixed(2)} 0 1,0 ${(2*r).toFixed(2)},0 a${r.toFixed(2)},${r.toFixed(2)} 0 1,0 ${(-2*r).toFixed(2)},0 Z`;
+      if (points.length === 1) return `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
+      if (points.length === 2) {
+        return `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)} L${points[1].x.toFixed(2)},${points[1].y.toFixed(2)}`;
       }
-
-      const widths = samples.map((p, i) => {
-        const prev = samples[Math.max(0, i - 1)];
-        const next = samples[Math.min(samples.length - 1, i + 1)];
-        const dt = Math.max(1, next.time - prev.time);
-        const speed = Math.hypot(next.x - prev.x, next.y - prev.y) / dt; // SVG units/ms
-        const speedFactor = 1 / (1 + speed * 2.8);
-        const pressureFactor = 0.72 + Math.max(0, Math.min(1, p.pressure || 0.5)) * 0.56;
-        return Math.max(0.72, Math.min(3.15, (1.05 + speedFactor * 2.0) * pressureFactor));
-      });
-
-      const left = [], right = [];
-      for (let i = 0; i < samples.length; i++) {
-        const prev = samples[Math.max(0, i - 1)];
-        const next = samples[Math.min(samples.length - 1, i + 1)];
-        let dx = next.x - prev.x, dy = next.y - prev.y;
-        let len = Math.hypot(dx, dy);
-        if (len < 0.001) { dx = 1; dy = 0; len = 1; }
-        const nx = -dy / len, ny = dx / len;
-        const r = widths[i];
-        left.push({ x: samples[i].x + nx*r, y: samples[i].y + ny*r });
-        right.push({ x: samples[i].x - nx*r, y: samples[i].y - ny*r });
+      let d = `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
+      for (let i = 1; i < points.length - 1; i++) {
+        const p = points[i], next = points[i + 1];
+        const mx = (p.x + next.x) / 2, my = (p.y + next.y) / 2;
+        d += ` Q${p.x.toFixed(2)},${p.y.toFixed(2)} ${mx.toFixed(2)},${my.toFixed(2)}`;
       }
-
-      // Bo tròn hai đầu bằng các điểm trên nửa đường tròn.
-      const outline = left.slice();
-      const end = samples[samples.length - 1];
-      const endPrev = samples[samples.length - 2];
-      const endAngle = Math.atan2(end.y-endPrev.y, end.x-endPrev.x);
-      const endR = widths[widths.length - 1];
-      for (let j = 1; j <= 6; j++) {
-        const a = endAngle + Math.PI/2 - (Math.PI*j/7);
-        outline.push({x:end.x+Math.cos(a)*endR, y:end.y+Math.sin(a)*endR});
-      }
-      outline.push(...right.slice().reverse());
-      const first = samples[0], firstNext = samples[1];
-      const startAngle = Math.atan2(firstNext.y-first.y, firstNext.x-first.x);
-      const startR = widths[0];
-      for (let j = 1; j <= 6; j++) {
-        const a = startAngle - Math.PI/2 - (Math.PI*j/7);
-        outline.push({x:first.x+Math.cos(a)*startR, y:first.y+Math.sin(a)*startR});
-      }
-
-      // Một vòng cắt góc Chaikin trên đường bao giúp loại răng cưa còn sót,
-      // sau đó dùng cubic Bezier Catmull–Rom để đường viền liền mạch.
-      let rounded = [];
-      for (let i = 0; i < outline.length; i++) {
-        const a = outline[i], b = outline[(i+1) % outline.length];
-        rounded.push({x:a.x*0.75+b.x*0.25, y:a.y*0.75+b.y*0.25});
-        rounded.push({x:a.x*0.25+b.x*0.75, y:a.y*0.25+b.y*0.75});
-      }
-      if (rounded.length < 3) return '';
-      let d = `M${fmt(rounded[0])}`;
-      for (let i = 0; i < rounded.length; i++) {
-        const p0 = rounded[(i-1+rounded.length)%rounded.length];
-        const p1 = rounded[i];
-        const p2 = rounded[(i+1)%rounded.length];
-        const p3 = rounded[(i+2)%rounded.length];
-        const c1 = {x:p1.x+(p2.x-p0.x)/6, y:p1.y+(p2.y-p0.y)/6};
-        const c2 = {x:p2.x-(p3.x-p1.x)/6, y:p2.y-(p3.y-p1.y)/6};
-        d += ` C${fmt(c1)} ${fmt(c2)} ${fmt(p2)}`;
-      }
-      return d + ' Z';
-    }
-
-    function signaturePathMarkup(d) {
-      // Các chữ ký cũ là centerline SVG mở; chữ ký mới là đường bao kín.
-      return /Z\s*$/i.test(d)
-        ? `<path d="${d}" fill="#111827" stroke="none"/>`
-        : `<path d="${d}" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const last = points[points.length - 1];
+      d += ` L${last.x.toFixed(2)},${last.y.toFixed(2)}`;
+      return d;
     }
 
     function renderSignaturePadPaths() {
       const host = document.getElementById('signature-pad-preview-paths');
       if (!host) return;
-      host.innerHTML = signatureWorkingPaths.map(signaturePathMarkup).join('');
+      host.innerHTML = signatureWorkingPaths.map(d => d.endsWith(' Z')
+        ? `<path d="${d}" fill="#111827" stroke="none"/>`
+        : `<path d="${d}" fill="none"/>`).join('');
       const current = document.getElementById('signature-pad-current-path');
       if (current) {
-        const d = signaturePointsToPath(signatureCurrentPoints);
-        current.setAttribute('d', d);
-        if (/Z\s*$/i.test(d)) {
-          current.setAttribute('fill', '#111827');
-          current.setAttribute('stroke', 'none');
-        } else {
-          current.setAttribute('fill', 'none');
-          current.setAttribute('stroke', '#111827');
-          current.setAttribute('stroke-width', '3.2');
-          current.setAttribute('stroke-linecap', 'round');
-          current.setAttribute('stroke-linejoin', 'round');
-        }
+        const touchMode = signatureCurrentPointerType !== 'mouse';
+        current.setAttribute('d', touchMode
+          ? signatureVariableWidthPath(signatureCurrentPoints)
+          : signaturePointsToPath(signatureCurrentPoints));
+        current.setAttribute('fill', touchMode ? '#111827' : 'none');
+        current.setAttribute('stroke', touchMode ? 'none' : '#111827');
       }
     }
 
@@ -8088,7 +8065,9 @@
       if (!host) return;
       const paths = Array.isArray(state.signaturePaths) ? state.signaturePaths : [];
       host.innerHTML = paths.length
-        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">${paths.map(signaturePathMarkup).join('')}</svg>`
+        ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">${paths.map(d => d.endsWith(' Z')
+            ? `<path d="${d}" fill="#111827" stroke="none"/>`
+            : `<path d="${d}" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`
         : '';
     }
 
@@ -8102,15 +8081,12 @@
         const batch = samples && samples.length ? samples : [event];
         for (const sample of batch) {
           const point = signaturePointFromEvent(sample);
+          const styledPoint = signaturePointWithStyle(sample, point);
           const previous = signatureCurrentPoints[signatureCurrentPoints.length - 1];
-          const time = Number.isFinite(sample.timeStamp) ? sample.timeStamp : performance.now();
-          const rawPressure = Number.isFinite(sample.pressure) ? sample.pressure : 0;
-          // Chuột thường báo pressure=0.5 cố định; chỉ tin pressure khi bút/cảm ứng
-          // thực sự cung cấp biến thiên, còn lại dùng giá trị trung tính.
-          const pressure = (sample.pointerType === 'pen' || sample.pointerType === 'touch') && rawPressure > 0
-            ? Math.max(0.08, Math.min(1, rawPressure)) : 0.5;
-          if (!previous || Math.hypot(point.x - previous.x, point.y - previous.y) > 0.035) {
-            signatureCurrentPoints.push({ ...point, time, pressure });
+          // Loại mẫu trùng do thiết bị phát nhiều pointermove cùng tọa độ,
+          // nhưng không bỏ các mẫu nhỏ cần thiết để giữ nét ký nhanh.
+          if (!previous || Math.hypot(point.x - previous.x, point.y - previous.y) > 0.08) {
+            signatureCurrentPoints.push(styledPoint);
           }
         }
       };
@@ -8120,7 +8096,8 @@
         event.preventDefault();
         signatureDrawing = true;
         signatureActivePointerId = event.pointerId;
-        signatureCurrentPoints = [{ ...signaturePointFromEvent(event), time: Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now(), pressure: (event.pointerType === 'pen' || event.pointerType === 'touch') && event.pressure > 0 ? Math.max(0.08, Math.min(1, event.pressure)) : 0.5 }];
+        signatureCurrentPointerType = event.pointerType || 'mouse';
+        signatureCurrentPoints = [signaturePointWithStyle(event, signaturePointFromEvent(event))];
         try { svg.setPointerCapture(event.pointerId); } catch (_) {}
         renderSignaturePadPaths();
       });
@@ -8138,7 +8115,9 @@
         if (event) event.preventDefault();
         signatureDrawing = false;
         signatureActivePointerId = null;
-        const d = signaturePointsToPath(signatureCurrentPoints);
+        const d = signatureCurrentPointerType !== 'mouse'
+          ? signatureVariableWidthPath(signatureCurrentPoints)
+          : signaturePointsToPath(signatureCurrentPoints);
         if (d) signatureWorkingPaths.push(d);
         signatureCurrentPoints = [];
         renderSignaturePadPaths();
