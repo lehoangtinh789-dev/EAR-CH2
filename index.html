@@ -2038,8 +2038,8 @@
 
           <!-- Thông số máy thở cùng hàng với tên máy; 4 lựa chọn bàn giao nằm trên một hàng ở màn hình rộng -->
           <div class="mb-2 grid grid-cols-1 md:grid-cols-12 gap-2.5 rounded-xl border border-teal-500/30 bg-slate-900/60 p-2">
-            <div class="md:col-span-3 min-w-0">
-              <label for="vent-machine" class="block text-[10px] font-semibold text-teal-300 mb-1">Tên máy gây mê / máy thở</label>
+            <div class="md:col-span-2 min-w-0">
+              <label for="vent-machine" class="block text-[10px] font-semibold text-teal-300 mb-1">Máy gây mê</label>
               <select id="vent-machine" onchange="saveVentAndNotes(); document.getElementById('vent-machine-other-wrap').classList.toggle('hidden', this.value !== 'Khác')"
                 class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white">
                 <option value="Draeger">Draeger</option>
@@ -2054,6 +2054,15 @@
                 <input id="vent-machine-other" type="text" placeholder="Tên máy gây mê"
                   onchange="saveVentAndNotes()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white" />
               </div>
+            </div>
+            <div class="md:col-span-1 min-w-0">
+              <label for="vent-mode-select" class="block text-[10px] font-semibold text-teal-300 mb-1">Kiểu thở</label>
+              <select id="vent-mode-select" onchange="saveVentAndNotes()"
+                class="w-full min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-2 text-xs text-white">
+                <option value="">--</option>
+                <option value="PVC">PVC</option>
+                <option value="VCV">VCV</option>
+              </select>
             </div>
 
             <div class="md:col-span-9 grid grid-cols-5 gap-1.5 bg-slate-900/80 p-2 rounded-xl border border-slate-800 min-w-0">
@@ -3242,6 +3251,7 @@
         anesthesiaDetails: { methods: [], method: '', ettSize: '', ettCuff: 'Cuff', ettDepth: '', dltSide: 'Trái', dltSize: '', lmaSize: '', sedationEnabled: false, sedationDrug: 'Midazolam', sedationOther: '', regionalEnabled: false, regionalDetails: '' },
         ventilatorMachine: 'Draeger',
         ventilatorMachineOther: '',
+        ventilatorMode: '',
         timeStep: 5,
         yAxisStep: 10,
         activeSlotIndex: 0,
@@ -6592,6 +6602,22 @@
       document.getElementById('duration-surg').textContent = formatMins(surgMins);
     }
 
+    function updateVentilatorModeFields() {
+      const mode = document.getElementById('vent-mode-select')?.value || state.ventilatorMode || '';
+      const vt = document.getElementById('vent-vt');
+      const pi = document.getElementById('vent-pi');
+      if (vt) {
+        vt.disabled = mode === 'PVC';
+        vt.closest('div')?.classList.toggle('vent-field-disabled', mode === 'PVC');
+        vt.setAttribute('aria-disabled', mode === 'PVC' ? 'true' : 'false');
+      }
+      if (pi) {
+        pi.disabled = mode === 'VCV';
+        pi.closest('div')?.classList.toggle('vent-field-disabled', mode === 'VCV');
+        pi.setAttribute('aria-disabled', mode === 'VCV' ? 'true' : 'false');
+      }
+    }
+
     function saveVentAndNotes() {
       state.ventilator = {
         vt: document.getElementById('vent-vt').value,
@@ -6614,6 +6640,8 @@
       };
       state.ventilatorMachine = document.getElementById('vent-machine')?.value || 'Draeger';
       state.ventilatorMachineOther = document.getElementById('vent-machine-other')?.value || '';
+      state.ventilatorMode = document.getElementById('vent-mode-select')?.value || '';
+      updateVentilatorModeFields();
       saveState();
     }
 
@@ -8080,8 +8108,9 @@
 
       // 5. Cột 3: Mốc sự kiện & Thông số máy thở
       const v = state.ventilator;
-      const ventStr = (v.vt || v.rr || v.pi || v.peep || v.fio2)
-        ? `Vt: ${v.vt || '--'}mL | f: ${v.rr || '--'}l/p | Pi: ${v.pi || '--'}cmH₂O | PEEP: ${v.peep || '--'} | FiO₂: ${v.fio2 || '--'}%`
+      const ventModeLabel = ['PVC','VCV'].includes(state.ventilatorMode) ? `Kiểu thở: ${state.ventilatorMode} | ` : '';
+      const ventStr = (v.vt || v.rr || v.pi || v.peep || v.fio2 || ventModeLabel)
+        ? `${ventModeLabel}Vt: ${v.vt || '--'}mL | f: ${v.rr || '--'}l/p | Pi: ${v.pi || '--'}cmH₂O | PEEP: ${v.peep || '--'} | FiO₂: ${v.fio2 || '--'}%`
         : 'Tự thở / Chưa nhập thông số máy';
 
       // Sắp xếp mốc sự kiện theo ngày + giờ thực tế. Trên bản in chỉ nhắc
@@ -8512,6 +8541,9 @@
       if (machineSelect) machineSelect.value = state.ventilatorMachine === 'Drager' ? 'Draeger' : (state.ventilatorMachine || 'Draeger');
       const machineOther = document.getElementById('vent-machine-other');
       if (machineOther) machineOther.value = state.ventilatorMachineOther || '';
+      const ventilatorModeSelect = document.getElementById('vent-mode-select');
+      if (ventilatorModeSelect) ventilatorModeSelect.value = ['PVC','VCV'].includes(state.ventilatorMode) ? state.ventilatorMode : '';
+      updateVentilatorModeFields();
       document.getElementById('vent-machine-other-wrap')?.classList.toggle('hidden', (state.ventilatorMachine || 'Draeger') !== 'Khác');
       document.getElementById('airway-notes').value = state.airwayNotes || '';
       const airwayChecks = state.airwayNoteChecks || {};
