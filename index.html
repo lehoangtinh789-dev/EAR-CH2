@@ -9137,6 +9137,12 @@
       const isMobileLayout = () =>
         window.matchMedia('(max-width: 1023px)').matches ||
         (navigator.maxTouchPoints > 0 && window.innerWidth < 1200);
+      // iOS Safari landscape: visualViewport emits several resize/scroll events
+      // while the keyboard animates. Repositioning the page on each event causes
+      // a visible up/down bounce during typing. Let Safari handle the focused
+      // field natively in this orientation; modal panels already scroll internally.
+      const isTouchLandscape = () => navigator.maxTouchPoints > 0 &&
+        window.matchMedia('(orientation: landscape) and (max-width: 1024px)').matches;
 
       let activeField = null;
       let adjustQueued = false;
@@ -9153,7 +9159,7 @@
         adjustQueued = false;
         const field = activeField;
         if (!field || !field.isConnected || document.activeElement !== field ||
-            !isMobileLayout() || field.type === 'hidden') return;
+            !isMobileLayout() || isTouchLandscape() || field.type === 'hidden') return;
 
         const viewport = getVisibleViewport();
         const rect = field.getBoundingClientRect();
@@ -9199,6 +9205,9 @@
         if (!(target instanceof HTMLElement) ||
             !target.matches('input:not([type="hidden"]), textarea, select')) return;
         activeField = target;
+        // Ở iPhone ngang không tự cuộn theo visualViewport: tránh giật trang
+        // khi bàn phím ảo thay đổi chiều cao trong lúc nhập liên tục.
+        if (isTouchLandscape()) return;
         // Safari thường cập nhật visualViewport sau khi focus và sau khi bàn phím xuất hiện.
         scheduleAdjustment(250);
         window.setTimeout(() => scheduleAdjustment(80), 500);
@@ -9213,10 +9222,16 @@
       }, true);
 
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => scheduleAdjustment(80));
-        window.visualViewport.addEventListener('scroll', () => scheduleAdjustment(80));
+        window.visualViewport.addEventListener('resize', () => {
+          if (!isTouchLandscape()) scheduleAdjustment(100);
+        });
+        window.visualViewport.addEventListener('scroll', () => {
+          if (!isTouchLandscape()) scheduleAdjustment(100);
+        });
       }
-      window.addEventListener('orientationchange', () => scheduleAdjustment(350));
+      window.addEventListener('orientationchange', () => {
+        if (!isTouchLandscape()) scheduleAdjustment(350);
+      });
     })();
     initializeSignaturePad();
     renderPrintedSignature();
