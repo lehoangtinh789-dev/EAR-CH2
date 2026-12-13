@@ -711,8 +711,6 @@
         padding: 0 !important;
         z-index: 2;
       }
-      #record-lock-toggle { min-height: 34px !important; width: 38px; height: 34px; padding: 3px !important; }
-      #record-lock-icon { width: 20px; height: 20px; }
       #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
         flex-wrap: nowrap;
         align-items: center;
@@ -901,51 +899,6 @@
     body.light-mode #app-workspace #events-list > span:hover {
       background-color:#f8fafc !important;
     }
-      .record-lock-button {
-      width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid; border-radius: 12px; padding: 0; cursor: pointer;
-      background: transparent; transition: background-color .15s ease, color .15s ease, border-color .15s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* Mở khóa = xanh; đang khóa = đỏ */
-    .record-lock-button.is-unlocked { color: #34d399; border-color: rgba(52,211,153,.55); background: rgba(6,78,59,.24); }
-    .record-lock-button.is-unlocked:hover { background: rgba(6,78,59,.42); }
-    .record-lock-button.is-locked { color: #fb7185; border-color: rgba(251,113,133,.55); background: rgba(136,19,55,.22); }
-    .record-lock-button.is-locked:hover { background: rgba(136,19,55,.4); }
-    /* Chế độ sáng: nền nút biểu tượng ổ khóa luôn màu trắng, giữ màu biểu tượng xanh/đỏ. */
-    body.light-mode .record-lock-button,
-    body.light-mode .record-lock-button.is-unlocked,
-    body.light-mode .record-lock-button.is-locked {
-      background: #ffffff !important;
-    }
-    body.light-mode .record-lock-button:hover {
-      background: #f8fafc !important;
-    }
-
-    /* Chế độ sáng: ổ khóa ở trạng thái mở dùng màu Dark Green. */
-    body.light-mode .record-lock-button.is-unlocked {
-      color:#006400 !important;
-      border-color:rgba(0,100,0,.45) !important;
-      background:#ffffff !important;
-    }
-    body.light-mode .record-lock-button.is-unlocked:hover {
-      background:#f0fdf4 !important;
-    }
-    .record-lock-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-
-/* iPhone portrait: align the record lock with the title row, not in a separate top row. */
-@media screen and (max-width: 480px) and (orientation: portrait) {
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
-    row-gap: 8px !important;
-  }
-  #app-workspace > header .record-lock-button {
-    width: 38px;
-    height: 38px;
-    margin-left: auto;
-    align-self: center;
-  }
-}
-
 /* iPhone dọc: giữ toàn bộ tab điều hướng trên cùng một hàng ngang. */
 @media screen and (max-width: 480px) and (orientation: portrait) {
   #app-workspace > nav {
@@ -1401,17 +1354,7 @@
             <p class="hidden sm:block text-[11px] text-slate-400">Chuẩn nhãn ISO 26825 • Tối ưu thao tác 1 chạm</p>
             <p class="text-[9px] leading-tight text-slate-500 font-normal tracking-wide">© 2026 LEHOANGTINH. All rights reserved.</p>
           </div>
-          <button id="record-lock-toggle" type="button" onclick="toggleRecordLock()"
-            class="record-lock-button is-unlocked shrink-0 ml-auto" aria-label="Mở khóa chỉnh sửa" title="Mở khóa chỉnh sửa"
-            aria-pressed="false">
-            <svg id="record-lock-icon" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false">
-              <rect x="4.5" y="10" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <circle cx="12" cy="15.5" r="1.2" fill="currentColor" />
-              <path d="M12 16.7v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-          </button>
-        </div>
+</div>
 
         <!-- Nút thu/mở hành chính trên mobile & Nút hành động -->
         <div class="flex items-center gap-1.5 sm:gap-2">
@@ -3270,7 +3213,6 @@
         },
         startTime: getRoundedCurrentDateTime().slice(11, 16),
         startDateTime: getRoundedCurrentDateTime(),
-        isLocked: false,
         signaturePaths: [],
         additionalVitalsEnabled: false,
         chartSeriesVisible: { rso2: true, cvp: true },
@@ -4576,15 +4518,6 @@
       if (offset < 0) { updateActiveSlotUI(); showToast('Mốc đang chọn không thể trước thời điểm bắt đầu biểu đồ.', 'error'); return; }
 
       let index = state.slots.findIndex(slot => Number(slot.minuteOffset) === offset);
-      if (state.isLocked && index < 0) {
-        // Khi phiếu đã khóa, chỉ chuyển đến cột gần nhất; không tự tạo dữ liệu mới.
-        let bestDiff = Infinity;
-        state.slots.forEach((slot, i) => {
-          const slotOffset = Number(slot.minuteOffset ?? i * (parseInt(state.timeStep,10)||5));
-          const diff = Math.abs(slotOffset - offset);
-          if (diff < bestDiff) { bestDiff = diff; index = i; }
-        });
-      } else if (!state.isLocked) {
         // Mở rộng liên tục toàn bộ trục thời gian đến ngày/giờ được chọn,
         // kể cả khi đích đã tồn tại từ phiên bản cũ nhưng các cột trung gian bị thiếu.
         // Không chỉ thêm một cột ở đích: phải tạo đủ mọi mốc trung gian theo
@@ -4616,7 +4549,6 @@
           .sort((a, b) => Number(a.minuteOffset) - Number(b.minuteOffset));
         state.slots.forEach((slot, i) => { slot.index = i; });
         index = state.slots.findIndex(slot => Number(slot.minuteOffset) === offset);
-      }
       if (index >= 0) state.activeSlotIndex = index;
       state.events.forEach(ev => { ev.slotIndex = findClosestSlotIndexForTime(ev.time, false); });
       updateActiveSlotUI();
@@ -4785,7 +4717,6 @@
         }
         return; // Enter giữ hành vi xác nhận mặc định của nút đang focus.
       }
-      if (state.isLocked) return;
       if (event.code === 'Space' || event.key === ' ') {
         if (document.activeElement === canvas) {
           event.preventDefault(); openChartQuickActions(state.activeSlotIndex);
@@ -5097,28 +5028,24 @@
       ['in-slot-vt','in-slot-pi','in-slot-peep'].forEach(id => {
         const input = document.getElementById(id);
         if (!input) return;
-        input.disabled = restrictiveMode || !!state.isLocked;
+        input.disabled = restrictiveMode;
         input.placeholder = restrictiveMode ? '--' : ({'in-slot-vt':'450','in-slot-pi':'14','in-slot-peep':'5'}[id]);
         input.closest('div')?.classList.toggle('vent-field-disabled', restrictiveMode);
         if (restrictiveMode) input.value = '';
       });
       ['in-slot-rr','in-slot-fio2'].forEach(id => {
         const input = document.getElementById(id);
-        if (input) input.disabled = !!state.isLocked;
+        if (input) input.disabled = false;
       });
 
       const bpRedToggle = document.getElementById('bp-red-toggle');
       if (bpRedToggle) {
         bpRedToggle.checked = slot.bpRed !== false; // Dữ liệu cũ mặc định giữ màu đỏ.
-        bpRedToggle.disabled = !!state.isLocked;
+        bpRedToggle.disabled = false;
       }
     }
 
     function setCurrentBpRed(isRed) {
-      if (state.isLocked) {
-        updateActiveSlotUI();
-        return;
-      }
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
       state.slots[idx].bpRed = !!isRed;
@@ -5127,7 +5054,6 @@
     }
 
     function setQuickVitalValue(inputId, value) {
-      if (state.isLocked) return;
       const input = document.getElementById(inputId);
       if (!input) return;
       input.value = String(value);
@@ -5177,7 +5103,6 @@
       }
     }
     function setVentMode(mode) {
-      if (state.isLocked) return;
       const normalized = ['S','M','A','C'].includes(String(mode).toUpperCase()) ? String(mode).toUpperCase() : '';
       const idx = state.activeSlotIndex, slot = state.slots[idx];
       if (!slot) return;
@@ -5915,7 +5840,6 @@
     }
     function openChartQuickActions(slotIndex) {
       // Khi khóa chỉnh sửa, không mở hộp thao tác nhanh từ biểu đồ.
-      if (state.isLocked) return;
       selectSlot(slotIndex);
       selectedChartSlotIndex = slotIndex;
       document.getElementById('quick-action-time').textContent = getSlotTimeLabel(slotIndex);
@@ -5927,7 +5851,7 @@
     }
     function focusChartNavigation() {
       const canvas = document.getElementById('vitals-canvas');
-      if (canvas && !state.isLocked) canvas.focus({ preventScroll: true });
+      if (canvas) canvas.focus({ preventScroll: true });
     }
     function closeChartQuickActions(returnToChart = true) {
       const modal = document.getElementById('chart-quick-actions');
@@ -5966,7 +5890,6 @@
 
     // Xóa riêng nhóm dữ liệu tại cột đang chọn; không ảnh hưởng nhóm còn lại.
     async function clearCurrentSlotVitals() {
-      if (state.isLocked) return;
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
       if (!(await openUniversalConfirm(`Xóa toàn bộ chỉ số sinh tồn tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
@@ -5982,7 +5905,6 @@
     }
 
     async function clearCurrentSlotVent() {
-      if (state.isLocked) return;
       const idx = state.activeSlotIndex;
       if (!state.slots[idx]) return;
       if (!(await openUniversalConfirm(`Xóa toàn bộ thông số máy thở tại mốc ${getSlotTimeLabel(idx)}?`,{confirmText:'Xóa'}))) return;
@@ -5996,7 +5918,6 @@
     }
 
     async function clearChartSlotVitals(slotIndex, askConfirmation = true) {
-      if (state.isLocked) return false;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
@@ -6015,7 +5936,6 @@
     }
 
     async function deleteChartQuickSelection(slotIndex, eventId = null) {
-      if (state.isLocked) return false;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot) return false;
@@ -6073,7 +5993,6 @@
     }
 
     async function deleteGasMacAtSlot(slotIndex) {
-      if (state.isLocked) return false;
       const idx = Number(slotIndex);
       const slot = state.slots[idx];
       if (!slot || !String(slot.mac ?? '').trim()) return false;
@@ -6202,7 +6121,7 @@
       let longPressTimer = null;
       let longPressTarget = null;
       canvas.addEventListener('pointerdown', e => {
-        if (e.pointerType !== 'touch' || state.isLocked) return;
+        if (e.pointerType !== 'touch') return;
         const gasIdx = getGasMacSlotFromEvent(e);
         const vitalIdx = gasIdx === null ? getVitalMarkerSlotFromEvent(e) : null;
         const ev = gasIdx === null && vitalIdx === null ? getEventFromEvent(e) : null;
@@ -6274,13 +6193,12 @@
       });
       canvas.addEventListener('dblclick', async (e) => {
         e.preventDefault();
-        if (state.isLocked) return;
-        const gasIdx = getGasMacSlotFromEvent(e);
+          const gasIdx = getGasMacSlotFromEvent(e);
         if (gasIdx !== null) { await deleteGasMacAtSlot(gasIdx); return; }
         openChartQuickActions(getSlotFromEvent(e));
       });
       canvas.addEventListener('keydown', async (e) => {
-        if (state.isLocked || !['Delete','Backspace'].includes(e.key)) return;
+        if (!['Delete','Backspace'].includes(e.key)) return;
         if (selectedChartMacSlotIndex !== null) {
           e.preventDefault();
           await deleteGasMacAtSlot(selectedChartMacSlotIndex);
@@ -6295,7 +6213,7 @@
       });
       canvas.addEventListener('pointerup', (e) => {
         if (e.pointerType !== 'touch') return;
-        if (state.isLocked || getGasMacSlotFromEvent(e) !== null) { lastTapAt = 0; lastTapSlot = -1; return; }
+        if (getGasMacSlotFromEvent(e) !== null) { lastTapAt = 0; lastTapSlot = -1; return; }
         const idx = getSlotFromEvent(e);
         const now = Date.now();
         if (idx === lastTapSlot && now - lastTapAt < 380) {
@@ -6380,7 +6298,7 @@
     }
 
     async function editEventTime(eventId) {
-      const ev=state.events.find(item=>String(item.id)===String(eventId));if(!ev||state.isLocked)return;
+      const ev=state.events.find(item=>String(item.id)===String(eventId));if(!ev)return;
       const result=await openUniversalModal({title:'Sửa giờ mốc sự kiện',fields:[{name:'time',label:'Giờ mới (HH:MM)',type:'time',value:ev.time||''}]});
       if(result===null)return;
       const normalizedTime=result.time.trim();
@@ -7483,84 +7401,6 @@
     // =========================================================================
     // 6. XEM TRƯỚC & XUẤT PHIẾU A4 / RESET CA MỚI
     // =========================================================================
-    function toggleRecordLock() {
-      state.isLocked = !state.isLocked;
-      saveState();
-      applyRecordLockUI();
-    }
-
-    function applyRecordLockUI() {
-      const btn = document.getElementById('record-lock-toggle');
-      if (btn) {
-        const locked = !!state.isLocked;
-        // Khóa đóng màu xanh lá = đã khóa; khóa mở màu đỏ = đang cho phép chỉnh sửa.
-        btn.classList.toggle('is-locked', locked);
-        btn.classList.toggle('is-unlocked', !locked);
-        btn.setAttribute('aria-label', locked ? 'Đã khóa chỉnh sửa. Nhấn để mở khóa' : 'Đang mở khóa chỉnh sửa. Nhấn để khóa');
-        btn.setAttribute('title', locked ? 'Đã khóa chỉnh sửa' : 'Đang mở khóa chỉnh sửa');
-        btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
-        btn.innerHTML = locked
-          ? `<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false">
-               <rect x="4.5" y="10" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-               <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-               <circle cx="12" cy="15.5" r="1.2" fill="currentColor" />
-               <path d="M12 16.7v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-             </svg>`
-          : `<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false">
-               <rect x="4.5" y="10" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-               <path d="M8 10V7a4 4 0 0 1 7.7-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-               <circle cx="12" cy="15.5" r="1.2" fill="currentColor" />
-               <path d="M12 16.7v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-             </svg>`;
-      }
-      document.body.classList.toggle('record-locked', !!state.isLocked);
-
-      // Khi khóa hồ sơ vẫn cho phép mở/đóng và di chuyển ngăn kéo,
-      // nhưng vô hiệu hóa các trường chọn/chỉnh sửa bên trong ngăn kéo.
-      const drawer = document.getElementById('clinical-drawer');
-      if (drawer) {
-        drawer.querySelectorAll('input, select, textarea, button[data-drawer-edit]').forEach(control => {
-          if (!control.hasAttribute('data-lock-original-disabled')) {
-            control.setAttribute('data-lock-original-disabled', control.disabled ? '1' : '0');
-          }
-          const originallyDisabled = control.getAttribute('data-lock-original-disabled') === '1';
-          control.disabled = !!state.isLocked || originallyDisabled;
-        });
-      }
-    }
-
-    // Khi khóa: vẫn cho phép các thao tác điều hướng/xem hồ sơ, đổi giao diện,
-    // mở/thu gọn hành chính, xuất phiếu và tạo phiếu mới.
-    document.addEventListener('click', function(event) {
-      if (!state.isLocked) return;
-      if (event.target.closest(
-        '#record-lock-toggle, #print-action-button, ' +
-        '#print-preview-modal, #archive-modal, #reset-modal, ' +
-        '#toggle-header-btn, #theme-toggle-btn, #header-swipe-reveal, ' +
-        '#clinical-drawer, #clinical-drawer-open, #clinical-drawer-backdrop, ' +
-        'button[onclick*="openPrintPreview"], ' +
-        'button[onclick*="openArchiveModal"], ' +
-        'button[onclick*="toggleHeaderDetails"], ' +
-        'button[onclick*="toggleTheme"], ' +
-        'button[onclick*="confirmResetCase"]'
-      )) return;
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
-      showToast('Phiếu đang khóa. Nhấn “Mở khóa chỉnh sửa” để thay đổi dữ liệu.');
-    }, true);
-    document.addEventListener('keydown', function(event) {
-      if (!state.isLocked || event.target.closest?.('#record-lock-toggle, #archive-modal, #reset-modal, #print-preview-modal')) return;
-      if (['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName) || event.target.isContentEditable) {
-        event.preventDefault(); event.stopPropagation();
-      }
-    }, true);
-    document.addEventListener('beforeinput', function(event) {
-      if (state.isLocked && !event.target.closest?.('#archive-modal, #reset-modal, #print-preview-modal')) {
-        event.preventDefault(); event.stopPropagation();
-      }
-    }, true);
-
     function setPrintColorMode(mode) {
       printColorMode = mode === 'bw' ? 'bw' : 'color';
       const sheet = document.getElementById('printable-sheet');
@@ -8754,7 +8594,6 @@
     });
 
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
-    applyRecordLockUI();
     startMedicationReminderMonitor();
 
     // Tự đưa trường nhập liệu vào vùng nhìn thấy phía trên bàn phím ảo (iOS Safari/Android).
