@@ -452,7 +452,31 @@
     #clinical-drawer { z-index:100 !important; }
 
 
-    /* Chế độ xem/xuất phiếu: ẩn hoàn toàn ngăn kéo và nút mở nổi. */
+
+
+    /* Ẩn/hiện toàn bộ khu vực thuốc-dịch trên desktop và iPad ngang.
+       Khi ẩn, biểu đồ chiếm trọn 12 cột để tận dụng toàn bộ chiều rộng. */
+    @media screen and (min-width: 768px) and (orientation: landscape) {
+      #toggle-meds-panel-btn { display:inline-flex !important; }
+      #main-workspace.meds-panel-hidden #section-meds-fluids {
+        display:none !important;
+      }
+      #main-workspace.meds-panel-hidden #section-monitoring {
+        grid-column:1 / -1 !important;
+        width:100% !important;
+        min-width:0 !important;
+      }
+      #main-workspace.meds-panel-hidden #chart-workspace-card {
+        width:100% !important;
+        min-width:0 !important;
+      }
+    }
+    @media print {
+      #toggle-meds-panel-btn { display:none !important; }
+      #main-workspace.meds-panel-hidden #section-meds-fluids { display:flex !important; }
+      #main-workspace.meds-panel-hidden #section-monitoring { grid-column:span 7 / span 7 !important; }
+    }
+\n    /* Chế độ xem/xuất phiếu: ẩn hoàn toàn ngăn kéo và nút mở nổi. */
     body.print-preview-active #clinical-drawer,
     body.print-preview-active #clinical-drawer-backdrop,
     body.print-preview-active #clinical-drawer-open {
@@ -1386,9 +1410,9 @@
           </button>
 
           <button type="button" onclick="openArchiveModal()"
-            class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Hồ sơ</button>
+            class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Hồ sơ</button>
           <button type="button" id="theme-toggle-btn" onclick="toggleTheme()"
-            class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><span id="theme-toggle-icon"><svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span id="theme-toggle-label">Sáng</span></button>
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><span id="theme-toggle-icon"><svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span id="theme-toggle-label">Sáng</span></button>
           <button onclick="openPrintPreview()"
             class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow transition flex items-center gap-1">
             <span><svg class="svg-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg></span> <span class="hidden sm:inline">Xem & Xuất Phiếu</span><span class="sm:hidden">Xuất</span>
@@ -1692,7 +1716,7 @@
     <!-- =================================================================== -->
     <!-- MAIN WORKSPACE: CHIA 2 CỘT TRÊN TABLET/DESKTOP (TRÁI: BIỂU ĐỒ, PHẢI: THUỐC & DỊCH) -->
     <!-- =================================================================== -->
-    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3">
+    <main id="main-workspace" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3">
 
       <!-- CỘT TRÁI (7/12): BIỂU ĐỒ SINH HIỆU, NHẬP NHANH SINH HIỆU & TIMELINE SỰ KIỆN -->
       <section id="section-monitoring" class="lg:col-span-7 flex flex-col gap-3 scroll-mt-24">
@@ -1724,6 +1748,11 @@
                 <button type="button" data-chart-view="scroll" onclick="setChartDisplayMode('scroll')" aria-pressed="false"
                   class="rounded-md px-2.5 py-1.5 text-slate-300 hover:bg-slate-700">Cuộn ngang</button>
               </div>
+              <button type="button" id="toggle-meds-panel-btn" onclick="toggleMedsFluidsPanel()"
+                class="hidden items-center gap-1.5 rounded-lg border border-teal-500/50 bg-teal-950/50 hover:bg-teal-900/70 px-2.5 py-1.5 text-[11px] font-bold text-teal-200 no-print"
+                aria-expanded="true" aria-controls="section-meds-fluids" title="Ẩn toàn bộ khu vực thuốc và dịch">
+                <span aria-hidden="true">◧</span><span id="toggle-meds-panel-label">Ẩn thuốc/dịch</span>
+              </button>
               <button type="button" id="chart-fullscreen-btn" onclick="toggleChartFullscreen()"
                 class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-950/60 hover:bg-cyan-900/70 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 no-print"
                 aria-label="Mở biểu đồ toàn màn hình" title="Mở biểu đồ toàn màn hình">
@@ -1998,36 +2027,36 @@
           <!-- Lưới nút sự kiện 1 chạm + Mốc khác -->
           <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-3">
             <button onclick="stampEvent('Bắt đầu mê', '🟢')"
-              class="bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Bắt đầu mê
+              class="bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg> Bắt đầu mê
             </button>
             <button onclick="stampEvent('Đặt NKQ', '🔵')"
-              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Đặt NKQ
+              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v5a5 5 0 0 0 10 0V6"/><path d="M12 13v7m-3-2 3 2 3-2M17 6h3"/></svg> Đặt NKQ
             </button>
             <button onclick="stampEvent('Gây tê', '🔵')"
-              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 9-9m-6 6-3-3m8-8 5 5m-2-8 5 5M13 5l6 6M3 21l3-1"/></svg> Gây tê
+              class="bg-sky-950/60 hover:bg-sky-900/70 border border-sky-500/40 text-sky-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 9-9m-6 6-3-3m8-8 5 5m-2-8 5 5M13 5l6 6M3 21l3-1"/></svg> Gây tê
             </button>
             <button onclick="stampEvent('Rạch da', '🔴')"
-              class="bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Rạch da
+              class="bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 13-13 3 3L7 23H4v-3Z"/><path d="m14 10 3 3"/></svg> Rạch da
             </button>
             <button onclick="stampEvent('Đóng da', '🟠')"
-              class="bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/40 text-amber-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Đóng da
+              class="bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/40 text-amber-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/><path d="m7 8 4 8m2-8 4 8"/></svg> Đóng da
             </button>
             <button onclick="stampEvent('Rút NKQ', '🟣')"
-              class="bg-purple-950/60 hover:bg-purple-900/70 border border-purple-500/40 text-purple-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg> Rút NKQ
+              class="bg-purple-950/60 hover:bg-purple-900/70 border border-purple-500/40 text-purple-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3v5a5 5 0 0 1-10 0V6"/><path d="M12 13v7m-3-3 3 3 3-3M4 6h3"/></svg> Rút NKQ
             </button>
             <button onclick="stampEvent('Chuyển hồi tỉnh', '🏁')"
-              class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center">
-              <svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Hồi tỉnh
+              class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Hồi tỉnh
             </button>
             <button onclick="openCustomEventModal()"
-              class="col-span-2 sm:col-span-2 md:col-span-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 rounded-xl py-2 px-2 text-xs font-bold active:scale-95 transition text-center">
-              ＋ Mốc khác
+              class="col-span-2 sm:col-span-2 md:col-span-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 rounded-xl py-2 px-2 text-xs font-bold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
+              <svg class="svg-ui-icon inline-block align-middle shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Mốc khác
             </button>
           </div>
 
@@ -2976,12 +3005,23 @@
       return `<svg class="svg-ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name] || paths.clipboard}</svg>`;
     }
 
-    function renderEventIcon(icon, size = 15) {
-      const isFlag = icon === '🏁';
-      const body = isFlag
+    function renderEventIcon(icon, label = '', size = 15) {
+      // Một nguồn SVG duy nhất cho nút 1 chạm, chip sự kiện và danh sách mốc tùy chỉnh.
+      const name = String(label || '').trim().toLocaleLowerCase('vi');
+      const icons = [
+        { test: ['bắt đầu mê', 'khởi mê'], body: '<path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>' },
+        { test: ['đặt nkq', 'đặt nội khí quản'], body: '<path d="M7 3v5a5 5 0 0 0 10 0V6"/><path d="M12 13v7m-3-2 3 2 3-2M17 6h3"/>' },
+        { test: ['rút nkq', 'rút nội khí quản'], body: '<path d="M17 3v5a5 5 0 0 1-10 0V6"/><path d="M12 13v7m-3-3 3 3 3-3M4 6h3"/>' },
+        { test: ['gây tê'], body: '<path d="m4 20 9-9m-6 6-3-3m8-8 5 5m-2-8 5 5M13 5l6 6M3 21l3-1"/>' },
+        { test: ['rạch da'], body: '<path d="m4 20 13-13 3 3L7 23H4v-3Z"/><path d="m14 10 3 3"/>' },
+        { test: ['đóng da'], body: '<path d="M3 8h18M3 16h18"/><path d="m7 8 4 8m2-8 4 8"/>' },
+        { test: ['hồi tỉnh', 'chuyển hồi tỉnh'], body: '<path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/>' }
+      ];
+      const match = icons.find(item => item.test.some(term => name.includes(term)));
+      const body = match ? match.body : (icon === '🏁'
         ? '<path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/>'
-        : '<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>';
-      return `<svg class="svg-ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+        : '<circle cx="12" cy="12" r="8"/><path d="M8 12h8m-4-4v8"/>');
+      return `<svg class="svg-ui-icon inline-block align-middle shrink-0" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
     }
 
     // Danh mục thuốc gây mê phân loại màu theo chuẩn quốc tế ISO 26825
@@ -5432,6 +5472,19 @@
     // và không ảnh hưởng canvas được dựng riêng cho phiếu in/xuất.
     let chartDisplayMode = 'overview';
 
+    function toggleMedsFluidsPanel() {
+      const workspace = document.getElementById('main-workspace');
+      const button = document.getElementById('toggle-meds-panel-btn');
+      const label = document.getElementById('toggle-meds-panel-label');
+      if (!workspace || !button) return;
+      const hidden = workspace.classList.toggle('meds-panel-hidden');
+      button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      button.title = hidden ? 'Hiện khu vực thuốc và dịch' : 'Ẩn toàn bộ khu vực thuốc và dịch';
+      if (label) label.textContent = hidden ? 'Hiện thuốc/dịch' : 'Ẩn thuốc/dịch';
+      // Yêu cầu biểu đồ tính lại kích thước sau khi vùng làm việc đổi chiều rộng.
+      window.dispatchEvent(new Event('resize'));
+    }
+
     function setChartDisplayMode(mode) {
       chartDisplayMode = mode === 'scroll' ? 'scroll' : 'overview';
       const container = document.getElementById('chart-container');
@@ -6466,7 +6519,7 @@
       chipsEl.innerHTML = PRESET_OTHER_EVENTS.map(item => `
         <button type="button" onclick="selectPresetOtherEvent('${item.label.replace(/'/g, "\\'")}', '${item.icon}')"
           class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold active:scale-95 transition">
-          ${renderEventIcon(item.icon)} ${item.label}
+          <span class="inline-flex items-center justify-center leading-none mr-1">${renderEventIcon(item.icon, item.label, 15)}</span>${item.label}
         </button>
       `).join('');
 
@@ -6569,7 +6622,7 @@
             onclick="jumpToEventTime(${ev.id})"
             onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();jumpToEventTime(${ev.id})}"
             class="inline-flex items-center gap-1.5 border ${theme.chipClass} px-2.5 py-1 rounded-lg text-xs cursor-pointer hover:ring-2 hover:ring-sky-400/60 transition">
-            <span>${renderEventIcon(ev.icon)}</span>
+            <span class="inline-flex items-center justify-center leading-none">${renderEventIcon(ev.icon, ev.label, 15)}</span>
             <button type="button" onclick="event.stopPropagation(); editEventTime(${ev.id})"
               class="font-mono ${theme.timeClass} underline decoration-dotted hover:text-sky-400"
               title="Nhấn để xem và chỉnh sửa đầy đủ ngày, giờ">${ev.time}</button>
