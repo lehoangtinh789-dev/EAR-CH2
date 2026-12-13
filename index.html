@@ -1540,6 +1540,56 @@
   .signature-pad-canvas { max-height: 42vh; max-height: 42dvh; }
 }
 
+
+/* Landscape signature dialog: match the wide, complete layout with actions always reachable. */
+@media screen and (orientation: landscape) {
+  #signature-pad-modal.signature-pad-overlay {
+    box-sizing: border-box !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)) !important;
+  }
+  #signature-pad-modal > .signature-pad-panel {
+    box-sizing: border-box !important;
+    width: calc(100vw - 48px) !important;
+    max-width: 1440px !important;
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    margin: auto !important;
+    padding: clamp(14px, 2vw, 28px) !important;
+  }
+  #signature-pad-modal .signature-pad-canvas {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 48dvh !important;
+    max-width: 100% !important;
+    object-fit: contain;
+  }
+  #signature-pad-modal .signature-pad-panel > .rounded-xl.overflow-hidden {
+    flex: 0 1 auto !important;
+    min-height: 0 !important;
+  }
+  #signature-pad-modal .signature-pad-panel > .flex.flex-wrap.justify-between {
+    flex: 0 0 auto !important;
+    margin-top: 14px !important;
+  }
+}
+@media screen and (orientation: landscape) and (max-height: 520px) {
+  #signature-pad-modal > .signature-pad-panel {
+    max-height: calc(100dvh - 12px) !important;
+    padding: 10px 14px !important;
+  }
+  #signature-pad-modal .signature-pad-panel h2 { font-size: 1.05rem !important; }
+  #signature-pad-modal .signature-pad-panel p { margin-bottom: 7px !important; }
+  #signature-pad-modal .signature-pad-canvas { max-height: 36dvh !important; }
+  #signature-pad-modal .signature-pad-panel > .flex.flex-wrap.justify-between { margin-top: 8px !important; }
+}
+
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
