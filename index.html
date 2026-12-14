@@ -82,7 +82,7 @@
     .vital-quick-select > summary svg{width:10px;height:10px;transition:transform .15s ease}
     .vital-quick-select[open] > summary{border-color:#38bdf8;color:#7dd3fc}
     .vital-quick-select[open] > summary svg{transform:rotate(180deg)}
-    .vital-quick-options{position:absolute;left:0;top:calc(100% + 5px);display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;width:max-content;max-width:min(250px,80vw);padding:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;box-shadow:0 8px 24px #0008}
+    .vital-quick-options{position:fixed;left:8px;top:8px;z-index:2147482000;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;width:max-content;max-width:min(250px,calc(100vw - 16px));padding:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;box-shadow:0 8px 24px #0008}
     .vital-quick-options button{min-width:31px;min-height:28px;padding:4px 6px;border:1px solid #64748b;border-radius:6px;background:#1e293b;color:#f8fafc;font:700 11px/1.1 'Inter',sans-serif;touch-action:manipulation}
     .vital-quick-options button:active{background:#075985;border-color:#38bdf8;transform:scale(.96)}
     body.light-mode .vital-quick-select > summary{background:#f8fafc;color:#334155;border-color:#cbd5e1}
@@ -92,7 +92,10 @@
     @media print{.vital-quick-select{display:none!important}}
     /* Khóa các ô chỉ số trong đúng khung; khi mở menu thì cho phép menu tràn ra ngoài ô. */
     .vital-field { min-width:0; overflow:hidden; position:relative; }
-    .vital-field:has(.vital-quick-select[open]) { overflow:visible; z-index:40; }
+    .vital-field:has(.vital-quick-select[open]) { overflow:visible; z-index:2147481000; }
+    #fullscreen-inputs-dropdown .dropdown-chevron{display:inline-flex;align-items:center;justify-content:center;transition:transform .18s ease;flex:none}
+    #fullscreen-inputs-dropdown .dropdown-chevron svg{width:17px;height:17px;display:block;stroke:currentColor;stroke-width:2.4;fill:none}
+    #fullscreen-inputs-dropdown[open] .dropdown-chevron{transform:rotate(180deg)}
     .vital-field input { min-width:0; max-width:100%; }
     /* Vuốt lên để ẩn header; vuốt xuống từ mép trên để hiện lại. */
     #app-workspace > header { transition: transform .22s ease; will-change:transform; }
@@ -1782,36 +1785,6 @@
       }
     }
 
-
-    /* Chọn nhanh huyết áp: menu được neo theo viewport để không bị cắt ở mép trái iPhone. */
-    .vital-quick-options.vital-quick-viewport {
-      position:fixed !important;
-      z-index:9999 !important;
-      box-sizing:border-box;
-      max-width:calc(100vw - 16px) !important;
-      max-height:min(45vh, 220px);
-      overflow-y:auto;
-      overscroll-behavior:contain;
-    }
-    .fullscreen-inputs-dropdown > summary .dropdown-chevron {
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      flex:0 0 auto;
-      width:18px;
-      height:18px;
-      font-size:0;
-    }
-    .fullscreen-inputs-dropdown > summary .dropdown-chevron svg {
-      display:block;
-      width:16px;
-      height:16px;
-      transition:transform .18s ease;
-    }
-    .fullscreen-inputs-dropdown[open] > summary .dropdown-chevron svg {
-      transform:rotate(180deg);
-    }
-
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -2351,7 +2324,7 @@
 
             <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown mt-2" open>
               <summary class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-sky-500/30 bg-slate-800/90 text-sky-200 text-xs font-bold cursor-pointer select-none">
-                <span>Nhập sinh hiệu & thông số máy thở</span><span class="dropdown-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+                <span>Nhập sinh hiệu & thông số máy thở</span><span class="dropdown-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </summary>
               <div class="pt-2">
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
@@ -5716,10 +5689,7 @@
       if (!input) return;
       input.value = String(value);
       const details = input.parentElement.querySelector('.vital-quick-select');
-      if (details) {
-        details.open = false;
-        if (typeof restoreVitalQuickMenu === 'function') restoreVitalQuickMenu(details);
-      }
+      if (details) details.open = false;
       saveCurrentSlotVitals();
     }
 
@@ -9438,6 +9408,29 @@
 
     // Chỉ cho phép một menu chọn nhanh dấu hiệu sinh tồn mở tại một thời điểm.
     // Khi mở menu mới, tự động đóng tất cả menu còn lại.
+    function positionVitalQuickOptions(menu) {
+      if (!menu?.open) return;
+      const summary = menu.querySelector(':scope > summary');
+      const options = menu.querySelector(':scope > .vital-quick-options');
+      if (!summary || !options) return;
+      // Menu dùng fixed để thoát khỏi overflow/transform của thẻ sinh hiệu,
+      // đồng thời luôn nằm trọn trong màn hình iPhone/iPad.
+      options.style.visibility = 'hidden';
+      options.style.left = '8px';
+      options.style.top = '8px';
+      const anchor = summary.getBoundingClientRect();
+      const width = Math.min(options.getBoundingClientRect().width || 250, window.innerWidth - 16);
+      const height = options.getBoundingClientRect().height || 80;
+      const left = Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8));
+      const below = window.innerHeight - anchor.bottom - 8;
+      const top = below >= height
+        ? anchor.bottom + 5
+        : anchor.top - height - 5;
+      options.style.left = `${left}px`;
+      options.style.top = `${Math.min(top, window.innerHeight - height - 8)}px`;
+      options.style.visibility = 'visible';
+    }
+
     document.addEventListener('toggle', (event) => {
       const openedMenu = event.target;
       if (!(openedMenu instanceof HTMLDetailsElement) ||
@@ -9446,17 +9439,20 @@
       document.querySelectorAll('details.vital-quick-select[open]').forEach(menu => {
         if (menu !== openedMenu) menu.open = false;
       });
+      requestAnimationFrame(() => positionVitalQuickOptions(openedMenu));
     }, true);
+
+    // Giữ menu bám đúng nút chọn khi xoay màn hình hoặc cuộn nội dung.
+    const repositionOpenVitalMenus = () => document.querySelectorAll('details.vital-quick-select[open]').forEach(positionVitalQuickOptions);
+    window.addEventListener('resize', repositionOpenVitalMenus, { passive:true });
+    document.addEventListener('scroll', repositionOpenVitalMenus, true);
 
     // Đóng menu chọn nhanh khi chạm/click ra ngoài menu đang mở.
     // Dùng pointerdown để phản hồi đồng nhất trên chuột, cảm ứng và bút.
     document.addEventListener('pointerdown', (event) => {
       const openedMenus = document.querySelectorAll('details.vital-quick-select[open]');
       openedMenus.forEach(menu => {
-        const floatingMenu = menu.querySelector('.vital-quick-options');
-        const isQuickMenuTarget = event.target instanceof Element &&
-          (event.target.closest('.vital-quick-options') || floatingMenu?.contains(event.target));
-        if (!menu.contains(event.target) && !isQuickMenuTarget) menu.open = false;
+        if (!menu.contains(event.target)) menu.open = false;
       });
     }, true);
 
@@ -9608,97 +9604,6 @@
         if (!isTouchLandscape()) scheduleAdjustment(350);
       });
     })();
-
-    // Đưa menu chọn nhanh ra khỏi các khung có transform/overflow trên iPhone/iPad.
-    // Tọa độ dùng hệ tọa độ tài liệu (getBoundingClientRect + scroll), ổn định
-    // khi cuộn trang, xoay máy và khi Safari thay đổi visual viewport.
-    (() => {
-      const portalState = new WeakMap();
-
-      window.restoreVitalQuickMenu = details => {
-        if (!details) return;
-        const state = portalState.get(details);
-        if (!state) return;
-        const { menu, placeholder } = state;
-        if (placeholder?.parentNode) placeholder.parentNode.insertBefore(menu, placeholder);
-        placeholder?.remove();
-        menu.classList.remove('vital-quick-viewport');
-        menu.removeAttribute('style');
-        portalState.delete(details);
-      };
-
-      const repositionVitalQuickMenu = details => {
-        if (!details || !details.matches('details.vital-quick-select')) return;
-        const menu = details.querySelector('.vital-quick-options') || portalState.get(details)?.menu;
-        const summary = details.querySelector(':scope > summary');
-        if (!menu || !summary) return;
-
-        if (!details.open) {
-          window.restoreVitalQuickMenu(details);
-          return;
-        }
-
-        let state = portalState.get(details);
-        if (!state) {
-          const placeholder = document.createComment('vital-quick-menu-position');
-          menu.parentNode.insertBefore(placeholder, menu);
-          state = { menu, placeholder };
-          portalState.set(details, state);
-          document.body.appendChild(menu);
-        }
-
-        menu.classList.add('vital-quick-viewport');
-        menu.style.position = 'absolute';
-        menu.style.left = '0px';
-        menu.style.top = '0px';
-        menu.style.right = 'auto';
-        menu.style.bottom = 'auto';
-        menu.style.visibility = 'hidden';
-
-        requestAnimationFrame(() => {
-          if (!details.open || !menu.isConnected) return;
-          const anchor = summary.getBoundingClientRect();
-          const vv = window.visualViewport;
-          const viewLeft = (vv?.offsetLeft || 0) + window.scrollX;
-          const viewTop = (vv?.offsetTop || 0) + window.scrollY;
-          const viewRight = viewLeft + (vv?.width || document.documentElement.clientWidth);
-          const viewBottom = viewTop + (vv?.height || window.innerHeight);
-          const anchorLeft = anchor.left + window.scrollX;
-          const anchorTop = anchor.top + window.scrollY;
-          const anchorBottom = anchor.bottom + window.scrollY;
-          const margin = 8;
-          const availableWidth = Math.max(120, viewRight - viewLeft - margin * 2);
-          menu.style.maxWidth = `${availableWidth}px`;
-          const width = Math.min(menu.getBoundingClientRect().width || 250, availableWidth);
-          const height = menu.getBoundingClientRect().height || 120;
-          const left = Math.max(viewLeft + margin, Math.min(anchorLeft, viewRight - width - margin));
-          const below = viewBottom - anchorBottom - margin;
-          const top = below >= Math.min(height, 120)
-            ? anchorBottom + 5
-            : Math.max(viewTop + margin, anchorTop - height - 5);
-          menu.style.left = `${left}px`;
-          menu.style.top = `${top}px`;
-          menu.style.visibility = 'visible';
-        });
-      };
-
-      document.addEventListener('toggle', event => {
-        const details = event.target;
-        if (details instanceof HTMLDetailsElement && details.matches('details.vital-quick-select')) {
-          repositionVitalQuickMenu(details);
-        }
-      }, true);
-
-      const repositionOpenMenus = () => {
-        document.querySelectorAll('details.vital-quick-select[open]').forEach(repositionVitalQuickMenu);
-      };
-      window.addEventListener('resize', repositionOpenMenus, { passive:true });
-      window.addEventListener('orientationchange', () => setTimeout(repositionOpenMenus, 80), { passive:true });
-      document.addEventListener('scroll', repositionOpenMenus, true);
-      window.visualViewport?.addEventListener('resize', repositionOpenMenus, { passive:true });
-      window.visualViewport?.addEventListener('scroll', repositionOpenMenus, { passive:true });
-    })();
-
     initializeSignaturePad();
     renderPrintedSignature();
 </script>
