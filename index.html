@@ -1782,6 +1782,36 @@
       }
     }
 
+
+    /* Chọn nhanh huyết áp: menu được neo theo viewport để không bị cắt ở mép trái iPhone. */
+    .vital-quick-options.vital-quick-viewport {
+      position:fixed !important;
+      z-index:9999 !important;
+      box-sizing:border-box;
+      max-width:calc(100vw - 16px) !important;
+      max-height:min(45vh, 220px);
+      overflow-y:auto;
+      overscroll-behavior:contain;
+    }
+    .fullscreen-inputs-dropdown > summary .dropdown-chevron {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 auto;
+      width:18px;
+      height:18px;
+      font-size:0;
+    }
+    .fullscreen-inputs-dropdown > summary .dropdown-chevron svg {
+      display:block;
+      width:16px;
+      height:16px;
+      transition:transform .18s ease;
+    }
+    .fullscreen-inputs-dropdown[open] > summary .dropdown-chevron svg {
+      transform:rotate(180deg);
+    }
+
 </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
@@ -2321,7 +2351,7 @@
 
             <details id="fullscreen-inputs-dropdown" class="fullscreen-inputs-dropdown mt-2" open>
               <summary class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-sky-500/30 bg-slate-800/90 text-sky-200 text-xs font-bold cursor-pointer select-none">
-                <span>Nhập sinh hiệu & thông số máy thở</span><span class="dropdown-chevron" aria-hidden="true">⌄</span>
+                <span>Nhập sinh hiệu & thông số máy thở</span><span class="dropdown-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
               </summary>
               <div class="pt-2">
             <!-- Các ô nhập chỉ số sinh hiệu lớn dễ chạm -->
@@ -9572,6 +9602,60 @@
         if (!isTouchLandscape()) scheduleAdjustment(350);
       });
     })();
+
+    // Định vị menu chọn nhanh theo viewport, tránh tràn khỏi mép trái/phải trên iPhone.
+    (() => {
+      const repositionVitalQuickMenu = details => {
+        if (!details || !details.matches('details.vital-quick-select')) return;
+        const menu = details.querySelector('.vital-quick-options');
+        const summary = details.querySelector(':scope > summary');
+        if (!menu || !summary) return;
+
+        if (!details.open) {
+          menu.classList.remove('vital-quick-viewport');
+          menu.style.removeProperty('left');
+          menu.style.removeProperty('top');
+          menu.style.removeProperty('right');
+          menu.style.removeProperty('bottom');
+          return;
+        }
+
+        menu.classList.add('vital-quick-viewport');
+        menu.style.left = '8px';
+        menu.style.top = '8px';
+        menu.style.right = 'auto';
+        menu.style.bottom = 'auto';
+
+        requestAnimationFrame(() => {
+          if (!details.open) return;
+          const anchor = summary.getBoundingClientRect();
+          const width = Math.min(menu.offsetWidth || 250, window.innerWidth - 16);
+          const height = menu.offsetHeight || 120;
+          const left = Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8));
+          const below = window.innerHeight - anchor.bottom - 8;
+          const top = below >= Math.min(height, 120)
+            ? anchor.bottom + 5
+            : Math.max(8, anchor.top - height - 5);
+          menu.style.left = `${left}px`;
+          menu.style.top = `${top}px`;
+        });
+      };
+
+      document.addEventListener('toggle', event => {
+        const details = event.target;
+        if (details instanceof HTMLDetailsElement && details.matches('details.vital-quick-select')) {
+          repositionVitalQuickMenu(details);
+        }
+      }, true);
+
+      const repositionOpenMenus = () => {
+        document.querySelectorAll('details.vital-quick-select[open]').forEach(repositionVitalQuickMenu);
+      };
+      window.addEventListener('resize', repositionOpenMenus, { passive:true });
+      window.addEventListener('orientationchange', repositionOpenMenus, { passive:true });
+      document.addEventListener('scroll', repositionOpenMenus, true);
+    })();
+
     initializeSignaturePad();
     renderPrintedSignature();
 </script>
