@@ -719,6 +719,66 @@
     }
 
 
+
+    /* iPhone dọc: các lần thực hiện thuốc nằm trên một hàng,
+       hiển thị xấp xỉ 4 mốc và vuốt ngang để xem phần còn lại. */
+    @media screen and (max-width: 640px) and (orientation: portrait) {
+      #section-bolus-summary {
+        padding: 7px !important;
+        margin-top: 4px !important;
+      }
+      #section-bolus-summary > div:first-child {
+        margin-bottom: 4px !important;
+      }
+      #bolus-summary-list {
+        max-height: 175px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        padding-right: 0 !important;
+      }
+      #bolus-summary-list > .bg-slate-800\\/80 {
+        padding: 5px 6px !important;
+        margin-bottom: 4px !important;
+      }
+      #bolus-summary-list .bolus-time-strip {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 4px !important;
+        padding: 1px 0 3px !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x pan-y;
+        scrollbar-width: thin;
+      }
+      #bolus-summary-list .bolus-time-chip {
+        flex: 0 0 88px !important;
+        width: 88px !important;
+        min-width: 88px !important;
+        min-height: 25px !important;
+        box-sizing: border-box !important;
+        justify-content: flex-start !important;
+        gap: 3px !important;
+        padding: 2px 4px !important;
+        white-space: nowrap !important;
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+      }
+      #bolus-summary-list .bolus-time-chip button {
+        min-height: 22px !important;
+        height: 22px !important;
+        padding: 0 1px !important;
+        font-size: 9px !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        flex: 0 0 auto !important;
+      }
+    }
+
     /* Bố cục ngang trên điện thoại: ưu tiên tối đa chiều cao cho vùng thao tác */
     @media screen and (orientation: landscape) and (max-height: 520px) and (min-width: 650px) and (max-width: 1023px) {
       #app-workspace { padding-bottom: 48px !important; min-height: 100dvh; }
@@ -2499,7 +2559,7 @@
             </div>
 
           <!-- Bảng tổng hợp liều thuốc Bolus đã sử dụng -->
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 mt-auto">
+          <div id="section-bolus-summary" class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 mt-auto">
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-xs font-bold text-slate-300">Tổng hợp thuốc đã tiêm (Cộng dồn)</span>
               <span id="total-bolus-count" class="text-[11px] text-slate-400 font-mono">0 lượt tiêm</span>
@@ -7363,7 +7423,7 @@
       document.getElementById('total-bolus-count').textContent = `${state.bolusLogs.length} lượt tiêm`;
       const actual = getChronologicalBolusGroups().map(g => `<div class="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
         <div class="flex items-center gap-2"><strong class="text-white">${escapeHtmlAttr(g.name)}</strong><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Tổng: ${g.total} ${escapeHtmlAttr(g.unit)}</span></div>
-        <div class="text-[11px] text-slate-400 font-mono mt-1 flex flex-wrap gap-1.5">${g.entries.map(e=>`<span class="inline-flex items-center gap-1 bg-slate-900 px-1.5 rounded"><button onclick="jumpToMedicationTime('${e.time}','${e.date || getDateForTimeNearSlot(e.time,0)}')" class="text-sky-300 underline">${e.time}</button>: ${e.amount}${escapeHtmlAttr(e.unit)} <button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span>`).join('')}</div></div>`).join('');
+        <div class="bolus-time-strip text-[11px] text-slate-400 font-mono mt-1 flex flex-nowrap gap-1.5">${g.entries.map(e=>`<span class="bolus-time-chip inline-flex items-center gap-1 bg-slate-900 px-1.5 rounded"><button onclick="jumpToMedicationTime('${e.time}','${e.date || getDateForTimeNearSlot(e.time,0)}')" class="text-sky-300 underline">${e.time}</button>: ${e.amount}${escapeHtmlAttr(e.unit)} <button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span>`).join('')}</div></div>`).join('');
       const pending = (state.medicationReminders||[]).filter(r=>r.status==='pending');
       const planned = pending.map(r=>`<div class="bg-amber-950/35 border border-amber-400/60 rounded-lg px-2.5 py-2 flex justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><strong class="text-amber-200">${escapeHtmlAttr(r.name)}</strong><span class="text-amber-200 font-mono font-bold">Dự kiến: ${r.amount} ${escapeHtmlAttr(r.unit)}</span><span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 rounded">CHƯA THỰC HIỆN</span></div><div class="text-[11px] text-amber-100/80 mt-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> ${new Date(r.dueAt).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><button onclick="removeMedicationReminder(${r.id})" class="text-rose-300 text-lg font-bold">×</button></div>`).join('');
       container.innerHTML = (actual || '<p class="text-slate-500 italic py-2 text-center">Chưa ghi nhận thuốc tiêm tĩnh mạch</p>') + (planned ? `<div class="border-t border-amber-500/30 pt-2 mt-2"><div class="text-[10px] uppercase text-amber-300 font-bold mb-1.5">Nhắc thuốc sắp đến</div><div class="space-y-1.5">${planned}</div></div>` : '');
