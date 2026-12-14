@@ -266,34 +266,6 @@
       }
     }
 
-    /* Nội dung tổng hợp thuốc phải luôn nằm trong cột của nó.
-       Đặc biệt bỏ nowrap để Safari iPhone/iPad tự ngắt các mốc giờ khi in. */
-    #printable-sheet #print-drugs-summary,
-    #printable-sheet #print-drugs-summary > *,
-    #printable-sheet #print-drugs-summary .print-drug-item,
-    #printable-sheet #print-drugs-summary .print-drug-times {
-      min-width:0 !important;
-      max-width:100% !important;
-      white-space:normal !important;
-      overflow-wrap:anywhere !important;
-      word-break:normal !important;
-      box-sizing:border-box !important;
-    }
-    #printable-sheet #print-drugs-summary .print-drug-heading {
-      min-width:0 !important;
-      max-width:100% !important;
-      flex-wrap:wrap !important;
-      white-space:normal !important;
-      overflow-wrap:anywhere !important;
-    }
-    #printable-sheet #print-drugs-summary .print-time-group {
-      white-space:normal !important;
-      overflow-wrap:anywhere !important;
-    }
-    #printable-sheet #print-drugs-summary .print-time-separator {
-      white-space:normal !important;
-    }
-
     /* Định dạng riêng cho chế độ In / Xuất PDF chuẩn bệnh án */
     @media print {
       html, body {
@@ -746,66 +718,6 @@
       #section-meds-fluids #bolus-toolbar > div:first-child > button span { min-width:0; }
     }
 
-
-
-    /* iPhone dọc: các lần thực hiện thuốc nằm trên một hàng,
-       hiển thị xấp xỉ 4 mốc và vuốt ngang để xem phần còn lại. */
-    @media screen and (max-width: 640px) and (orientation: portrait) {
-      #section-bolus-summary {
-        padding: 7px !important;
-        margin-top: 4px !important;
-      }
-      #section-bolus-summary > div:first-child {
-        margin-bottom: 4px !important;
-      }
-      #bolus-summary-list {
-        max-height: 175px !important;
-        overflow-x: hidden !important;
-        overflow-y: auto !important;
-        padding-right: 0 !important;
-      }
-      #bolus-summary-list > .bg-slate-800\\/80 {
-        padding: 5px 6px !important;
-        margin-bottom: 4px !important;
-      }
-      #bolus-summary-list .bolus-time-strip {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        gap: 4px !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin-top: 4px !important;
-        padding: 1px 0 3px !important;
-        overflow-x: auto !important;
-        overflow-y: hidden !important;
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-x: contain;
-        touch-action: pan-x pan-y;
-        scrollbar-width: thin;
-      }
-      #bolus-summary-list .bolus-time-chip {
-        flex: 0 0 88px !important;
-        width: 88px !important;
-        min-width: 88px !important;
-        min-height: 25px !important;
-        box-sizing: border-box !important;
-        justify-content: flex-start !important;
-        gap: 3px !important;
-        padding: 2px 4px !important;
-        white-space: nowrap !important;
-        font-size: 9px !important;
-        line-height: 1.2 !important;
-      }
-      #bolus-summary-list .bolus-time-chip button {
-        min-height: 22px !important;
-        height: 22px !important;
-        padding: 0 1px !important;
-        font-size: 9px !important;
-        line-height: 1 !important;
-        white-space: nowrap !important;
-        flex: 0 0 auto !important;
-      }
-    }
 
     /* Bố cục ngang trên điện thoại: ưu tiên tối đa chiều cao cho vùng thao tác */
     @media screen and (orientation: landscape) and (max-height: 520px) and (min-width: 650px) and (max-width: 1023px) {
@@ -1628,31 +1540,27 @@
       #signature-pad-modal {
         align-items: stretch !important;
         justify-content: stretch !important;
-        padding: 0 !important;
+        padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
         overflow: hidden !important;
-        height: 100vh !important;
-        height: 100dvh !important;
       }
       #signature-pad-modal > .signature-pad-panel {
         display: flex !important;
         flex-direction: column !important;
-        width: 100vw !important;
+        width: 100% !important;
         max-width: none !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        max-height: 100vh !important;
-        max-height: 100dvh !important;
+        height: 100% !important;
+        max-height: 100% !important;
         min-height: 0 !important;
         margin: 0 !important;
-        padding: 5px 8px !important;
+        padding: 8px 10px !important;
         overflow: hidden !important;
         border-radius: 12px !important;
         gap: 0 !important;
       }
-      #signature-pad-modal .signature-pad-header { flex: 0 0 auto !important; margin-bottom: 2px !important; }
+      #signature-pad-modal .signature-pad-header { flex: 0 0 auto !important; margin-bottom: 4px !important; }
       #signature-pad-modal #signature-pad-title { font-size: 16px !important; line-height: 1.25 !important; }
       #signature-pad-modal .signature-pad-header button { min-height: 34px !important; padding: 5px 12px !important; }
-      #signature-pad-modal .signature-pad-instructions { flex: 0 0 auto !important; margin: 0 0 3px !important; font-size: 11px !important; line-height: 1.3 !important; }
+      #signature-pad-modal .signature-pad-instructions { flex: 0 0 auto !important; margin: 0 0 6px !important; font-size: 11px !important; line-height: 1.3 !important; }
       #signature-pad-modal .signature-pad-surface {
         flex: 1 1 0 !important;
         min-height: 0 !important;
@@ -1671,11 +1579,207 @@
       #signature-pad-modal .signature-pad-actions {
         flex: 0 0 auto !important;
         align-items: center !important;
-        margin-top: 4px !important;
+        margin-top: 7px !important;
         padding-bottom: 1px !important;
         gap: 7px !important;
       }
       #signature-pad-modal .signature-pad-actions button { min-height: 36px !important; padding: 6px 12px !important; white-space: nowrap !important; }
+    }
+
+
+    /* Mốc thuốc Bolus: mỗi lần thực hiện là một thẻ ngang độc lập, vuốt để xem tiếp. */
+    #bolus-summary-list { min-width:0; }
+    #bolus-summary-list .bolus-summary-card { min-width:0; max-width:100%; }
+    #bolus-summary-list .bolus-time-row {
+      width:100%; max-width:100%; min-width:0; overflow-x:auto; overflow-y:hidden;
+      flex-wrap:nowrap !important; -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+      touch-action:pan-x; padding-bottom:2px;
+    }
+    #bolus-summary-list .bolus-time-item {
+      flex:0 0 auto; width:auto; min-width:0; max-width:none;
+      box-sizing:border-box; white-space:nowrap; font-size:9px; line-height:1.15;
+      gap:5px !important;
+    }
+    #bolus-summary-list .bolus-time-clock,
+    #bolus-summary-list .bolus-time-dose,
+    #bolus-summary-list .bolus-time-actions { flex:0 0 auto; white-space:nowrap; }
+    #bolus-summary-list .bolus-time-item button {
+      min-height:20px !important; padding:1px 1px !important; font-size:9px !important;
+      line-height:1.1 !important; white-space:nowrap;
+    }
+    #bolus-summary-list .bolus-time-actions { gap:4px !important; }
+    @media (max-width:640px) {
+      #bolus-summary-list { overflow-x:hidden; }
+      #bolus-summary-list .bolus-summary-card { padding:6px !important; }
+      #bolus-summary-list .bolus-summary-heading { gap:3px 6px !important; font-size:10px; }
+      #bolus-summary-list .bolus-time-row { gap:4px !important; margin-top:4px !important; }
+      #bolus-summary-list .bolus-time-item { flex:0 0 auto; width:auto; min-width:0; padding:4px 5px !important; gap:5px !important; }
+      #bolus-summary-list .bolus-time-item button { font-size:9px !important; }
+      #bolus-summary-list .bolus-time-actions { gap:3px !important; }
+    }
+
+    /* Cột tổng kết thuốc phải tự co nội dung, không đẩy tràn sang hai cột bên cạnh. */
+    #printable-sheet .print-summary-page > .grid.grid-cols-3 {
+      display:grid !important;
+      grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+      min-width:0 !important; width:100% !important;
+    }
+    #printable-sheet .print-summary-page > .grid.grid-cols-3 > div {
+      min-width:0 !important; max-width:100% !important; overflow-wrap:anywhere;
+      word-break:normal;
+    }
+    #print-drugs-summary, #print-fluids-summary, #printable-sheet .print-summary-page > .grid.grid-cols-3 > div {
+      min-width:0 !important; overflow-wrap:anywhere;
+    }
+    #print-drugs-summary > div { min-width:0 !important; max-width:100%; }
+    #print-drugs-summary .print-drug-heading { min-width:0; }
+    #print-drugs-summary .print-drug-heading > span { flex:1 1 105px; }
+    #print-drugs-summary .print-drug-heading > strong { flex:0 1 auto; white-space:normal; }
+    #print-drugs-summary .print-drug-times {
+      white-space:normal !important; overflow-wrap:anywhere; word-break:normal;
+      line-height:1.35;
+    }
+    #print-drugs-summary .print-med-time-group {
+      display:inline; white-space:normal !important; overflow-wrap:anywhere;
+    }
+    #print-drugs-summary .print-med-time-group strong { white-space:normal; }
+    @media screen and (max-width:820px) {
+      #printable-sheet .print-summary-page > .grid.grid-cols-3 { gap:6px !important; }
+      #printable-sheet .print-summary-page > .grid.grid-cols-3 > div { padding:6px !important; }
+      #print-drugs-summary { font-size:10px; }
+      #print-drugs-summary .print-drug-times { font-size:9px !important; }
+    }
+    @media print {
+      #printable-sheet .print-summary-page > .grid.grid-cols-3 {
+        grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+        width:100% !important; table-layout:fixed;
+      }
+      #printable-sheet .print-summary-page > .grid.grid-cols-3 > div,
+      #print-drugs-summary, #print-fluids-summary { min-width:0 !important; }
+      #print-drugs-summary .print-drug-heading { flex-wrap:wrap !important; }
+      #print-drugs-summary .print-drug-heading > span { flex:1 1 90px; }
+      #print-drugs-summary .print-drug-times,
+      #print-drugs-summary .print-med-time-group {
+        white-space:normal !important; overflow-wrap:anywhere !important;
+      }
+      #print-drugs-summary .print-med-time-group { display:inline !important; }
+      #print-drugs-summary .print-med-time-group + .print-med-time-group::before { content:" | "; }
+    }
+
+    /* iPhone ngang: hộp ký tràn viền, ưu tiên diện tích chữ ký và gom nút chức năng. */
+    @media screen and (orientation: landscape) and (max-width: 932px) and (max-height: 600px) {
+      body.signature-pad-open { overflow:hidden !important; }
+      /* Keep the modal truly non-interactive while closed.
+         The open/close functions toggle .hidden and .flex. */
+      #signature-pad-modal.hidden {
+        display:none !important;
+        pointer-events:none !important;
+      }
+      #signature-pad-modal.flex {
+        display:flex !important;
+        pointer-events:auto !important;
+      }
+      #signature-pad-modal {
+        position:fixed !important;
+        inset:0 !important;
+        width:100vw !important;
+        height:100vh !important;
+        height:100dvh !important;
+        min-height:0 !important;
+        box-sizing:border-box !important;
+        display:flex !important;
+        align-items:stretch !important;
+        justify-content:stretch !important;
+        padding:0 !important;
+        margin:0 !important;
+        border:0 !important;
+        border-radius:0 !important;
+        overflow:hidden !important;
+        background:rgba(0,0,0,.94) !important;
+        z-index:2147483600 !important;
+      }
+      #signature-pad-modal > .signature-pad-panel {
+        box-sizing:border-box !important;
+        display:flex !important;
+        flex-direction:column !important;
+        flex:1 1 auto !important;
+        width:100vw !important;
+        max-width:none !important;
+        height:100% !important;
+        max-height:100% !important;
+        min-height:0 !important;
+        margin:0 !important;
+        padding: max(3px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right)) max(3px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left)) !important;
+        gap:0 !important;
+        border:0 !important;
+        border-radius:0 !important;
+        box-shadow:none !important;
+        overflow:hidden !important;
+      }
+      #signature-pad-modal .signature-pad-header {
+        flex:0 0 29px !important;
+        min-height:29px !important;
+        height:29px !important;
+        margin:0 0 3px !important;
+        gap:6px !important;
+      }
+      #signature-pad-modal #signature-pad-title {
+        font-size:12px !important;
+        line-height:1 !important;
+      }
+      #signature-pad-modal .signature-pad-header button {
+        min-height:27px !important;
+        height:27px !important;
+        padding:2px 10px !important;
+        font-size:11px !important;
+      }
+      #signature-pad-modal .signature-pad-instructions { display:none !important; }
+      #signature-pad-modal .signature-pad-surface {
+        flex:1 1 0 !important;
+        width:100% !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        height:auto !important;
+        margin:0 !important;
+        border-radius:4px !important;
+        border-width:1px !important;
+        overflow:hidden !important;
+      }
+      #signature-pad-modal #signature-pad-svg {
+        display:block !important;
+        width:100% !important;
+        height:100% !important;
+        max-width:none !important;
+        max-height:none !important;
+        touch-action:none !important;
+      }
+      #signature-pad-modal .signature-pad-actions {
+        flex:0 0 35px !important;
+        min-height:35px !important;
+        height:35px !important;
+        display:flex !important;
+        flex-wrap:nowrap !important;
+        align-items:center !important;
+        justify-content:space-between !important;
+        gap:5px !important;
+        margin:4px 0 0 !important;
+        padding:0 !important;
+      }
+      #signature-pad-modal .signature-pad-actions > div {
+        display:flex !important;
+        flex:0 0 auto !important;
+        gap:5px !important;
+        margin-left:auto !important;
+      }
+      #signature-pad-modal .signature-pad-actions button {
+        min-height:31px !important;
+        height:31px !important;
+        padding:3px 9px !important;
+        border-radius:7px !important;
+        font-size:11px !important;
+        line-height:1 !important;
+        white-space:nowrap !important;
+      }
     }
 
 </style>
@@ -2587,7 +2691,7 @@
             </div>
 
           <!-- Bảng tổng hợp liều thuốc Bolus đã sử dụng -->
-          <div id="section-bolus-summary" class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 mt-auto">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 mt-auto">
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-xs font-bold text-slate-300">Tổng hợp thuốc đã tiêm (Cộng dồn)</span>
               <span id="total-bolus-count" class="text-[11px] text-slate-400 font-mono">0 lượt tiêm</span>
@@ -7409,10 +7513,8 @@
       const baseDate = getPrintMedicationBaseDate();
       return Array.from(byDate.entries()).map(([date, items]) => {
         const datePrefix = date && date !== baseDate ? `<strong>${formatShortDate(date)}</strong>: ` : '';
-        // Không khóa cả nhóm thời gian trên một dòng: Safari iOS cần được phép
-        // ngắt dòng bên trong nhóm khi cột thuốc hẹp.
-        return `<span class="print-time-group">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
-      }).join(' <span class="print-time-separator">|</span> ');
+        return `<span class="print-med-time-group">${datePrefix}${items.map(x => escapeHtmlAttr(`${x.time}: ${x.label || `${x.amount ?? ''}${x.unit || ''}`}`)).join(' · ')}</span>`;
+      }).join(' &nbsp; | &nbsp; ');
     }
 
     function getBolusTimeMinutes(log) { return getMedicationRecordTimestamp(log); }
@@ -7451,9 +7553,9 @@
     function renderBolusSummary() {
       const container = document.getElementById('bolus-summary-list');
       document.getElementById('total-bolus-count').textContent = `${state.bolusLogs.length} lượt tiêm`;
-      const actual = getChronologicalBolusGroups().map(g => `<div class="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
-        <div class="flex items-center gap-2"><strong class="text-white">${escapeHtmlAttr(g.name)}</strong><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">Tổng: ${g.total} ${escapeHtmlAttr(g.unit)}</span></div>
-        <div class="bolus-time-strip text-[11px] text-slate-400 font-mono mt-1 flex flex-nowrap gap-1.5">${g.entries.map(e=>`<span class="bolus-time-chip inline-flex items-center gap-1 bg-slate-900 px-1.5 rounded"><button onclick="jumpToMedicationTime('${e.time}','${e.date || getDateForTimeNearSlot(e.time,0)}')" class="text-sky-300 underline">${e.time}</button>: ${e.amount}${escapeHtmlAttr(e.unit)} <button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span>`).join('')}</div></div>`).join('');
+      const actual = getChronologicalBolusGroups().map(g => `<div class="bolus-summary-card bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 min-w-0">
+        <div class="bolus-summary-heading flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0"><strong class="text-white min-w-0 break-words">${escapeHtmlAttr(g.name)}</strong><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold shrink-0">Tổng: ${g.total} ${escapeHtmlAttr(g.unit)}</span></div>
+        <div class="bolus-time-row text-[11px] text-slate-400 font-mono mt-1 flex flex-nowrap gap-1.5 overflow-x-auto overscroll-x-contain">${g.entries.map(e=>`<span class="bolus-time-item inline-flex flex-row items-center justify-start gap-1 bg-slate-900 px-1.5 py-1 rounded"><button onclick="jumpToMedicationTime('${e.time}','${e.date || getDateForTimeNearSlot(e.time,0)}')" class="bolus-time-clock text-sky-300 underline font-bold">${e.time}</button><span class="bolus-time-dose whitespace-nowrap">${e.amount}${escapeHtmlAttr(e.unit)}</span><span class="bolus-time-actions inline-flex items-center gap-1"><button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span></span>`).join('')}</div></div>`).join('');
       const pending = (state.medicationReminders||[]).filter(r=>r.status==='pending');
       const planned = pending.map(r=>`<div class="bg-amber-950/35 border border-amber-400/60 rounded-lg px-2.5 py-2 flex justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><strong class="text-amber-200">${escapeHtmlAttr(r.name)}</strong><span class="text-amber-200 font-mono font-bold">Dự kiến: ${r.amount} ${escapeHtmlAttr(r.unit)}</span><span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 rounded">CHƯA THỰC HIỆN</span></div><div class="text-[11px] text-amber-100/80 mt-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> ${new Date(r.dueAt).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><button onclick="removeMedicationReminder(${r.id})" class="text-rose-300 text-lg font-bold">×</button></div>`).join('');
       container.innerHTML = (actual || '<p class="text-slate-500 italic py-2 text-center">Chưa ghi nhận thuốc tiêm tĩnh mạch</p>') + (planned ? `<div class="border-t border-amber-500/30 pt-2 mt-2"><div class="text-[10px] uppercase text-amber-300 font-bold mb-1.5">Nhắc thuốc sắp đến</div><div class="space-y-1.5">${planned}</div></div>` : '');
@@ -8479,12 +8581,12 @@
       // Dùng đúng bộ nhóm/thứ tự như giao diện Tổng hợp thuốc đã tiêm.
       // Vì vậy bản xem trước và file in luôn phản ánh thứ tự mới nhất theo giờ thực hiện.
       let drugsHtml = getChronologicalBolusGroups().map(info => `
-          <div class="print-drug-item border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
-            <div class="print-drug-heading flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-              <span>• <strong>${escapeHtmlAttr(info.name)}</strong>:</span>
-              <strong>Tổng ${info.total} ${escapeHtmlAttr(info.unit)}</strong>
+          <div class="border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
+            <div class="print-drug-heading flex flex-wrap items-baseline justify-between gap-x-1 gap-y-0.5 min-w-0">
+              <span class="min-w-0 break-words">• <strong>${escapeHtmlAttr(info.name)}</strong>:</span>
+              <strong class="shrink-0">Tổng ${info.total} ${escapeHtmlAttr(info.unit)}</strong>
             </div>
-            <div class="print-drug-times pl-2.5 text-[10px] font-mono text-slate-700">
+            <div class="print-drug-times pl-2.5 text-[10px] font-mono text-slate-700 min-w-0">
               ${formatCompactDatedTimes(info.entries.map(log => ({...log, label:`${log.amount}${log.unit}`})))}
             </div>
           </div>
