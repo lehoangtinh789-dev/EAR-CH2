@@ -5716,7 +5716,10 @@
       if (!input) return;
       input.value = String(value);
       const details = input.parentElement.querySelector('.vital-quick-select');
-      if (details) details.open = false;
+      if (details) {
+        details.open = false;
+        if (typeof restoreVitalQuickMenu === 'function') restoreVitalQuickMenu(details);
+      }
       saveCurrentSlotVitals();
     }
 
@@ -9450,7 +9453,10 @@
     document.addEventListener('pointerdown', (event) => {
       const openedMenus = document.querySelectorAll('details.vital-quick-select[open]');
       openedMenus.forEach(menu => {
-        if (!menu.contains(event.target)) menu.open = false;
+        const floatingMenu = menu.querySelector('.vital-quick-options');
+        const isQuickMenuTarget = event.target instanceof Element &&
+          (event.target.closest('.vital-quick-options') || floatingMenu?.contains(event.target));
+        if (!menu.contains(event.target) && !isQuickMenuTarget) menu.open = false;
       });
     }, true);
 
@@ -9603,41 +9609,76 @@
       });
     })();
 
-    // Định vị menu chọn nhanh theo viewport, tránh tràn khỏi mép trái/phải trên iPhone.
+    // Đưa menu chọn nhanh ra khỏi các khung có transform/overflow trên iPhone/iPad.
+    // Tọa độ dùng hệ tọa độ tài liệu (getBoundingClientRect + scroll), ổn định
+    // khi cuộn trang, xoay máy và khi Safari thay đổi visual viewport.
     (() => {
+      const portalState = new WeakMap();
+
+      window.restoreVitalQuickMenu = details => {
+        if (!details) return;
+        const state = portalState.get(details);
+        if (!state) return;
+        const { menu, placeholder } = state;
+        if (placeholder?.parentNode) placeholder.parentNode.insertBefore(menu, placeholder);
+        placeholder?.remove();
+        menu.classList.remove('vital-quick-viewport');
+        menu.removeAttribute('style');
+        portalState.delete(details);
+      };
+
       const repositionVitalQuickMenu = details => {
         if (!details || !details.matches('details.vital-quick-select')) return;
-        const menu = details.querySelector('.vital-quick-options');
+        const menu = details.querySelector('.vital-quick-options') || portalState.get(details)?.menu;
         const summary = details.querySelector(':scope > summary');
         if (!menu || !summary) return;
 
         if (!details.open) {
-          menu.classList.remove('vital-quick-viewport');
-          menu.style.removeProperty('left');
-          menu.style.removeProperty('top');
-          menu.style.removeProperty('right');
-          menu.style.removeProperty('bottom');
+          window.restoreVitalQuickMenu(details);
           return;
         }
 
+        let state = portalState.get(details);
+        if (!state) {
+          const placeholder = document.createComment('vital-quick-menu-position');
+          menu.parentNode.insertBefore(placeholder, menu);
+          state = { menu, placeholder };
+          portalState.set(details, state);
+          document.body.appendChild(menu);
+        }
+
         menu.classList.add('vital-quick-viewport');
-        menu.style.left = '8px';
-        menu.style.top = '8px';
+        menu.style.position = 'absolute';
+        menu.style.left = '0px';
+        menu.style.top = '0px';
         menu.style.right = 'auto';
         menu.style.bottom = 'auto';
+        menu.style.visibility = 'hidden';
 
         requestAnimationFrame(() => {
-          if (!details.open) return;
+          if (!details.open || !menu.isConnected) return;
           const anchor = summary.getBoundingClientRect();
-          const width = Math.min(menu.offsetWidth || 250, window.innerWidth - 16);
-          const height = menu.offsetHeight || 120;
-          const left = Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8));
-          const below = window.innerHeight - anchor.bottom - 8;
+          const vv = window.visualViewport;
+          const viewLeft = (vv?.offsetLeft || 0) + window.scrollX;
+          const viewTop = (vv?.offsetTop || 0) + window.scrollY;
+          const viewRight = viewLeft + (vv?.width || document.documentElement.clientWidth);
+          const viewBottom = viewTop + (vv?.height || window.innerHeight);
+          const anchorLeft = anchor.left + window.scrollX;
+          const anchorTop = anchor.top + window.scrollY;
+          const anchorBottom = anchor.bottom + window.scrollY;
+          const margin = 8;
+          const availableWidth = Math.max(120, viewRight - viewLeft - margin * 2);
+          menu.style.maxWidth = `${availableWidth}px`;
+          const width = Math.min(menu.getBoundingClientRect().width || 250, availableWidth);
+          const height = menu.getBoundingClientRect().height || 120;
+          const left = Math.max(viewLeft + margin, Math.min(anchorLeft, viewRight - width - margin));
+          const below = viewBottom - anchorBottom - margin;
           const top = below >= Math.min(height, 120)
-            ? anchor.bottom + 5
-            : Math.max(8, anchor.top - height - 5);
+            ? anchorBottom + 5
+            : Math.max(viewTop + margin, anchorTop - height - 5);
           menu.style.left = `${left}px`;
           menu.style.top = `${top}px`;
+          menu.style.visibility = 'visible';
         });
       };
 
@@ -9652,8 +9693,10 @@
         document.querySelectorAll('details.vital-quick-select[open]').forEach(repositionVitalQuickMenu);
       };
       window.addEventListener('resize', repositionOpenMenus, { passive:true });
-      window.addEventListener('orientationchange', repositionOpenMenus, { passive:true });
+      window.addEventListener('orientationchange', () => setTimeout(repositionOpenMenus, 80), { passive:true });
       document.addEventListener('scroll', repositionOpenMenus, true);
+      window.visualViewport?.addEventListener('resize', repositionOpenMenus, { passive:true });
+      window.visualViewport?.addEventListener('scroll', repositionOpenMenus, { passive:true });
     })();
 
     initializeSignaturePad();
