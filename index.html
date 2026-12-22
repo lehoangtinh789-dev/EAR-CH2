@@ -3220,6 +3220,57 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 })();
 </script>
 
+
+<style id="print-preview-toolbar-iphone-text-fit">
+/* iPhone dọc: giữ toàn bộ thao tác trên một hàng, chữ tự xuống dòng bên trong từng nút. */
+@media screen and (max-width: 480px) {
+  #print-preview-toolbar {
+    width:100% !important; max-width:100% !important; box-sizing:border-box !important;
+    padding:5px !important; overflow:hidden !important;
+  }
+  #print-preview-actions {
+    display:flex !important; flex-wrap:nowrap !important; align-items:stretch !important;
+    justify-content:space-between !important; gap:3px !important; width:100% !important;
+    min-width:0 !important;
+  }
+  #print-preview-actions > button,
+  #print-preview-actions > #print-mode-group {
+    min-width:0 !important; max-width:none !important; box-sizing:border-box !important;
+    flex-shrink:1 !important; white-space:normal !important;
+  }
+  #print-preview-actions > button {
+    display:flex !important; flex-direction:row !important; align-items:center !important;
+    justify-content:center !important; text-align:center !important;
+    font-size:clamp(6.5px, 2.05vw, 8px) !important;
+    line-height:1.08 !important; letter-spacing:-.22px !important;
+    padding:5px 1px !important; min-height:42px !important;
+    overflow-wrap:anywhere !important; word-break:normal !important;
+    white-space:normal !important;
+  }
+  #print-preview-actions > button:nth-of-type(1) { flex:1.45 1 0 !important; }
+  #print-preview-actions > button:nth-of-type(2) { flex:.82 1 0 !important; }
+  #print-preview-actions > #print-mode-group {
+    display:flex !important; flex:1.75 1 0 !important; gap:1px !important;
+    padding:2px !important; border-radius:8px !important;
+  }
+  #print-preview-actions > #print-mode-group > button {
+    display:flex !important; flex:1 1 0 !important; min-width:0 !important;
+    align-items:center !important; justify-content:center !important;
+    text-align:center !important; white-space:normal !important;
+    overflow-wrap:anywhere !important; word-break:normal !important;
+    font-size:clamp(6.2px, 1.9vw, 7.6px) !important;
+    line-height:1.08 !important; letter-spacing:-.2px !important;
+    padding:4px 1px !important; min-height:38px !important;
+  }
+  #print-preview-actions > button:nth-of-type(3) { flex:1.15 1 0 !important; }
+  #print-preview-actions > button:nth-of-type(4) { flex:1.35 1 0 !important; }
+  #print-preview-actions > button:nth-of-type(5) { flex:1.55 1 0 !important; }
+  #print-action-button svg {
+    width:10px !important; height:10px !important; flex:0 0 10px !important;
+    margin-right:1px !important;
+  }
+}
+</style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -14753,48 +14804,4 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
     gap:1px !important;
   }
 }
-
-
-/* PRINT PREVIEW TOOLBAR — giới hạn chữ trong từng nút, vẫn giữ một hàng trên iPhone dọc. */
-@media screen and (max-width: 480px) {
-  #print-preview-toolbar { min-width:0 !important; overflow:hidden; }
-  #print-preview-toolbar #print-preview-actions {
-    display:flex !important; flex-wrap:nowrap !important; align-items:stretch !important;
-    width:100% !important; min-width:0 !important; gap:3px !important;
-  }
-  #print-preview-toolbar #print-preview-actions > .print-preview-action,
-  #print-preview-toolbar #print-mode-group {
-    flex:1 1 0 !important; min-width:0 !important; max-width:none !important;
-  }
-  #print-preview-toolbar #print-mode-group {
-    display:flex !important; gap:1px !important; padding:2px !important;
-  }
-  #print-preview-toolbar #print-mode-group > .print-mode-option {
-    flex:1 1 0 !important; min-width:0 !important;
-    font-size:clamp(7px, 2.25vw, 9px) !important;
-    line-height:1.08 !important; padding:5px 1px !important;
-    white-space:normal !important; overflow-wrap:anywhere !important;
-    word-break:normal !important; text-align:center !important;
-  }
-  #print-preview-toolbar #print-preview-actions > .print-preview-action {
-    display:flex !important; align-items:center !important; justify-content:center !important;
-    font-size:clamp(7px, 2.35vw, 9px) !important;
-    line-height:1.08 !important; padding:5px 1px !important;
-    letter-spacing:-.2px !important; white-space:normal !important;
-    overflow-wrap:anywhere !important; word-break:normal !important;
-    text-align:center !important; overflow:hidden !important;
-  }
-  #print-preview-toolbar #print-action-button { gap:2px !important; }
-  #print-preview-toolbar #print-action-button svg {
-    width:11px !important; height:11px !important; flex:0 0 11px !important;
-  }
-}
-@media screen and (max-width:360px) {
-  #print-preview-toolbar #print-preview-actions { gap:2px !important; }
-  #print-preview-toolbar #print-preview-actions > .print-preview-action,
-  #print-preview-toolbar #print-mode-group > .print-mode-option {
-    font-size:7px !important; padding:4px 0 !important; letter-spacing:-.25px !important;
-  }
-}
-
 </style>
