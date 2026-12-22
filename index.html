@@ -14753,4 +14753,48 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
     gap:1px !important;
   }
 }
+
+
+/* PRINT PREVIEW TOOLBAR — giới hạn chữ trong từng nút, vẫn giữ một hàng trên iPhone dọc. */
+@media screen and (max-width: 480px) {
+  #print-preview-toolbar { min-width:0 !important; overflow:hidden; }
+  #print-preview-toolbar #print-preview-actions {
+    display:flex !important; flex-wrap:nowrap !important; align-items:stretch !important;
+    width:100% !important; min-width:0 !important; gap:3px !important;
+  }
+  #print-preview-toolbar #print-preview-actions > .print-preview-action,
+  #print-preview-toolbar #print-mode-group {
+    flex:1 1 0 !important; min-width:0 !important; max-width:none !important;
+  }
+  #print-preview-toolbar #print-mode-group {
+    display:flex !important; gap:1px !important; padding:2px !important;
+  }
+  #print-preview-toolbar #print-mode-group > .print-mode-option {
+    flex:1 1 0 !important; min-width:0 !important;
+    font-size:clamp(7px, 2.25vw, 9px) !important;
+    line-height:1.08 !important; padding:5px 1px !important;
+    white-space:normal !important; overflow-wrap:anywhere !important;
+    word-break:normal !important; text-align:center !important;
+  }
+  #print-preview-toolbar #print-preview-actions > .print-preview-action {
+    display:flex !important; align-items:center !important; justify-content:center !important;
+    font-size:clamp(7px, 2.35vw, 9px) !important;
+    line-height:1.08 !important; padding:5px 1px !important;
+    letter-spacing:-.2px !important; white-space:normal !important;
+    overflow-wrap:anywhere !important; word-break:normal !important;
+    text-align:center !important; overflow:hidden !important;
+  }
+  #print-preview-toolbar #print-action-button { gap:2px !important; }
+  #print-preview-toolbar #print-action-button svg {
+    width:11px !important; height:11px !important; flex:0 0 11px !important;
+  }
+}
+@media screen and (max-width:360px) {
+  #print-preview-toolbar #print-preview-actions { gap:2px !important; }
+  #print-preview-toolbar #print-preview-actions > .print-preview-action,
+  #print-preview-toolbar #print-mode-group > .print-mode-option {
+    font-size:7px !important; padding:4px 0 !important; letter-spacing:-.25px !important;
+  }
+}
+
 </style>
