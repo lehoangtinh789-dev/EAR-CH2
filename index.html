@@ -14891,4 +14891,68 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
     stroke-linejoin: round !important;
   }
 }
+
+    /* iPhone dọc: giữ 5 nút thao tác header trên cùng một hàng, không xuống dòng. */
+    @media screen and (max-width: 480px) and (orientation: portrait) {
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
+        display:flex !important;
+        flex-direction:column !important;
+        flex-wrap:nowrap !important;
+        align-items:stretch !important;
+        justify-content:flex-start !important;
+        gap:7px !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:first-child {
+        width:100% !important;
+        min-width:0 !important;
+        flex:0 0 auto !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child {
+        display:grid !important;
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        grid-auto-flow:row !important;
+        flex:0 0 auto !important;
+        width:100% !important;
+        min-width:0 !important;
+        gap:4px !important;
+        align-items:stretch !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button {
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        min-width:0 !important;
+        width:100% !important;
+        min-height:34px !important;
+        height:34px !important;
+        padding:3px 2px !important;
+        gap:3px !important;
+        border-radius:8px !important;
+        font-size:clamp(8px, 2.45vw, 10px) !important;
+        line-height:1.05 !important;
+        font-weight:600 !important;
+        letter-spacing:-.25px !important;
+        white-space:nowrap !important;
+        overflow:hidden !important;
+        text-overflow:clip !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button svg,
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button .svg-ui-icon {
+        width:13px !important;
+        height:13px !important;
+        min-width:13px !important;
+        flex:0 0 13px !important;
+      }
+      #toggle-header-btn {
+        max-width:none !important;
+      }
+      #toggle-header-text {
+        display:inline !important;
+        min-width:0 !important;
+        overflow:hidden !important;
+        text-overflow:clip !important;
+        white-space:nowrap !important;
+      }
+    }
+
 </style>
