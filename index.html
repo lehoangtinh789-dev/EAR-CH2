@@ -14955,4 +14955,68 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
       }
     }
 
+
+
+    /* Điều chỉnh lại đúng cụm nút thao tác của header trên iPhone dọc.
+       Tất cả nút dùng các cột bằng nhau, không co xuống dòng hoặc tràn ngang. */
+    @media screen and (max-width: 480px) and (orientation: portrait) {
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
+        display:flex !important;
+        flex-direction:column !important;
+        flex-wrap:nowrap !important;
+        align-items:stretch !important;
+        gap:6px !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) {
+        display:grid !important;
+        grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+        grid-auto-flow:row !important;
+        width:100% !important;
+        min-width:0 !important;
+        gap:3px !important;
+        flex:0 0 auto !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button {
+        box-sizing:border-box !important;
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        width:100% !important;
+        min-height:31px !important;
+        height:31px !important;
+        padding:2px 1px !important;
+        margin:0 !important;
+        gap:2px !important;
+        border-radius:7px !important;
+        font-size:clamp(6px, 1.95vw, 8px) !important;
+        line-height:1 !important;
+        font-weight:600 !important;
+        letter-spacing:-.3px !important;
+        white-space:nowrap !important;
+        overflow:hidden !important;
+        text-overflow:clip !important;
+      }
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button svg,
+      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button .svg-ui-icon {
+        width:11px !important;
+        height:11px !important;
+        min-width:11px !important;
+        flex:0 0 11px !important;
+      }
+      #toggle-header-btn #toggle-header-text {
+        display:inline-block !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        overflow:hidden !important;
+        white-space:nowrap !important;
+        font-size:clamp(5.5px, 1.65vw, 7px) !important;
+        letter-spacing:-.4px !important;
+      }
+      #toggle-header-btn.header-collapse-icon-only #toggle-header-text {
+        display:none !important;
+      }
+    }
+
 </style>
