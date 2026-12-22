@@ -1318,13 +1318,12 @@
       /* Cụm 5 nút: chia tỷ lệ theo độ dài nhãn, giữ khoảng cách đồng đều. */
       #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child {
         display: grid !important;
-        grid-template-columns: 1.12fr 1.48fr .92fr .78fr .88fr .62fr;
+        grid-template-columns: 1.55fr .82fr .82fr .82fr .68fr;
         align-items: stretch;
-        gap: 3px !important;
+        gap: 6px !important;
         width: 100%;
         min-width: 0;
         flex: 1 1 100%;
-        flex-wrap: nowrap !important;
         padding: 0 !important;
       }
 
@@ -1333,22 +1332,20 @@
         align-items: center;
         justify-content: center;
         align-self: stretch;
-        gap: 2px !important;
+        gap: 4px !important;
         width: 100%;
         min-width: 0 !important;
-        min-height: 36px !important;
-        height: 36px !important;
-        padding: 3px 2px !important;
-        border-radius: 8px !important;
-        font-size: 9px !important;
-        line-height: 1.05 !important;
+        min-height: 44px !important;
+        height: auto;
+        padding: 6px 4px !important;
+        border-radius: 11px !important;
+        font-size: 11px !important;
+        line-height: 1.15 !important;
         text-align: center;
         white-space: normal !important;
         overflow-wrap: anywhere;
-        word-break: normal;
       }
 
-      #account-open-btn { white-space: normal !important; }
       #toggle-header-btn {
         max-width: none !important;
       }
@@ -1366,11 +1363,11 @@
         overflow: visible;
         text-overflow: clip;
       }
-      #toggle-header-btn svg { width: 12px; height: 12px; }
-      #theme-toggle-btn svg { width: 12px; height: 12px; }
+      #toggle-header-btn svg { width: 15px; height: 15px; }
+      #theme-toggle-btn svg { width: 15px; height: 15px; }
       #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button svg {
-        max-width: 13px;
-        max-height: 13px;
+        max-width: 17px;
+        max-height: 17px;
       }
     }
 
@@ -3177,100 +3174,116 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   }
 </style>
 
-<style>
-    #print-ephemeral-room { white-space: nowrap; }
-    #free-print-watermark { display:none !important; }
-</style>
 
-<style id="print-theme-isolation">
-  /* Bản in dùng palette sáng độc lập, không phụ thuộc theme đang dùng trong ứng dụng. */
-  @media print {
-    html, body { color-scheme: light !important; background:#fff !important; color:#000 !important; }
-    #print-preview-modal, #printable-sheet { background:#fff !important; color:#000 !important; }
-    #free-print-watermark { display:none !important; visibility:hidden !important; }
+<style id="print-preview-svg-icons">
+  #print-preview-actions .print-action-icon { width:16px; height:16px; flex:0 0 16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
+  #print-preview-actions .print-action-label { display:inline; }
+  @media screen and (max-width:480px) {
+    #print-preview-toolbar { overflow:hidden !important; }
+    #print-preview-actions { display:flex !important; flex-wrap:nowrap !important; gap:3px !important; width:100% !important; min-width:0 !important; }
+    #print-preview-actions > .print-preview-action,
+    #print-preview-actions > #print-mode-group { min-width:0 !important; flex-shrink:1 !important; }
+    #print-preview-actions > .print-preview-action { flex:1 1 0 !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:8px 2px !important; min-height:40px !important; }
+    #print-preview-actions > #print-mode-group { flex:1.25 1 0 !important; display:flex !important; gap:2px !important; padding:2px !important; }
+    #print-preview-actions #print-mode-group > .print-mode-option { flex:1 1 0 !important; min-width:0 !important; min-height:36px !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:5px 1px !important; }
+    #print-preview-actions .print-action-label { display:none !important; }
+    #print-preview-actions .print-action-icon { display:block !important; width:20px !important; height:20px !important; flex:0 0 20px !important; margin:0 !important; }
   }
 </style>
-<script>
-(() => {
-  let savedHtmlClass = null;
-  let savedBodyClass = null;
-  window.addEventListener('beforeprint', () => {
-    const root = document.documentElement;
-    const body = document.body;
-    if (!root || !body || savedHtmlClass !== null) return;
-    savedHtmlClass = root.className;
-    savedBodyClass = body.className;
-    root.classList.remove('dark');
-    body.classList.add('light-mode');
-  });
-  const restoreTheme = () => {
-    if (savedHtmlClass === null) return;
-    document.documentElement.className = savedHtmlClass;
-    document.body.className = savedBodyClass;
-    savedHtmlClass = null;
-    savedBodyClass = null;
-  };
-  window.addEventListener('afterprint', restoreTheme);
-  if (window.matchMedia) {
-    const printMedia = window.matchMedia('print');
-    const onPrintMediaChange = event => { if (!event.matches) restoreTheme(); };
-    if (printMedia.addEventListener) printMedia.addEventListener('change', onPrintMediaChange);
-    else if (printMedia.addListener) printMedia.addListener(onPrintMediaChange);
-  }
-})();
-</script>
 
 
-<style id="print-preview-toolbar-iphone-text-fit">
-/* iPhone dọc: giữ toàn bộ thao tác trên một hàng, chữ tự xuống dòng bên trong từng nút. */
+<style id="print-preview-toolbar-icon-label-inline">
+/* Biểu tượng SVG và nhãn nằm cùng một hàng trong từng nút. */
+#print-preview-actions > .print-preview-action,
+#print-preview-actions #print-mode-group > .print-mode-option {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 6px !important;
+}
+#print-preview-actions .print-action-icon {
+  display: inline-block !important;
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+}
+#print-preview-actions .print-action-label {
+  display: inline !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+}
 @media screen and (max-width: 480px) {
-  #print-preview-toolbar {
-    width:100% !important; max-width:100% !important; box-sizing:border-box !important;
-    padding:5px !important; overflow:hidden !important;
+  /* Trên iPhone vẫn giữ đúng yêu cầu trước: chỉ hiện SVG, không hiện chữ. */
+  #print-preview-actions .print-action-label { display: none !important; }
+  #print-preview-actions .print-action-icon {
+    width: 20px !important;
+    height: 20px !important;
+    flex: 0 0 20px !important;
   }
-  #print-preview-actions {
-    display:flex !important; flex-wrap:nowrap !important; align-items:stretch !important;
-    justify-content:space-between !important; gap:3px !important; width:100% !important;
-    min-width:0 !important;
-  }
-  #print-preview-actions > button,
-  #print-preview-actions > #print-mode-group {
-    min-width:0 !important; max-width:none !important; box-sizing:border-box !important;
-    flex-shrink:1 !important; white-space:normal !important;
-  }
-  #print-preview-actions > button {
-    display:flex !important; flex-direction:row !important; align-items:center !important;
-    justify-content:center !important; text-align:center !important;
-    font-size:clamp(6.5px, 2.05vw, 8px) !important;
-    line-height:1.08 !important; letter-spacing:-.22px !important;
-    padding:5px 1px !important; min-height:42px !important;
-    overflow-wrap:anywhere !important; word-break:normal !important;
-    white-space:normal !important;
-  }
-  #print-preview-actions > button:nth-of-type(1) { flex:1.45 1 0 !important; }
-  #print-preview-actions > button:nth-of-type(2) { flex:.82 1 0 !important; }
-  #print-preview-actions > #print-mode-group {
-    display:flex !important; flex:1.75 1 0 !important; gap:1px !important;
-    padding:2px !important; border-radius:8px !important;
-  }
-  #print-preview-actions > #print-mode-group > button {
-    display:flex !important; flex:1 1 0 !important; min-width:0 !important;
-    align-items:center !important; justify-content:center !important;
-    text-align:center !important; white-space:normal !important;
-    overflow-wrap:anywhere !important; word-break:normal !important;
-    font-size:clamp(6.2px, 1.9vw, 7.6px) !important;
-    line-height:1.08 !important; letter-spacing:-.2px !important;
-    padding:4px 1px !important; min-height:38px !important;
-  }
-  #print-preview-actions > button:nth-of-type(3) { flex:1.15 1 0 !important; }
-  #print-preview-actions > button:nth-of-type(4) { flex:1.35 1 0 !important; }
-  #print-preview-actions > button:nth-of-type(5) { flex:1.55 1 0 !important; }
-  #print-action-button svg {
-    width:10px !important; height:10px !important; flex:0 0 10px !important;
-    margin-right:1px !important;
+  #print-preview-actions > .print-preview-action,
+  #print-preview-actions #print-mode-group > .print-mode-option {
+    gap: 0 !important;
   }
 }
 </style>
+
+
+<style id="print-bw-pure-white-final">
+/* In trắng đen: triệt tiêu mọi gradient/hình nền màu còn sót lại. */
+#printable-sheet.print-mode-bw,
+#printable-sheet.print-mode-bw *,
+#printable-sheet.print-mode-bw *::before,
+#printable-sheet.print-mode-bw *::after {
+  color: #000000 !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border-color: #000000 !important;
+  print-color-adjust: exact !important;
+  -webkit-print-color-adjust: exact !important;
+}
+#printable-sheet.print-mode-bw {
+  background: #FFFFFF !important;
+  border: 1.5px solid #000000 !important;
+}
+#printable-sheet.print-mode-bw img {
+  filter: grayscale(1) contrast(1.18) !important;
+}
+#printable-sheet.print-mode-bw canvas {
+  background: #FFFFFF !important;
+}
+@media print {
+  html, body,
+  body #print-preview-modal,
+  body #print-preview-modal[data-print-mode="bw"],
+  body #print-preview-modal[data-print-mode="bw"] main,
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet,
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet *,
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet *::before,
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet *::after {
+    background-color: #FFFFFF !important;
+    background-image: none !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet {
+    background: #FFFFFF !important;
+    border-color: #000000 !important;
+  }
+  body #print-preview-modal[data-print-mode="bw"] #printable-sheet * {
+    border-color: #000000 !important;
+  }
+}
+</style>
+
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -3378,7 +3391,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button type="button" onclick="openAccountModal()" id="account-open-btn"
             class="bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5">Tài khoản</button>
-
           <button type="button" id="toggle-header-btn" onclick="toggleHeaderDetails()" aria-controls="header-collapsible-body" aria-expanded="false" title="Mở/thu gọn thông tin hành chính"
             class="bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 whitespace-nowrap">
             <span id="toggle-header-icon"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span id="toggle-header-text">Mở hành chính</span>
@@ -4832,25 +4844,31 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   <div id="print-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 overflow-y-auto p-3 sm:p-6">
     <div id="print-preview-toolbar" class="no-print max-w-5xl mx-auto flex items-center justify-end bg-slate-900 border border-slate-700 rounded-2xl px-2 sm:px-4 py-2 sm:py-3 mb-4">
       <div id="print-preview-actions" class="flex items-center gap-1 sm:gap-2 flex-nowrap justify-end w-full min-w-0">
-        <button type="button" onclick="EphemeralPrint.open()" class="print-preview-action bg-violet-700 hover:bg-violet-600 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">In bản ẩn danh</button>
-        <button type="button" onclick="openEventDetailTable()" class="print-preview-action bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">▤ In bảng</button>
-        <div id="print-mode-group" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1 shrink-0" role="group" aria-label="Chế độ in">
-          <button type="button" id="print-mode-color" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white">In màu</button>
-          <button type="button" id="print-mode-bw" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800">In trắng đen</button>
-        </div>
-        <button type="button" onclick="openSignaturePad()" class="print-preview-action bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">✍ Ký trực tiếp</button>
-        <button id="print-action-button" onclick="handlePrintAction()" class="print-preview-action bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-4 py-2 rounded-xl shadow">
-          <svg class="svg-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg> In / Lưu file PDF
+        <button type="button" onclick="EphemeralPrint.open()" aria-label="In bản ẩn danh" title="In bản ẩn danh" class="print-preview-action bg-violet-700 hover:bg-violet-600 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v3M7 3v6h7V3M5 12h14a2 2 0 0 1 2 2v5h-4v2H7v-2H3v-5a2 2 0 0 1 2-2Z"/><path d="M7 17h10M16 3v5h5"/></svg><span class="print-action-label">In bản ẩn danh</span>
         </button>
-        <button onclick="closePrintPreview()" class="print-preview-action bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-2 sm:px-3.5 py-2 rounded-xl">
-          Quay lại chỉnh sửa
+        <button type="button" onclick="openEventDetailTable()" aria-label="In bảng" title="In bảng" class="print-preview-action bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14h18"/></svg><span class="print-action-label">In bảng</span>
+        </button>
+        <div id="print-mode-group" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1 shrink-0" role="group" aria-label="Chế độ in">
+          <button type="button" id="print-mode-color" aria-label="In màu" title="In màu" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.3-3.5 1.7 1.7 0 0 1 1.1-3h1.2A4.2 4.2 0 0 0 21 10.3C21 6.3 17 3 12 3Z"/><path d="M7.5 10h.01M10 7h.01M15 7.5h.01M17 11h.01"/></svg><span class="print-action-label">In màu</span></button>
+          <button type="button" id="print-mode-bw" aria-label="In trắng đen" title="In trắng đen" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11h.01"/></svg><span class="print-action-label">In trắng đen</span></button>
+        </div>
+        <button type="button" onclick="openSignaturePad()" aria-label="Ký trực tiếp" title="Ký trực tiếp" class="print-preview-action bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 9.5-9.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9"/></svg><span class="print-action-label">Ký trực tiếp</span>
+        </button>
+        <button id="print-action-button" onclick="handlePrintAction()" aria-label="In / Lưu file PDF" title="In / Lưu file PDF" class="print-preview-action bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-4 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg><span class="print-action-label">In / Lưu file PDF</span>
+        </button>
+        <button onclick="closePrintPreview()" aria-label="Quay lại chỉnh sửa" title="Quay lại chỉnh sửa" class="print-preview-action bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-2 sm:px-3.5 py-2 rounded-xl">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span class="print-action-label">Quay lại chỉnh sửa</span>
         </button>
       </div>
     </div>
 
     <!-- Tờ phiếu A4 nền trắng chuẩn bệnh viện -->
     <div id="printable-sheet" class="max-w-5xl mx-auto bg-white text-black p-6 rounded-xl shadow-2xl border border-slate-300 text-xs">
-      <div class="flex justify-between items-start border-b-2 border-black pb-2 mb-3">
+<div class="flex justify-between items-start border-b-2 border-black pb-2 mb-3">
         <div class="flex items-center gap-2.5">
           <!-- Logo vector đơn sắc: hồ sơ gây mê kết hợp đường sóng sinh hiệu -->
           <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 48 48"
@@ -11915,11 +11933,8 @@ let adminDetailsCloseTimer = null;
       previewModal.classList.remove('hidden');
     }
 
-    // Watermark đã được loại bỏ hoàn toàn khỏi bản in cho mọi gói.
-    function applyPrintLicenseMark() {
-      const mark = document.getElementById('free-print-watermark');
-      if (mark) mark.remove();
-    }
+    // Gói Free luôn có dấu nhận diện trên A4; Pro in sạch.
+    function applyPrintLicenseMark() { /* Watermark đã được loại bỏ khỏi bản in/PDF. */ }
 
     // iOS không mở hộp thoại in ổn định khi ứng dụng được thêm vào Màn hình chính
     // (chế độ standalone). Chuyển sang Safari bằng tab mới; dữ liệu vẫn dùng chung
@@ -14702,12 +14717,6 @@ body.light-mode #print-preview-toolbar #print-mode-group > button:active {
   body.light-mode #print-preview-toolbar #print-mode-group {
     gap:1px !important;
   }
-}
-
-/* Tạm ẩn watermark Free cả trên giao diện và bản in. */
-#free-print-watermark { display:none !important; }
-@media print {
-  #free-print-watermark { display:none !important; }
 }
 </style>
 
