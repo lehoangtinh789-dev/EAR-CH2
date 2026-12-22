@@ -1725,6 +1725,20 @@
     /* Mốc thuốc Bolus: mỗi lần thực hiện là một thẻ ngang độc lập, vuốt để xem tiếp. */
     #bolus-summary-list { min-width:0; }
     #bolus-summary-list .bolus-summary-card { min-width:0; max-width:100%; }
+    #infusion-list .infusion-summary-card { min-width:0; max-width:100%; }
+    #infusion-list .infusion-summary-heading { gap:3px 6px; }
+    #infusion-list .infusion-time-row { gap:4px; }
+    #infusion-list .infusion-time-item { flex:0 0 auto; min-width:0; }
+    #infusion-list .infusion-time-clock,
+    #infusion-list .infusion-time-actions { flex:0 0 auto; white-space:nowrap; }
+    #infusion-list .infusion-time-actions button { border:0; background:transparent; padding:0 2px; min-height:0; box-shadow:none; }
+    @media (max-width: 640px) {
+      #infusion-list .infusion-summary-card { padding:6px !important; }
+      #infusion-list .infusion-summary-heading { font-size:10px; }
+      #infusion-list .infusion-time-row { margin-top:4px !important; flex-wrap:wrap; }
+      #infusion-list .infusion-time-item { padding:4px 5px !important; gap:5px !important; }
+      #infusion-list .infusion-time-actions { gap:3px !important; }
+    }
     #bolus-summary-list .bolus-time-row {
       width:100%; max-width:100%; min-width:0; overflow-x:auto; overflow-y:hidden;
       flex-wrap:nowrap !important; -webkit-overflow-scrolling:touch; scrollbar-width:thin;
@@ -5923,7 +5937,245 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         const mode = document.getElementById('print-preview-modal')?.dataset.printMode || 'color';
         const bodyClass = document.body.className;
         popup.document.open();
-        popup.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<title>Phiếu gây mê - In tạm</title></head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}</body></html>`);
+        popup.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<title>Phiếu gây mê - In tạm</title>
+<!-- iPhone responsive refinement · screen-only; preserves desktop and A4 print layouts -->
+<style id="iphone-responsive-refinement">
+@media screen and (max-width: 767px) {
+  :root {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  #app-workspace {
+    width: 100%;
+    min-width: 0;
+    max-width: 100vw;
+    overflow-x: clip;
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+  }
+
+  #app-workspace main,
+  #app-workspace section,
+  #app-workspace article,
+  #app-workspace .min-w-0 {
+    min-width: 0;
+  }
+
+  #app-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  #app-workspace select,
+  #app-workspace textarea,
+  .no-print input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .no-print select,
+  .no-print textarea {
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  #app-workspace button,
+  .no-print button {
+    touch-action: manipulation;
+  }
+
+  /* Prevent long labels and medication names from forcing cards wider than the screen. */
+  #bolus-summary-card,
+  #infusion-summary-card,
+  #bolus-summary-list,
+  #infusion-list,
+  #bolus-summary-card *,
+  #infusion-summary-card *,
+  #bolus-summary-list *,
+  #infusion-list * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #bolus-summary-list > *,
+  #infusion-list > * {
+    max-width: 100%;
+  }
+
+  /* Date/time and compact form grids can shrink without clipping their controls. */
+  #infusion-list .grid,
+  #bolus-summary-list .grid,
+  #app-workspace .grid {
+    min-width: 0;
+  }
+
+  #infusion-list .grid > *,
+  #bolus-summary-list .grid > *,
+  #app-workspace .grid > * {
+    min-width: 0;
+  }
+
+  /* Chart stays usable at its intended width; the surrounding page must not widen. */
+  #chart-container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    touch-action: pan-y;
+  }
+
+  #vitals-canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  #chart-context-inspector {
+    max-width: min(100vw, 440px);
+  }
+
+  /* Dialogs remain inside the visual viewport and can scroll above the iOS keyboard. */
+  .custom-event-modal,
+  .dose-modal,
+  .medication-reminder-modal,
+  .medication-reminder-alert,
+  .add-drug-modal,
+  .add-fluid-modal,
+  .fluid-volume-modal,
+  .archive-modal,
+  .reset-modal,
+  .signature-pad-modal,
+  .account-modal,
+  .ephemeral-print-modal,
+  .universal-input-modal {
+    box-sizing: border-box;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  #print-preview-toolbar {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #print-preview-toolbar #print-preview-actions {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  /* Consistent compact gutters on narrow iPhones. */
+  #app-workspace > header {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
+    min-width: 0;
+    width: 100%;
+  }
+
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button {
+    min-width: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  #app-workspace main {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  #chart-container {
+    height: 250px;
+  }
+
+  /* Keep two date/time controls in a readable pair where the component defines a pair. */
+  #infusion-list .grid.grid-cols-2,
+  #infusion-list .grid[class*="grid-cols-2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+
+  #infusion-list input,
+  #infusion-list select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #chart-quick-actions,
+  .chart-quick-actions {
+    padding: 10px;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) {
+    gap: 2px !important;
+  }
+
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button {
+    font-size: 6px !important;
+    letter-spacing: -0.35px !important;
+  }
+
+  #app-workspace main {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media screen and (orientation: landscape) and (max-width: 932px) and (max-height: 600px) {
+  #app-workspace {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  #app-workspace > header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  #chart-container {
+    height: min(62vh, 365px);
+    min-height: 210px;
+  }
+
+  .custom-event-modal,
+  .dose-modal,
+  .medication-reminder-modal,
+  .medication-reminder-alert,
+  .add-drug-modal,
+  .add-fluid-modal,
+  .fluid-volume-modal,
+  .archive-modal,
+  .reset-modal,
+  .signature-pad-modal,
+  .account-modal,
+  .ephemeral-print-modal,
+  .universal-input-modal {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  #app-workspace *,
+  .no-print * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+
+</head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}</body></html>`);
         popup.document.close();
       }
       function printNow() {
@@ -11056,27 +11308,24 @@ let adminDetailsCloseTimer = null;
         }
 
         return `
-          <div class="bg-slate-800/90 border ${inf.active ? 'border-emerald-500/50' : 'border-slate-700'} rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-bold text-white truncate">${escapeHtmlAttr(inf.drug)}${!inf.active && getInfusionTotal(inf)!==null ? ` <span class="text-emerald-300 font-semibold text-[10px]">Tổng: ${Number(getInfusionTotal(inf).toFixed(2))}</span>` : ''}</div>
-              <div class="text-[11px] font-mono text-slate-300 mt-0.5">
-                Mức: <strong class="text-amber-300">${inf.rate}</strong> | Bắt đầu: <button type="button" title="Ngày ${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.startTime || '')}','${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}')" class="infusion-time-value text-sky-300 underline">${escapeHtmlAttr(inf.startTime || '--:--')}</button>
-                ${inf.endTime ? ` → Dừng: <button type="button" title="Ngày ${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.endTime)}','${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}')" class="infusion-time-value text-sky-300 underline">${escapeHtmlAttr(inf.endTime)}</button>` : ''}
-              </div>
+          <div class="infusion-summary-card bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 min-w-0">
+            <div class="infusion-summary-heading flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+              <strong class="text-white min-w-0 break-words">${escapeHtmlAttr(inf.drug)}</strong>
+              <span class="px-1.5 py-0.5 rounded ${inf.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-500/20 text-slate-300'} font-mono font-bold shrink-0">${inf.active ? 'ĐANG CHẠY' : 'ĐÃ DỪNG'}</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold shrink-0">Mức: ${inf.rate}</span>
+              ${!inf.active && getInfusionTotal(inf)!==null ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold shrink-0">Tổng: ${Number(getInfusionTotal(inf).toFixed(2))}</span>` : ''}
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${inf.active
-                ? `<button onclick="stopInfusion(${inf.id})" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px]">⏹ Dừng</button>`
-                : `<span class="text-[11px] text-slate-400 font-semibold px-2 py-1 bg-slate-900 rounded-lg">Đã dừng</span>`
-              }
-              <button onclick="toggleEditInfusion(${inf.id})" title="Chỉnh sửa bơm tiêm điện"
-                class="infusion-action-btn bg-slate-700 hover:bg-amber-500/25 text-amber-300 font-bold px-2 py-1.5 rounded-lg text-[11px] transition">
-                ✎
-              </button>
-              <button onclick="deleteInfusion(${inf.id})" title="Xóa bơm tiêm điện"
-                class="infusion-action-btn bg-slate-700 hover:bg-rose-600 text-rose-300 hover:text-white font-bold px-2 py-1.5 rounded-lg text-[11px] transition">
-                <svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m-9 0 1 15h8l1-15M10 10v7m4-7v7"/></svg>
-              </button>
+            <div class="infusion-time-row text-[11px] text-slate-400 font-mono mt-1 flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="infusion-time-item inline-flex flex-row items-center gap-1 bg-slate-900 px-1.5 py-1 rounded">
+                <span class="text-slate-400">Bắt đầu</span>
+                <button type="button" title="Ngày ${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.startTime || '')}','${escapeHtmlAttr(inf.startDate || getMedicationRecordDate(inf,'startTime','startDate'))}')" class="infusion-time-clock text-sky-300 underline font-bold">${escapeHtmlAttr(inf.startTime || '--:--')}</button>
+              </span>
+              ${inf.endTime ? `<span class="infusion-time-item inline-flex flex-row items-center gap-1 bg-slate-900 px-1.5 py-1 rounded"><span class="text-slate-400">Dừng</span><button type="button" title="Ngày ${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}" onclick="jumpToMedicationTime('${escapeHtmlAttr(inf.endTime)}','${escapeHtmlAttr(inf.endDate || getMedicationRecordDate(inf,'endTime','endDate'))}')" class="infusion-time-clock text-sky-300 underline font-bold">${escapeHtmlAttr(inf.endTime)}</button></span>` : ''}
+              <span class="infusion-time-actions inline-flex items-center gap-1 ml-auto">
+                ${inf.active ? `<button onclick="stopInfusion(${inf.id})" title="Dừng truyền" class="text-rose-300 font-bold">⏹ Dừng</button>` : ''}
+                <button onclick="toggleEditInfusion(${inf.id})" title="Chỉnh sửa bơm tiêm điện" class="text-emerald-300 font-bold">✎</button>
+                <button onclick="deleteInfusion(${inf.id})" title="Xóa bơm tiêm điện" class="text-rose-400 font-bold" aria-label="Xóa bơm tiêm điện"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2m-9 0 1 15h8l1-15M10 10v7m4-7v7"/></svg></button>
+              </span>
             </div>
           </div>
         `;
@@ -14817,35 +15066,6 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
 
 
 <style id="mobile-header-and-print-toolbar-icons-v1">
-/* iPhone dọc: giữ toàn bộ nhóm nút header trên cùng một hàng. */
-@media screen and (max-width: 480px) and (orientation: portrait) {
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child {
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-    gap: 4px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    flex: 1 1 100% !important;
-  }
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button {
-    min-width: 0 !important;
-    width: 100% !important;
-    min-height: 40px !important;
-    padding: 5px 2px !important;
-    gap: 3px !important;
-    border-radius: 9px !important;
-    font-size: clamp(8px, 2.45vw, 10px) !important;
-    line-height: 1.05 !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-  }
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button svg {
-    width: 13px !important;
-    height: 13px !important;
-    flex: 0 0 auto !important;
-  }
-}
-
 /* iPhone dọc và ngang: toolbar in chỉ hiện biểu tượng SVG, ẩn nhãn chữ. */
 @media screen and (max-width: 767px) {
   #print-preview-toolbar .print-action-label {
@@ -14891,71 +15111,6 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
     stroke-linejoin: round !important;
   }
 }
-
-    /* iPhone dọc: giữ 5 nút thao tác header trên cùng một hàng, không xuống dòng. */
-    @media screen and (max-width: 480px) and (orientation: portrait) {
-      #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
-        display:flex !important;
-        flex-direction:column !important;
-        flex-wrap:nowrap !important;
-        align-items:stretch !important;
-        justify-content:flex-start !important;
-        gap:7px !important;
-      }
-      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:first-child {
-        width:100% !important;
-        min-width:0 !important;
-        flex:0 0 auto !important;
-      }
-      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child {
-        display:grid !important;
-        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
-        grid-auto-flow:row !important;
-        flex:0 0 auto !important;
-        width:100% !important;
-        min-width:0 !important;
-        gap:4px !important;
-        align-items:stretch !important;
-      }
-      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button {
-        display:flex !important;
-        align-items:center !important;
-        justify-content:center !important;
-        min-width:0 !important;
-        width:100% !important;
-        min-height:34px !important;
-        height:34px !important;
-        padding:3px 2px !important;
-        gap:3px !important;
-        border-radius:8px !important;
-        font-size:clamp(8px, 2.45vw, 10px) !important;
-        line-height:1.05 !important;
-        font-weight:600 !important;
-        letter-spacing:-.25px !important;
-        white-space:nowrap !important;
-        overflow:hidden !important;
-        text-overflow:clip !important;
-      }
-      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button svg,
-      #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button .svg-ui-icon {
-        width:13px !important;
-        height:13px !important;
-        min-width:13px !important;
-        flex:0 0 13px !important;
-      }
-      #toggle-header-btn {
-        max-width:none !important;
-      }
-      #toggle-header-text {
-        display:inline !important;
-        min-width:0 !important;
-        overflow:hidden !important;
-        text-overflow:clip !important;
-        white-space:nowrap !important;
-      }
-    }
-
-
 
     /* Điều chỉnh lại đúng cụm nút thao tác của header trên iPhone dọc.
        Tất cả nút dùng các cột bằng nhau, không co xuống dòng hoặc tràn ngang. */
