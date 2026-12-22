@@ -1318,12 +1318,13 @@
       /* Cụm 5 nút: chia tỷ lệ theo độ dài nhãn, giữ khoảng cách đồng đều. */
       #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child {
         display: grid !important;
-        grid-template-columns: 1.55fr .82fr .82fr .82fr .68fr;
+        grid-template-columns: 1.12fr 1.48fr .92fr .78fr .88fr .62fr;
         align-items: stretch;
-        gap: 6px !important;
+        gap: 3px !important;
         width: 100%;
         min-width: 0;
         flex: 1 1 100%;
+        flex-wrap: nowrap !important;
         padding: 0 !important;
       }
 
@@ -1332,20 +1333,22 @@
         align-items: center;
         justify-content: center;
         align-self: stretch;
-        gap: 4px !important;
+        gap: 2px !important;
         width: 100%;
         min-width: 0 !important;
-        min-height: 44px !important;
-        height: auto;
-        padding: 6px 4px !important;
-        border-radius: 11px !important;
-        font-size: 11px !important;
-        line-height: 1.15 !important;
+        min-height: 36px !important;
+        height: 36px !important;
+        padding: 3px 2px !important;
+        border-radius: 8px !important;
+        font-size: 9px !important;
+        line-height: 1.05 !important;
         text-align: center;
         white-space: normal !important;
         overflow-wrap: anywhere;
+        word-break: normal;
       }
 
+      #account-open-btn { white-space: normal !important; }
       #toggle-header-btn {
         max-width: none !important;
       }
@@ -1363,11 +1366,11 @@
         overflow: visible;
         text-overflow: clip;
       }
-      #toggle-header-btn svg { width: 15px; height: 15px; }
-      #theme-toggle-btn svg { width: 15px; height: 15px; }
+      #toggle-header-btn svg { width: 12px; height: 12px; }
+      #theme-toggle-btn svg { width: 12px; height: 12px; }
       #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button svg {
-        max-width: 17px;
-        max-height: 17px;
+        max-width: 13px;
+        max-height: 13px;
       }
     }
 
