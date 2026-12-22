@@ -5923,121 +5923,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         const mode = document.getElementById('print-preview-modal')?.dataset.printMode || 'color';
         const bodyClass = document.body.className;
         popup.document.open();
-        popup.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<title>Phiếu gây mê - In tạm</title>
-<style id="iphone-header-toolbar-final-fix">
-/* iPhone dọc: giữ thương hiệu và toàn bộ nhóm nút header trên cùng một hàng. */
-@media screen and (max-width: 480px) and (orientation: portrait) {
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
-    display:flex !important;
-    flex-wrap:nowrap !important;
-    align-items:center !important;
-    justify-content:space-between !important;
-    gap:5px !important;
-    width:100%;
-    min-width:0;
-  }
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:first-child {
-    flex:0 1 29% !important;
-    min-width:0 !important;
-    gap:4px !important;
-    overflow:hidden;
-  }
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child {
-    display:flex !important;
-    flex:1 1 71% !important;
-    width:auto !important;
-    min-width:0 !important;
-    gap:3px !important;
-    align-items:stretch !important;
-    padding:0 !important;
-  }
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button {
-    flex:1 1 0 !important;
-    min-width:0 !important;
-    width:auto !important;
-    min-height:38px !important;
-    height:auto !important;
-    padding:5px 2px !important;
-    gap:2px !important;
-    border-radius:8px !important;
-    font-size:9px !important;
-    line-height:1.05 !important;
-    white-space:normal !important;
-    overflow-wrap:anywhere !important;
-  }
-  #toggle-header-btn { max-width:none !important; }
-  #toggle-header-btn svg, #theme-toggle-btn svg,
-  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button svg {
-    width:13px !important; height:13px !important;
-    max-width:13px !important; max-height:13px !important;
-    flex:0 0 13px !important;
-  }
-  #toggle-header-text { font-size:9px !important; line-height:1.05 !important; }
-}
-
-/* iPhone dọc và ngang: luôn hiện nhãn chữ cùng biểu tượng SVG trên thanh xem trước. */
-@media screen and (max-width: 767px) and (orientation: portrait),
-       screen and (max-width: 926px) and (orientation: landscape) {
-  #print-preview-toolbar { overflow:visible !important; }
-  #print-preview-actions {
-    display:flex !important;
-    flex-wrap:nowrap !important;
-    align-items:stretch !important;
-    gap:3px !important;
-    min-width:0 !important;
-  }
-  #print-preview-actions > .print-preview-action,
-  #print-preview-actions #print-mode-group {
-    flex:1 1 0 !important;
-    min-width:0 !important;
-    width:auto !important;
-  }
-  #print-preview-actions > .print-preview-action,
-  #print-preview-actions .print-mode-option {
-    display:flex !important;
-    flex-direction:column !important;
-    align-items:center !important;
-    justify-content:center !important;
-    gap:3px !important;
-    padding:5px 2px !important;
-    min-height:48px !important;
-    border-radius:7px !important;
-    text-align:center !important;
-    white-space:normal !important;
-    font-size:8px !important;
-    line-height:1.1 !important;
-  }
-  #print-preview-actions #print-mode-group {
-    display:flex !important;
-    align-items:stretch !important;
-    gap:2px !important;
-    padding:2px !important;
-    flex-shrink:1 !important;
-  }
-  #print-preview-actions #print-mode-group .print-mode-option {
-    flex:1 1 0 !important;
-    min-width:0 !important;
-  }
-  #print-preview-actions .print-action-label {
-    display:block !important;
-    visibility:visible !important;
-    width:100% !important;
-    min-width:0 !important;
-    white-space:normal !important;
-    overflow-wrap:anywhere !important;
-    font-size:8px !important;
-    line-height:1.1 !important;
-  }
-  #print-preview-actions .print-action-icon {
-    display:block !important;
-    flex:0 0 16px !important;
-    width:16px !important;
-    height:16px !important;
-    margin:0 !important;
-  }
-}
-</style>
-</head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}</body></html>`);
+        popup.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}<title>Phiếu gây mê - In tạm</title></head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}</body></html>`);
         popup.document.close();
       }
       function printNow() {
@@ -14925,6 +14811,84 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
   }
   body:not(.light-mode) #print-preview-toolbar #print-mode-group {
     gap:1px !important;
+  }
+}
+</style>
+
+
+<style id="mobile-header-and-print-toolbar-icons-v1">
+/* iPhone dọc: giữ toàn bộ nhóm nút header trên cùng một hàng. */
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+  }
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button {
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 5px 2px !important;
+    gap: 3px !important;
+    border-radius: 9px !important;
+    font-size: clamp(8px, 2.45vw, 10px) !important;
+    line-height: 1.05 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:last-child > button svg {
+    width: 13px !important;
+    height: 13px !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+/* iPhone dọc và ngang: toolbar in chỉ hiện biểu tượng SVG, ẩn nhãn chữ. */
+@media screen and (max-width: 767px) {
+  #print-preview-toolbar .print-action-label {
+    display: none !important;
+  }
+  #print-preview-toolbar #print-preview-actions {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #print-preview-toolbar #print-preview-actions > .print-preview-action,
+  #print-preview-toolbar #print-mode-group > .print-mode-option {
+    display: inline-flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 3px !important;
+    white-space: nowrap !important;
+    font-size: 0 !important;
+    line-height: 1 !important;
+  }
+  #print-preview-toolbar #print-mode-group {
+    display: flex !important;
+    flex: 1.2 1 0 !important;
+    min-width: 0 !important;
+    gap: 3px !important;
+    padding: 2px !important;
+  }
+  #print-preview-toolbar .print-action-icon {
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
   }
 }
 </style>
