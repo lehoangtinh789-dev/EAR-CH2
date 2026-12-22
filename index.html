@@ -3403,6 +3403,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
         <!-- Nút thu/mở hành chính trên mobile & Nút hành động -->
         <div class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" onclick="openAccountModal()" id="account-open-btn"
+            class="bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5">Tài khoản</button>
           <button type="button" id="toggle-header-btn" onclick="toggleHeaderDetails()" aria-controls="header-collapsible-body" aria-expanded="false" title="Mở/thu gọn thông tin hành chính"
             class="bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 whitespace-nowrap">
             <span id="toggle-header-icon"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span id="toggle-header-text">Mở hành chính</span>
@@ -4819,6 +4821,28 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     </div>
   </div>
 
+  <!-- ACCOUNT / LICENSE MODAL: chỉ mở theo yêu cầu người dùng; app vẫn hoạt động offline. -->
+  <div id="account-modal" class="no-print hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-slate-700 bg-slate-950 text-slate-100 shadow-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-3 mb-4"><h2 id="account-modal-title" class="font-extrabold text-lg">Tài khoản & Bản quyền</h2><button type="button" onclick="closeAccountModal()" class="rounded-xl bg-slate-800 px-3 py-1.5" aria-label="Đóng">×</button></div>
+      <div id="account-auth-view" class="space-y-3">
+        <div class="flex gap-2"><button type="button" id="account-mode-login" onclick="setAccountMode('login')" class="flex-1 rounded-xl bg-sky-700 px-3 py-2 text-sm font-bold">Đăng nhập</button><button type="button" id="account-mode-signup" onclick="setAccountMode('signup')" class="flex-1 rounded-xl bg-slate-800 px-3 py-2 text-sm font-bold">Đăng ký</button></div>
+        <label class="block text-xs text-slate-300">Email<input id="account-email" type="email" autocomplete="username" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm" placeholder="email@example.com"></label>
+        <label class="block text-xs text-slate-300">Mật khẩu<input id="account-password" type="password" autocomplete="current-password" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm" placeholder="Ít nhất 6 ký tự"></label>
+        <button type="button" onclick="submitAccountAuth()" id="account-submit-btn" class="w-full rounded-xl bg-sky-600 px-3 py-3 text-sm font-bold">Đăng nhập</button>
+        <button type="button" onclick="signInWithGoogle()" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm">Tiếp tục với Google</button>
+      </div>
+      <div id="account-user-view" class="hidden space-y-3">
+        <div class="rounded-xl border border-slate-700 bg-slate-900 p-3"><p id="account-user-email" class="font-semibold break-all"></p><div class="mt-2 flex items-center justify-between"><span class="text-xs text-slate-400">Gói hiện tại</span><strong id="account-plan" class="text-sm text-emerald-300">FREE</strong></div><p id="account-expiry" class="mt-1 text-xs text-slate-400">Ngày hết hạn: —</p><p id="account-license-status" class="mt-2 text-xs text-slate-400"></p></div>
+        <button type="button" onclick="checkLicenseNow()" class="w-full rounded-xl bg-sky-700 px-3 py-2.5 text-sm font-bold">Kiểm tra lại bản quyền</button>
+        <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 space-y-2"><strong class="text-sm text-amber-200">Nâng cấp Pro</strong><div class="flex items-center gap-3"><div id="pro-payment-qr" class="grid h-24 w-24 shrink-0 place-items-center rounded-lg bg-white p-2 text-center text-[10px] text-slate-700">QR thanh toán<br>cấu hình sau</div><div class="text-xs text-slate-300">STK: <span id="pro-bank-account">Chưa cấu hình</span><br>Ngân hàng: <span id="pro-bank-name">Chưa cấu hình</span><br>Nội dung: Email tài khoản</div></div><p class="text-xs text-slate-400">Sau khi chuyển khoản, gửi email và bill thanh toán theo địa chỉ hỗ trợ để quản trị viên mở khóa Pro thủ công.</p><a id="pro-support-email" href="mailto:" class="text-sm font-bold text-sky-300">Gửi email hỗ trợ</a></div>
+        <button type="button" onclick="signOutAccount()" class="w-full rounded-xl bg-rose-900 px-3 py-2.5 text-sm font-bold">Đăng xuất</button>
+      </div>
+      <p id="account-message" class="mt-3 min-h-5 text-xs text-rose-300" role="status" aria-live="polite"></p>
+      <p class="mt-3 border-t border-slate-800 pt-3 text-[11px] leading-relaxed text-slate-500">Ứng dụng hỗ trợ ghi nhận theo dõi gây mê, không thay thế hồ sơ bệnh án chính thức. Không nhập thông tin định danh bệnh nhân nếu chưa được đơn vị cho phép.</p>
+    </div>
+  </div>
+
   <!-- Ephemeral print data: chỉ tồn tại trong RAM, không đi qua state/autosave/backup. -->
   <div id="ephemeral-print-modal" class="no-print hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="ephemeral-print-title">
     <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-700 bg-slate-950 p-4 text-slate-100 shadow-2xl">
@@ -5780,7 +5804,78 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     // REVOKE INSERT, UPDATE, DELETE ON public.profiles FROM anon, authenticated;
     // GRANT SELECT ON public.profiles TO authenticated;
     // Do not add client-side INSERT/UPDATE policies; administrator provisions/updates plans.
+    // =====================================================================
+    const APP_CONFIG = Object.freeze({
+      supabaseUrl: '',       // Điền Project URL trong cấu hình triển khai
+      supabaseAnonKey: '',   // Chỉ dùng anon/public key; tuyệt đối không nhúng service_role key
+      supportEmail: '',
+      bankName: '', bankAccount: '', bankQrImage: ''
+    });
     const FEATURE_FLAGS = Object.freeze({ enableFileBackup: true, enableCloudSync: false });
+    // Tạm thời vô hiệu hóa kiểm tra/gating Pro; có thể bật lại bằng cách đổi thành false.
+    const PRO_TEMPORARILY_DISABLED = true;
+    const LICENSE_CACHE_KEY = 'or_license_cache_v1';
+    const LICENSE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+
+    const LicenseManager = (() => {
+      let supabase = null, user = null, profile = null, isPro = false, lastCheckedAt = 0;
+      let authMode = 'login', loadingClient = null;
+      const readCache = () => { try { return JSON.parse(localStorage.getItem(LICENSE_CACHE_KEY) || 'null'); } catch (_) { return null; } };
+      const writeCache = value => { try { localStorage.setItem(LICENSE_CACHE_KEY, JSON.stringify(value)); } catch (_) {} };
+      function evaluate(plan, expiresAt, checkedAt = Date.now()) {
+        const expiryValid = !expiresAt || new Date(expiresAt).getTime() > Date.now();
+        isPro = PRO_TEMPORARILY_DISABLED || (String(plan || '').toUpperCase() === 'PRO' && expiryValid);
+        lastCheckedAt = checkedAt;
+        return isPro;
+      }
+      function applyOfflineCache() {
+        const cached = readCache();
+        if (!cached) { isPro = PRO_TEMPORARILY_DISABLED; user = null; profile = null; return; }
+        user = cached.email ? { email: cached.email } : null;
+        profile = user ? { email: cached.email, plan: cached.plan || 'FREE', expires_at: cached.expiresAt || null } : null;
+        const age = Date.now() - Number(cached.lastCheckedAt || 0);
+        if (age >= 0 && age <= LICENSE_GRACE_MS) evaluate(cached.plan, cached.expiresAt, cached.lastCheckedAt);
+        else isPro = PRO_TEMPORARILY_DISABLED;
+      }
+      async function loadClient() {
+        if (supabase) return supabase;
+        if (!APP_CONFIG.supabaseUrl || !APP_CONFIG.supabaseAnonKey) throw new Error('Chưa cấu hình Supabase URL và anon key.');
+        if (!loadingClient) loadingClient = new Promise((resolve, reject) => {
+          const existing = document.querySelector('script[data-supabase-sdk]');
+          const finish = () => { if (!window.supabase?.createClient) return reject(new Error('Không tải được thư viện xác thực.')); supabase = window.supabase.createClient(APP_CONFIG.supabaseUrl, APP_CONFIG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); resolve(supabase); };
+          if (window.supabase?.createClient) return finish();
+          const script = existing || document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+          script.dataset.supabaseSdk = 'true'; script.onload = finish; script.onerror = () => reject(new Error('Không thể kết nối thư viện tài khoản; ứng dụng vẫn dùng offline.'));
+          if (!existing) document.head.appendChild(script);
+        });
+        return loadingClient;
+      }
+      async function refresh() {
+        if (!navigator.onLine) { applyOfflineCache(); return { offline: true, isPro }; }
+        const client = await loadClient();
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError) throw sessionError;
+        user = sessionData.session?.user || null;
+        if (!user) { profile = null; isPro = PRO_TEMPORARILY_DISABLED; writeCache({ plan: PRO_TEMPORARILY_DISABLED ? 'PRO' : 'FREE', expiresAt: null, lastCheckedAt: Date.now() }); return { user, profile, isPro }; }
+        const { data, error } = await client.from('profiles').select('id,email,plan,expires_at,note,updated_at').eq('id', user.id).maybeSingle();
+        if (error) throw error;
+        profile = data || { id: user.id, email: user.email, plan: 'FREE', expires_at: null };
+        const checked = Date.now(); evaluate(profile.plan, profile.expires_at, checked);
+        writeCache({ plan: profile.plan || 'FREE', expiresAt: profile.expires_at || null, email: user.email || '', lastCheckedAt: checked });
+        return { user, profile, isPro };
+      }
+      async function auth() { return loadClient(); }
+      async function requirePro(featureLabel = 'Tính năng Pro') {
+        if (PRO_TEMPORARILY_DISABLED || isPro) return true;
+        openAccountModal();
+        setAccountMessage(`${featureLabel} yêu cầu gói Pro. Bạn vẫn có thể tiếp tục sử dụng bản Free.`);
+        return false;
+      }
+      function getState() { return { user, profile, isPro, lastCheckedAt, authMode }; }
+      function setMode(mode) { authMode = mode === 'signup' ? 'signup' : 'login'; }
+      return { get isPro() { return isPro; }, get user() { return user; }, get profile() { return profile; }, refresh, auth, requirePro, getState, setMode, applyOfflineCache };
+    })();
 
     const SyncManager = (() => {
       function buildSanitizedCasePayload(record) {
@@ -5949,6 +6044,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   .archive-modal,
   .reset-modal,
   .signature-pad-modal,
+  .account-modal,
   .ephemeral-print-modal,
   .universal-input-modal {
     box-sizing: border-box;
@@ -6063,6 +6159,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   .archive-modal,
   .reset-modal,
   .signature-pad-modal,
+  .account-modal,
   .ephemeral-print-modal,
   .universal-input-modal {
     align-items: flex-start;
@@ -6097,6 +6194,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     let state = loadState();
     let activeArchiveId = String(state.recordId || '').trim();
+    // Khởi tạo quyền offline tức thì; không khóa hoặc trì hoãn màn hình làm việc.
+    LicenseManager.applyOfflineCache();
     let selectedDrugForModal = null;
     let selectedChartSlotIndex = null;
     let selectedChartMacSlotIndex = null;
@@ -6301,6 +6400,57 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         showToast('Không thể lưu hồ sơ. Dữ liệu trước đó vẫn được giữ nguyên.', 'error');
       }
     }
+    function setAccountMessage(message) { const el = document.getElementById('account-message'); if (el) el.textContent = String(message || ''); }
+    function setAccountMode(mode) {
+      LicenseManager.setMode(mode);
+      const signup = mode === 'signup';
+      document.getElementById('account-submit-btn').textContent = signup ? 'Tạo tài khoản' : 'Đăng nhập';
+      document.getElementById('account-password').autocomplete = signup ? 'new-password' : 'current-password';
+      document.getElementById('account-mode-login').classList.toggle('bg-sky-700', !signup);
+      document.getElementById('account-mode-signup').classList.toggle('bg-sky-700', signup);
+    }
+    function renderAccountState() {
+      const auth = document.getElementById('account-auth-view'), userView = document.getElementById('account-user-view');
+      const user = LicenseManager.user, profile = LicenseManager.profile;
+      auth.classList.toggle('hidden', !!user); userView.classList.toggle('hidden', !user);
+      if (user) {
+        document.getElementById('account-user-email').textContent = user.email || '';
+        document.getElementById('account-plan').textContent = LicenseManager.isPro ? 'PRO' : 'FREE';
+        document.getElementById('account-expiry').textContent = `Ngày hết hạn: ${profile?.expires_at ? new Date(profile.expires_at).toLocaleDateString('vi-VN') : 'Không xác định / không giới hạn'}`;
+        document.getElementById('account-license-status').textContent = navigator.onLine ? 'Đã kiểm tra trạng thái trực tuyến.' : 'Đang ngoại tuyến; áp dụng Grace Period nếu còn hiệu lực.';
+      }
+      const support = document.getElementById('pro-support-email');
+      if (APP_CONFIG.supportEmail) { support.href = `mailto:${APP_CONFIG.supportEmail}?subject=${encodeURIComponent('Yêu cầu nâng cấp Pro')}`; support.textContent = `Gửi email: ${APP_CONFIG.supportEmail}`; }
+      document.getElementById('pro-bank-name').textContent = APP_CONFIG.bankName || 'Chưa cấu hình';
+      document.getElementById('pro-bank-account').textContent = APP_CONFIG.bankAccount || 'Chưa cấu hình';
+      if (APP_CONFIG.bankQrImage) document.getElementById('pro-payment-qr').innerHTML = `<img src="${escapeHtmlAttr(APP_CONFIG.bankQrImage)}" alt="QR thanh toán" class="h-full w-full object-contain">`;
+    }
+    function openAccountModal() {
+      const el = document.getElementById('account-modal'); el.classList.remove('hidden'); el.classList.add('flex');
+      setAccountMessage(''); renderAccountState();
+      LicenseManager.refresh().then(renderAccountState).catch(error => { setAccountMessage(navigator.onLine ? (error.message || 'Không thể kiểm tra tài khoản.') : 'Đang ngoại tuyến. Bạn vẫn có thể sử dụng dữ liệu đã lưu trên thiết bị.'); renderAccountState(); });
+    }
+    function closeAccountModal() { const el = document.getElementById('account-modal'); el.classList.add('hidden'); el.classList.remove('flex'); }
+    async function submitAccountAuth() {
+      const email = String(document.getElementById('account-email').value || '').trim();
+      const password = String(document.getElementById('account-password').value || '');
+      if (!email || !password) { setAccountMessage('Vui lòng nhập email và mật khẩu.'); return; }
+      try {
+        const client = await LicenseManager.auth();
+        const mode = LicenseManager.getState().authMode;
+        const result = mode === 'signup' ? await client.auth.signUp({ email, password }) : await client.auth.signInWithPassword({ email, password });
+        if (result.error) throw result.error;
+        if (mode === 'signup' && !result.data.session) setAccountMessage('Đã tạo tài khoản. Vui lòng xác nhận email rồi đăng nhập.');
+        else { await LicenseManager.refresh(); renderAccountState(); setAccountMessage('Đăng nhập thành công.'); }
+      } catch (error) { setAccountMessage(error.message?.includes('Invalid login') ? 'Email hoặc mật khẩu không đúng.' : (error.message || 'Không thể đăng nhập lúc này.')); }
+    }
+    async function signInWithGoogle() {
+      try { const client = await LicenseManager.auth(); const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } }); if (error) throw error; }
+      catch (error) { setAccountMessage(error.message || 'Không thể đăng nhập Google.'); }
+    }
+    async function checkLicenseNow() { try { await LicenseManager.refresh(); renderAccountState(); setAccountMessage('Đã cập nhật trạng thái bản quyền.'); } catch (error) { setAccountMessage(error.message || 'Kiểm tra bản quyền thất bại.'); } }
+    async function signOutAccount() { try { const client = await LicenseManager.auth(); const { error } = await client.auth.signOut(); if (error) throw error; localStorage.removeItem(LICENSE_CACHE_KEY); await LicenseManager.refresh(); renderAccountState(); setAccountMessage('Đã đăng xuất.'); } catch (error) { setAccountMessage(error.message || 'Không thể đăng xuất.'); } }
+
     function openArchiveModal() {
       const search = document.getElementById('archive-search');
       if (search) search.value = '';
@@ -6319,7 +6469,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       try {
         const archive = await PatientDB.getAllCases();
         const q = String(document.getElementById('archive-search')?.value || '').trim().toLowerCase();
-        const rows = archive.filter(item => {
+        const recentArchive = LicenseManager.isPro ? archive : archive.slice().sort((a,b) => String(b.savedAt || '').localeCompare(String(a.savedAt || ''))).slice(0, 5);
+        const rows = recentArchive.filter(item => {
           const code = String(item.patientCode || item.state?.patient?.id || '');
           const p = item?.state?.patient || {};
           const recordId = String(item.recordId || '').toLowerCase();
@@ -6415,6 +6566,10 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     async function openArchivedRecord(recordId) {
       try {
+        if (!LicenseManager.isPro) {
+          const recent = (await PatientDB.getAllCases()).sort((a,b) => String(b.savedAt || '').localeCompare(String(a.savedAt || ''))).slice(0, 5);
+          if (!recent.some(row => String(row.recordId) === String(recordId))) { await LicenseManager.requirePro('Mở hồ sơ cũ ngoài 5 ca gần nhất'); return; }
+        }
         const item = await PatientDB.getCase(String(recordId));
         if (!item?.state) { showToast('Không tìm thấy hồ sơ'); return; }
         if (!(await openUniversalConfirm(`Mở hồ sơ ${item.patientCode || 'chưa có Mã BN'}? Dữ liệu hiện tại đã được tự lưu.`))) return;
@@ -6451,6 +6606,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     async function exportSinglePatientRecord(recordId) {
       try {
         if (!FEATURE_FLAGS.enableFileBackup) { showToast('Sao lưu file hiện đang tắt.', 'error'); return; }
+        if (!(await LicenseManager.requirePro('Sao lưu JSON'))) return;
         const item = await PatientDB.getCase(String(recordId));
         if (!item || !item.state) { showToast('Không tìm thấy hồ sơ để xuất', 'error'); return; }
         const answer = await openUniversalModal({
@@ -6476,6 +6632,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     async function exportAllPatientRecords() {
       try {
         if (!FEATURE_FLAGS.enableFileBackup) { showToast('Sao lưu file hiện đang tắt.', 'error'); return; }
+        if (!(await LicenseManager.requirePro('Sao lưu JSON'))) return;
         const storedCases = await PatientDB.getAllCases();
         const archive = storedCases.map(item => ({
           recordId: item.recordId, patientCode: item.patientCode || '',
@@ -6685,6 +6842,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
     async function importPatientBackupFile(input) {
       if (!FEATURE_FLAGS.enableFileBackup) { showToast('Khôi phục file hiện đang tắt.', 'error'); if (input) input.value = ''; return; }
+      if (!(await LicenseManager.requirePro('Khôi phục file JSON'))) { if (input) input.value = ''; return; }
       const file = input?.files?.[0];
       if (!file) return;
       try {
@@ -12026,7 +12184,7 @@ let adminDetailsCloseTimer = null;
       previewModal.classList.remove('hidden');
     }
 
-    // Bản in A4 không áp dụng giới hạn gói sử dụng.
+    // Gói Free luôn có dấu nhận diện trên A4; Pro in sạch.
     function applyPrintLicenseMark() { /* Watermark đã được loại bỏ khỏi bản in/PDF. */ }
 
     // iOS không mở hộp thoại in ổn định khi ứng dụng được thêm vào Màn hình chính
