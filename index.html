@@ -3850,7 +3850,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
                 <button onclick="clonePreviousVitals()"
                   class="quick-clone-btn min-w-0 flex-1 bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold px-2 py-1.5 rounded-xl active:scale-95 transition flex items-center justify-center gap-1">
-                  <span><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span>Giữ nguyên mức trước</span>
+                  <span><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span>Chép mốc trước</span>
                 </button>
               </div>
               <div class="pt-2">
@@ -3977,10 +3977,10 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
             <!-- Hàng nhập nhanh Thông số Máy thở theo từng mốc thời gian (Tách 2 hàng thoáng trên mobile) -->
             <div class="clinical-vent-panel flex flex-col gap-3">
               <div class="flex items-center justify-between sm:justify-start gap-2">
-                <span class="vent-heading inline-flex items-center gap-2"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 11V3m0 8c-2-4-4-5-5-4-2 2-4 7-4 10 0 3 2 5 5 5 3 0 4-2 4-5v-6Zm0 0c2-4 4-5 5-4 2 2 4 7 4 10 0 3-2 5-5 5-3 0-4-2-4-5v-6Z"/></svg> Máy thở mốc này:</span>
+                <span class="vent-heading inline-flex items-center gap-2"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 11V3m0 8c-2-4-4-5-5-4-2 2-4 7-4 10 0 3 2 5 5 5 3 0 4-2 4-5v-6Zm0 0c2-4 4-5 5-4 2 2 4 7 4 10 0 3-2 5-5 5-3 0-4-2-4-5v-6Z"/></svg> Thông số thở</span>
                 <button type="button" onclick="inheritVentToCurrentSlot()"
                   class="text-[11px] bg-teal-950/70 hover:bg-teal-900/80 border border-teal-500/40 text-teal-200 font-semibold px-2.5 py-1 rounded-lg active:scale-95 transition">
-                  ↺ Lấy mốc trước
+                  <svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg><span>Chép mốc trước</span>
                 </button>
                 <div id="vent-mode-picker" class="relative shrink-0">
                   <button id="vent-mode-trigger" type="button" onclick="toggleVentModeMenu()"
@@ -4424,13 +4424,13 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         <section class="rounded-xl border border-sky-500/40 bg-sky-500/5 p-2">
           <div class="text-xs font-bold text-sky-200 mb-2"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z"/></svg> Dấu hiệu sinh tồn</div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="quickKeepPreviousVitals()" class="flex-1 rounded-lg bg-sky-900/70 border border-sky-500/40 px-3 py-2.5 text-xs font-bold text-sky-200">Giữ nguyên mốc trước</button>
+            <button type="button" onclick="quickKeepPreviousVitals()" class="flex-1 rounded-lg bg-sky-900/70 border border-sky-500/40 px-3 py-2.5 text-xs font-bold text-sky-200"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg><span>Chép mốc trước</span></button>
           </div>
         </section>
         <section class="rounded-xl border border-teal-500/40 bg-teal-500/5 p-2">
           <div class="text-xs font-bold text-teal-200 mb-2"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 11V3m0 8c-2-4-4-5-5-4-2 2-4 7-4 10 0 3 2 5 5 5 3 0 4-2 4-5v-6Zm0 0c2-4 4-5 5-4 2 2 4 7 4 10 0 3-2 5-5 5-3 0-4-2-4-5v-6Z"/></svg> Thông số máy thở</div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="quickInheritVent()" class="flex-1 rounded-lg bg-teal-900/70 border border-teal-500/40 px-3 py-2.5 text-xs font-bold text-teal-200">Lấy mốc trước</button>
+            <button type="button" onclick="quickInheritVent()" class="flex-1 rounded-lg bg-teal-900/70 border border-teal-500/40 px-3 py-2.5 text-xs font-bold text-teal-200"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg><span>Chép mốc trước</span></button>
           </div>
         </section>
       </div>
@@ -6177,7 +6177,36 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 }
 </style>
 
-</head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}</body></html>`);
+</head><body class="${bodyClass}"><div id="print-preview-modal" data-print-mode="${mode}"><main>${sheet?.outerHTML || ''}</main></div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));window.addEventListener('afterprint',()=>{document.body.innerHTML='';window.close();});${'</scr' + 'ipt>'}
+
+<style id="previous-copy-button-polish">
+/* Đồng bộ nút chép mốc: giữ màu hiện tại, thêm viền trắng và hover rõ ràng. */
+#active-slot-quick-controls .quick-clone-btn,
+#active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"],
+#chart-quick-actions button[onclick="quickKeepPreviousVitals()"],
+#chart-quick-actions button[onclick="quickInheritVent()"] {
+  border:1px solid rgba(255,255,255,.9) !important;
+  transition:background-color .18s ease, box-shadow .18s ease, transform .18s ease, border-color .18s ease !important;
+}
+#active-slot-quick-controls .quick-clone-btn { background:rgba(5,150,105,.20) !important; color:#6ee7b7 !important; border-color:rgba(255,255,255,.9) !important; }
+#active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"] { background:rgba(19,78,74,.70) !important; color:#99f6e4 !important; border-color:rgba(255,255,255,.9) !important; }
+#active-slot-quick-controls .quick-clone-btn:hover { background:rgba(5,150,105,.42) !important; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.16) !important; transform:translateY(-1px); }
+#active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"]:hover { background:rgba(13,148,136,.48) !important; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.16) !important; transform:translateY(-1px); }
+#chart-quick-actions button[onclick="quickKeepPreviousVitals()"]:hover { background:rgba(3,105,161,.9) !important; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.16) !important; transform:translateY(-1px); }
+#chart-quick-actions button[onclick="quickInheritVent()"]:hover { background:rgba(15,118,110,.9) !important; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.16) !important; transform:translateY(-1px); }
+#active-slot-quick-controls .quick-clone-btn:active,
+#active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"]:active,
+#chart-quick-actions button[onclick="quickKeepPreviousVitals()"]:active,
+#chart-quick-actions button[onclick="quickInheritVent()"]:active { transform:scale(.98); }
+@media (prefers-reduced-motion:reduce) {
+  #active-slot-quick-controls .quick-clone-btn,
+  #active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"],
+  #chart-quick-actions button[onclick="quickKeepPreviousVitals()"],
+  #chart-quick-actions button[onclick="quickInheritVent()"] { transition:none !important; }
+}
+</style>
+
+</body></html>`);
         popup.document.close();
       }
       function printNow() {
@@ -14874,6 +14903,35 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
   transform: translateY(1px);
 }
 </style>
+
+
+<style id="previous-copy-button-polish">
+/* Đồng bộ nút chép mốc: giữ màu hiện tại, thêm viền trắng và hover rõ ràng. */
+#active-slot-quick-controls .quick-clone-btn,
+#active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"],
+#chart-quick-actions button[onclick="quickKeepPreviousVitals()"],
+#chart-quick-actions button[onclick="quickInheritVent()"] {
+  border:1px solid rgba(255,255,255,.9) !important;
+  transition:background-color .18s ease, box-shadow .18s ease, transform .18s ease, border-color .18s ease !important;
+}
+#active-slot-quick-controls .quick-clone-btn { background:rgba(5,150,105,.20) !important; color:#6ee7b7 !important; border-color:rgba(255,255,255,.9) !important; }
+#active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"] { background:rgba(19,78,74,.70) !important; color:#99f6e4 !important; border-color:rgba(255,255,255,.9) !important; }
+#active-slot-quick-controls .quick-clone-btn:hover { background:rgba(5,150,105,.42) !important; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.16) !important; transform:translateY(-1px); }
+#active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"]:hover { background:rgba(13,148,136,.48) !important; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.16) !important; transform:translateY(-1px); }
+#chart-quick-actions button[onclick="quickKeepPreviousVitals()"]:hover { background:rgba(3,105,161,.9) !important; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.16) !important; transform:translateY(-1px); }
+#chart-quick-actions button[onclick="quickInheritVent()"]:hover { background:rgba(15,118,110,.9) !important; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.16) !important; transform:translateY(-1px); }
+#active-slot-quick-controls .quick-clone-btn:active,
+#active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"]:active,
+#chart-quick-actions button[onclick="quickKeepPreviousVitals()"]:active,
+#chart-quick-actions button[onclick="quickInheritVent()"]:active { transform:scale(.98); }
+@media (prefers-reduced-motion:reduce) {
+  #active-slot-quick-controls .quick-clone-btn,
+  #active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"],
+  #chart-quick-actions button[onclick="quickKeepPreviousVitals()"],
+  #chart-quick-actions button[onclick="quickInheritVent()"] { transition:none !important; }
+}
+</style>
+
 </body>
 </html>
 
