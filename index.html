@@ -15273,6 +15273,8 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
     }
     #input-focus-sheet .ifs-editor {
       display: block; width: 100%; min-height: 100%;
+      /* Cho phép bàn phím hệ thống bật ngay khi editor nhận focus. */
+      pointer-events: auto; touch-action: manipulation;
       resize: none; outline: none;
       border: 1px solid rgba(148,163,184,.38);
       border-radius: 16px; background: linear-gradient(145deg,#ffffff,#f5f8ff); color: #243247;
@@ -15421,6 +15423,10 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
     if (editor.tagName === 'TEXTAREA') {
       editor.rows = Math.max(4, Math.min(9, Number(original.rows) || 4));
     }
+    // Đưa editor vào DOM trước khi mở sheet để iOS có thể focus ngay trong
+    // cùng thao tác chạm (không đợi animation hoặc setTimeout).
+    editor.setAttribute('autofocus', '');
+    editor.setAttribute('tabindex', '0');
     activeEditor = editor;
     editorWrap.replaceChildren(editor);
     title.textContent = fieldLabels[original.id] || 'Nhập thông tin';
@@ -15438,12 +15444,19 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
     backdrop.classList.add('is-open');
     backdrop.setAttribute('aria-hidden', 'false');
     updateViewport();
-    // Chỉ focus một lần trong user gesture; tránh gọi focus lần hai khi bàn phím đang mở.
-    try {
-      activeEditor.focus({ preventScroll: true });
-      if (activeEditor.tagName === 'INPUT') activeEditor.select();
-    } catch (_) {
-      activeEditor.focus();
+
+    // DIRECT INPUT: focus đồng bộ ngay trong pointerdown/touch gesture.
+    // Không dùng timeout/animation-end vì iOS có thể chặn bàn phím nếu mất user activation.
+    const editorToFocus = activeEditor;
+    if (editorToFocus && editorToFocus.isConnected) {
+      try {
+        editorToFocus.focus({ preventScroll: true });
+      } catch (_) {
+        editorToFocus.focus();
+      }
+      if (editorToFocus.tagName === 'INPUT' && typeof editorToFocus.select === 'function') {
+        try { editorToFocus.select(); } catch (_) {}
+      }
     }
   }
 
