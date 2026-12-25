@@ -3088,6 +3088,11 @@ body.light-mode #clinical-history:focus {
 #chart-context-inspector.ci-head{cursor:pointer}
 #chart-context-inspector .ci-head:focus-visible{outline:2px solid #38bdf8;outline-offset:-2px}
 #chart-context-inspector .ci-list{min-width:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+/* Dropdown thuốc/BTĐ phải nhận thao tác native, không bị Inspector bắt pointer để kéo panel. */
+#chart-context-inspector .ci-med-dropdown,
+#chart-context-inspector .ci-med-dropdown > summary{pointer-events:auto;touch-action:manipulation}
+#chart-context-inspector .ci-med-dropdown[open] .ci-med-options{display:block}
+
 #chart-context-inspector .ci-group{margin:0 0 5px}
 #chart-context-inspector .ci-group-title{padding:3px 5px;margin-bottom:3px;border:1px solid rgba(255,255,255,.85);border-radius:7px;background:linear-gradient(100deg,#dbeafe,#f3e8ff);color:#334155;font-size:8px;font-weight:900;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.10)}
 #chart-context-inspector .ci-row{width:100%;min-height:25px;display:flex;align-items:center;justify-content:space-between;gap:3px;margin:2px 0;padding:4px 5px;border:1px solid rgba(255,255,255,.88);border-radius:8px;background:linear-gradient(110deg,rgba(224,242,254,.96),rgba(237,233,254,.96) 55%,rgba(252,231,243,.96));color:#1e293b;font-size:9px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.9);text-align:left;touch-action:manipulation}
@@ -6550,35 +6555,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
 /* D · PATIENT ARCHIVE AND BACKUP / RESTORE */
 
-    async function commitPatientArchiveId() {
-      const input = document.getElementById('pt-id');
-      const patientCode = String(input?.value || '').trim();
-      const previousCode = String(state.patient?.id || '').trim();
-      if (patientCode === previousCode && activeArchiveId) {
-        await saveState();
-        return;
-      }
-      try {
-        // Mã BN có thể trùng giữa nhiều phiếu; recordId mới là khóa duy nhất.
-        if (!activeArchiveId) activeArchiveId = PatientDB.createRecordId();
-        state.recordId = activeArchiveId;
-        state.patient.id = patientCode;
-        const saved = await saveState();
-        if (!saved) throw new Error('Không xác nhận được giao dịch lưu');
-        const verified = await PatientDB.getCase(activeArchiveId);
-        if (!verified?.state || verified.recordId !== activeArchiveId) {
-          throw new Error('Không xác minh được hồ sơ sau khi lưu');
-        }
-        showToast(patientCode
-          ? `Đã lưu hồ sơ ${patientCode}`
-          : 'Đã lưu phiếu với mã định danh riêng');
-      } catch (e) {
-        console.error('Không thể lưu hồ sơ:', e);
-        state.patient.id = previousCode;
-        if (input) input.value = previousCode;
-        showToast('Không thể lưu hồ sơ. Dữ liệu trước đó vẫn được giữ nguyên.', 'error');
-      }
-    }
     function setAccountMessage(message) { const el = document.getElementById('account-message'); if (el) el.textContent = String(message || ''); }
     function setAccountMode(mode) {
       LicenseManager.setMode(mode);
@@ -7347,30 +7323,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       return rows.map(r => ({ code: String(r[codeIdx] || '').trim(), name: String(r[nameIdx] || '').trim(), role: roleIdx >= 0 ? String(r[roleIdx] || '').trim() : '' })).filter(x => x.code && x.name);
     }
 
-    function importStaffDirectory(input) {
-      const file = input.files && input.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          let entries;
-          if (/\.json$/i.test(file.name)) {
-            const parsed = JSON.parse(reader.result);
-            entries = Array.isArray(parsed) ? parsed : (parsed.employees || parsed.staff || parsed.records || []);
-            entries = entries.map(x => ({ code: String(x.code || x.ma_nv || x.manv || x.employee_id || x.id || '').trim(), name: String(x.name || x.ho_ten || x.hoten || x.full_name || '').trim(), role: String(x.role || x.chuc_danh || x.position || '').trim() })).filter(x => x.code && x.name);
-          } else entries = parseStaffCsv(String(reader.result || '').replace(/^\uFEFF/, ''));
-          if (!entries.length) throw new Error('Không tìm thấy dòng nhân viên hợp lệ');
-          const replaceAll = await openUniversalConfirm('Bạn muốn thay thế toàn bộ danh bạ hiện tại bằng file mới? Chọn Hủy để ghép/cập nhật thêm nhân viên vào danh bạ cũ.');
-          const directory = replaceAll ? {} : getStaffDirectory();
-          entries.forEach(x => directory[x.code.toUpperCase()] = { name: x.name, role: x.role });
-          localStorage.setItem(STAFF_DIRECTORY_KEY, JSON.stringify(directory));
-          showToast(`Đã nạp/cập nhật ${entries.length} nhân viên`);
-          ['surg1','surg2','surg3','anes1','anes2','tech1'].forEach(k => applyStaffCode(k));
-        } catch (e) { showToast(e.message || 'Không đọc được file danh sách nhân viên', 'error'); }
-        input.value = '';
-      };
-      reader.onerror = () => { showToast('Không đọc được file', 'error'); input.value = ''; };
-      reader.readAsText(file, 'UTF-8');
-    }
 
 
     function normalizeStaffSearch(value) {
@@ -7533,12 +7485,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       else box.classList.add('hidden');
     }
 
-    function downloadStaffTemplate() {
-      const content = '\uFEFFma_nv,ho_ten,chuc_danh\r\nNV001,Nguyen Van A,Bac si\r\nNV002,Tran Thi B,Dieu duong';
-      const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a');
-      a.href = url; a.download = 'mau_danh_sach_nhan_vien.csv'; a.click(); URL.revokeObjectURL(url);
-    }
 
 /* G · SHARED CLINICAL OPTIONS */
 
@@ -7648,17 +7594,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       return;
     }
 
-    async function manageClinicalOptions(kind) {
-      const title = kind === 'diagnosis' ? 'chẩn đoán' : 'phương pháp phẫu thuật / thủ thuật';
-      const current = getClinicalOptions(kind).join('\n');
-      const result = await openUniversalModal({title:`Quản lý danh mục ${title}`,message:'Mỗi dòng là một lựa chọn (tối đa 100 mục).',fields:[{name:'items',label:'Danh sách lựa chọn',type:'textarea',rows:10,value:current}]});
-      if (result===null) return;
-      const allOptions=[...new Set(result.items.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
-      const options=allOptions.slice(0,100);
-      localStorage.setItem(kind==='diagnosis'?DIAGNOSIS_OPTIONS_KEY:PROCEDURE_OPTIONS_KEY,JSON.stringify(options));
-      renderClinicalOptionLists();
-      showToast(allOptions.length>100?`Đã lưu 100 mục đầu tiên trong danh mục ${title}`:`Đã cập nhật danh mục ${title}`);
-    }
 
     function parseClinicalCsvRows(raw) {
       const firstLine = (raw.split(/\r?\n/, 1)[0] || '');
@@ -7684,48 +7619,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       return rows;
     }
 
-    function importClinicalOptions(kind, input) {
-      const file = input.files && input.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const raw = String(reader.result || '').replace(/^\uFEFF/, '');
-          let values = [];
-          if (/\.json$/i.test(file.name)) {
-            const obj = JSON.parse(raw);
-            let source = Array.isArray(obj) ? obj : (obj[kind] || obj[kind === 'diagnosis' ? 'diagnosisOptions' : 'procedureOptions'] || obj.items || obj.data || []);
-            if (!Array.isArray(source)) source = [source];
-            values = source.map(x => typeof x === 'string' || typeof x === 'number' ? String(x) : (x && (x.name || x.label || x.value || x.ten || x.mo_ta || x.description) || ''));
-          } else if (/\.csv$/i.test(file.name) || /[,;\t]/.test(raw.split(/\r?\n/, 1)[0] || '')) {
-            const rows = parseClinicalCsvRows(raw);
-            if (rows.length) {
-              const headers = rows[0].map(v => v.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g,'d').trim());
-              const wanted = kind === 'diagnosis'
-                ? ['chan doan','diagnosis','ten chan doan','name','label','value','mo ta']
-                : ['phuong phap','procedure','ten phuong phap','ten thu thuat','ten phau thuat','name','label','value','mo ta'];
-              let column = headers.findIndex(h => wanted.includes(h));
-              const hasHeader = column >= 0 || headers.some(h => ['stt','ma','id','code','ghi chu'].includes(h));
-              if (column < 0) column = hasHeader && rows[0].length > 1 ? 1 : 0;
-              values = rows.slice(hasHeader ? 1 : 0).map(r => r[column] || (r.find(v => v) || ''));
-            }
-          } else {
-            values = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-          }
-          values = [...new Map(values.map(x => [String(x).trim().toLocaleLowerCase('vi'), String(x).trim()]).filter(([k,v]) => !!v)).values()];
-          if (!values.length) throw new Error('Không tìm thấy dữ liệu hợp lệ trong file');
-          const old = getClinicalOptions(kind);
-          const allMerged = [...new Map([...old, ...values].map(x => [String(x).trim().toLocaleLowerCase('vi'), String(x).trim()])).values()];
-          const merged = allMerged.slice(0, 100);
-          localStorage.setItem(kind === 'diagnosis' ? DIAGNOSIS_OPTIONS_KEY : PROCEDURE_OPTIONS_KEY, JSON.stringify(merged));
-          renderClinicalOptionLists();
-          const truncated = allMerged.length > 100 ? ` (đã giới hạn ở 100 mục, bỏ qua ${allMerged.length - 100} mục)` : '';
-          showToast(`Đã nạp danh mục ${kind === 'diagnosis' ? 'chẩn đoán' : 'phương pháp'}: hiện có ${merged.length}/100 mục${truncated}`);
-        } catch(e) { showToast(e.message || 'Không đọc được danh mục', 'error'); }
-        input.value = '';
-      };
-      reader.onerror = () => { showToast('Không đọc được file danh mục', 'error'); input.value = ''; };
-      reader.readAsText(file, 'UTF-8');
-    }
 
 /* H · PATIENT ADMINISTRATION AND HEADER */
 
@@ -8078,47 +7971,6 @@ let adminDetailsCloseTimer = null;
       }
     }
 
-    function applyMacroTemplate(templateKey) {
-      if (!templateKey) return;
-      const w = state.patient.weight || 60;
-
-      if (templateKey === 'adult_ga') {
-        const vt = Math.round(w * 7);
-        state.ventilator = { vt, rr: 14, peep: 5, fio2: 50 };
-        state.slots[0] = { ...state.slots[0], sbp: 125, dbp: 78, hatb: 94, hr: 80, spo2: 99, etco2: 35, mac: 'Sevo 1.0', vt, rr: 14, peep: 5, fio2: 50 };
-        state.airwayNotes = 'Tiền mê Oxy 100% 3 phút. Đặt NKQ thuận lợi, nghe phổi thông khí đều 2 bên.';
-        showToast('Đã nạp mẫu: Gây mê NKQ người lớn');
-      } else if (templateKey === 'tiva_tci') {
-        const vt = Math.round(w * 7);
-        state.ventilator = { vt, rr: 14, peep: 5, fio2: 45 };
-        state.slots[0] = { ...state.slots[0], vt, rr: 14, peep: 5, fio2: 45 };
-        state.airwayNotes = 'Gây mê tĩnh mạch toàn phần TIVA/TCI (Propofol + Remifentanil).';
-        state.infusions.push(
-          { id: Date.now(), drug: 'Propofol TCI (mcg/mL)', rate: 3.5, startTime: getSlotTimeLabel(state.activeSlotIndex), active: true },
-          { id: Date.now() + 1, drug: 'Remifentanil (mcg/kg/phút)', rate: 0.15, startTime: getSlotTimeLabel(state.activeSlotIndex), active: true }
-        );
-        renderInfusions();
-        showToast('Đã nạp mẫu: TIVA / TCI');
-      } else if (templateKey === 'pediatric_ga') {
-        const pedW = state.patient.weight || 18;
-        const vt = Math.round(pedW * 7);
-        state.ventilator = { vt, rr: 22, peep: 4, fio2: 50 };
-        state.slots[0] = { ...state.slots[0], vt, rr: 22, peep: 4, fio2: 50 };
-        state.airwayNotes = 'Khởi mê hô hấp Sevoflurane + Oxygen, thiết lập đường truyền tĩnh mạch ngoại biên.';
-        showToast('Đã nạp mẫu: Gây mê NKQ Nhi khoa');
-      } else if (templateKey === 'spinal') {
-        state.ventilator = { vt: '', rr: '', peep: '', fio2: 35 };
-        state.airwayNotes = 'Gây tê tủy sống khe L3-L4, kim 27G, dịch não tủy trong, phong bế đạt mức T8.';
-        addFluidIn('Ringer Lactate', 500);
-        showToast('Đã nạp mẫu: Gây tê tủy sống');
-      }
-
-      if (String(state.airwayNotes || '').trim()) state.airwayNoteChecks = { ...(state.airwayNoteChecks || {}), other: true };
-      syncInputsFromState();
-      drawVitalsChart();
-      saveState();
-      document.getElementById('macro-select').value = '';
-    }
 
     // =========================================================================
     // 2. BIỂU ĐỒ SINH HIỆU, CHỌN KHÍ MÊ (SEVO / DES) & THÊM/XÓA CỘT THEO BƯỚC NHẢY
@@ -8457,11 +8309,6 @@ let adminDetailsCloseTimer = null;
       opener?.setAttribute('title', shouldOpen ? 'Chạm để đóng ngăn kéo' : 'Chạm để mở ngăn kéo');
     }
 
-    function toggleChartSeries(key, visible) {
-      state.chartSeriesVisible = { ...(state.chartSeriesVisible || {rso2:true,cvp:true}), [key]: !!visible };
-      drawVitalsChart();
-      saveState();
-    }
 
     function updateEttDepth(fromSize = false) {
       const size = parseFloat(document.getElementById('ett-size').value);
@@ -10110,7 +9957,7 @@ let adminDetailsCloseTimer = null;
       // Có thể kéo panel từ các vùng trống hoặc hàng thông tin; các nút đóng,
       // thanh range và select vẫn giữ thao tác riêng. Chỉ cần còn một phần mép để nắm lại.
       let dragState=null, suppressInspectorClick=false;
-      const isInspectorControl = target => !!target.closest('.ci-close, .ci-row[data-ci-key], input, select, textarea, [contenteditable="true"]');
+      const isInspectorControl = target => !!target.closest('.ci-close, .ci-row[data-ci-key], .ci-med-dropdown, .ci-med-dropdown summary, input, select, textarea, [contenteditable="true"]');
       panel.addEventListener('pointerdown',e=>{
         if(e.button!==undefined && e.button!==0)return;
         if(isInspectorControl(e.target))return;
@@ -10972,15 +10819,6 @@ let adminDetailsCloseTimer = null;
       log.time=time;log.date=result.date;renderBolusSummary();saveState();jumpToMedicationTime(log.time,log.date);
     }
 
-    async function editInfusionTime(id,which) {
-      const inf=state.infusions.find(item=>item.id===id);if(!inf)return;
-      const key=which==='end'?'endTime':'startTime';
-      const dateKey=which==='end'?'endDate':'startDate';
-      const result=await openUniversalModal({title:which==='end'?'Sửa ngày/giờ dừng truyền':'Sửa ngày/giờ bắt đầu truyền',fields:[{name:'date',label:'Ngày',type:'date',value:inf[dateKey] || getMedicationRecordDate(inf,key,dateKey)},{name:'time',label:'Giờ (HH:MM)',type:'time',value:inf[key]||''}]});
-      if(result===null)return;const time=result.time.trim();
-      if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(time)||!/^\d{4}-\d{2}-\d{2}$/.test(result.date||'')){showToast('Ngày hoặc giờ không hợp lệ','error');return;}
-      inf[key]=time.padStart(5,'0');inf[dateKey]=result.date;renderInfusions();saveState();jumpToMedicationTime(inf[key],inf[dateKey]);
-    }
 
     function removeBolusLog(id) {
       state.bolusLogs = state.bolusLogs.filter(item => item.id !== id);
@@ -12575,22 +12413,6 @@ let adminDetailsCloseTimer = null;
 
     // Nội suy quadratic qua trung điểm các mẫu liên tiếp để loại bỏ góc gãy,
     // đồng thời giữ nguyên định dạng chuỗi SVG path đang được lưu trong state.
-    function signaturePointsToPath(points) {
-      if (!points.length) return '';
-      if (points.length === 1) return `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
-      if (points.length === 2) {
-        return `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)} L${points[1].x.toFixed(2)},${points[1].y.toFixed(2)}`;
-      }
-      let d = `M${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
-      for (let i = 1; i < points.length - 1; i++) {
-        const p = points[i], next = points[i + 1];
-        const mx = (p.x + next.x) / 2, my = (p.y + next.y) / 2;
-        d += ` Q${p.x.toFixed(2)},${p.y.toFixed(2)} ${mx.toFixed(2)},${my.toFixed(2)}`;
-      }
-      const last = points[points.length - 1];
-      d += ` L${last.x.toFixed(2)},${last.y.toFixed(2)}`;
-      return d;
-    }
 
     function renderSignaturePadPaths() {
       const host = document.getElementById('signature-pad-preview-paths');
