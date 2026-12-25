@@ -2,7 +2,7 @@
 <html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Phiếu Theo Dõi Gây Mê Điện Tử (OR Anesthesia Record)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3397,40 +3397,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 }
 </style>
 
-
-  <style id="mobile-keyboard-viewport-fix">
-    /* Vùng làm việc co theo visual viewport khi bàn phím ảo xuất hiện. */
-    @media (max-width: 1023px) {
-      html, body { min-height: 100%; }
-      body.keyboard-viewport-open {
-        min-height: 0 !important;
-        overflow-y: hidden;
-      }
-      body.keyboard-viewport-open #app-workspace {
-        height: var(--app-visible-height, 100dvh) !important;
-        min-height: 0 !important;
-        max-height: var(--app-visible-height, 100dvh) !important;
-      }
-      body.keyboard-viewport-open #main-workspace {
-        min-height: 0 !important;
-        overflow-y: auto !important;
-        overscroll-behavior-y: contain;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: calc(9rem + env(safe-area-inset-bottom)) !important;
-        scroll-padding-top: 90px;
-        scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
-      }
-      #main-workspace {
-        padding-bottom: calc(9rem + env(safe-area-inset-bottom)) !important;
-        scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
-      }
-      #main-workspace input,
-      #main-workspace textarea,
-      #main-workspace select {
-        scroll-margin-block: 35vh;
-      }
-    }
-  </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -13289,13 +13255,6 @@ let adminDetailsCloseTimer = null;
         if (!(target instanceof HTMLElement) ||
             !target.matches('input:not([type="hidden"]), textarea, select')) return;
         activeField = target;
-        if (target.matches('input:not([type="hidden"]), textarea')) {
-          window.setTimeout(() => {
-            if (target.isConnected && document.activeElement === target) {
-              target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-            }
-          }, 300);
-        }
         // Ở iPhone ngang không tự cuộn theo visualViewport: tránh giật trang
         // khi bàn phím ảo thay đổi chiều cao trong lúc nhập liên tục.
         if (isTouchLandscape()) return;
@@ -13320,33 +13279,9 @@ let adminDetailsCloseTimer = null;
           if (!isTouchLandscape()) scheduleAdjustment(100);
         });
       }
-      const appWorkspace = document.getElementById('app-workspace');
-      const syncKeyboardViewport = () => {
-        if (!appWorkspace || !window.visualViewport) return;
-        const vv = window.visualViewport;
-        const keyboardLikelyOpen = isMobileLayout() &&
-          (window.innerHeight - vv.height > 120 || vv.height < window.innerHeight * 0.78);
-        if (keyboardLikelyOpen) {
-          document.body.classList.add('keyboard-viewport-open');
-          document.documentElement.style.setProperty('--app-visible-height', `${Math.max(240, vv.height)}px`);
-        } else {
-          document.body.classList.remove('keyboard-viewport-open');
-          document.documentElement.style.removeProperty('--app-visible-height');
-        }
-      };
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncKeyboardViewport, { passive: true });
-        window.visualViewport.addEventListener('scroll', syncKeyboardViewport, { passive: true });
-      }
-      window.addEventListener('resize', syncKeyboardViewport, { passive: true });
       window.addEventListener('orientationchange', () => {
-        window.setTimeout(syncKeyboardViewport, 350);
         if (!isTouchLandscape()) scheduleAdjustment(350);
       });
-      document.addEventListener('focusout', () => {
-        window.setTimeout(syncKeyboardViewport, 250);
-      }, true);
-      syncKeyboardViewport();
     })();
     // Menu chọn nhanh được đưa ra body và tự căn trong visual viewport (đặc biệt Safari/iPhone).
     (() => {
@@ -15272,6 +15207,285 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
   }
 }
 </style>
+
+
+
+<!-- Input Focus Sheet: chỉ áp dụng cho 7 trường được chỉ định trên phone/tablet -->
+<style id="input-focus-sheet-styles">
+  @media (max-width: 1024px) {
+    #input-focus-sheet-backdrop {
+      position: fixed; inset: 0; z-index: 99990;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(2, 6, 23, .58);
+      -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity .22s ease, visibility .22s ease;
+      overscroll-behavior: contain;
+    }
+    #input-focus-sheet-backdrop.is-open {
+      opacity: 1; visibility: visible; pointer-events: auto;
+    }
+    #input-focus-sheet {
+      width: 100%; max-width: 760px;
+      height: min(520px, var(--ifs-available-height, 70dvh));
+      max-height: calc(var(--ifs-available-height, 70dvh) - 8px);
+      position: absolute; left: 50%;
+      bottom: var(--ifs-keyboard-gap, 0px);
+      transform: translate(-50%, 24px);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      background: #111827; color: #f8fafc;
+      border: 1px solid rgba(148,163,184,.28);
+      border-bottom: 0;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -12px 40px rgba(0,0,0,.28);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transition: transform .24s cubic-bezier(.2,.8,.2,1), height .12s ease-out, max-height .12s ease-out;
+      will-change: transform, height;
+    }
+    #input-focus-sheet-backdrop.is-open #input-focus-sheet {
+      transform: translate(-50%, 0);
+    }
+    #input-focus-sheet .ifs-header {
+      min-height: 58px; flex: 0 0 auto;
+      display: grid; grid-template-columns: 76px minmax(0,1fr) 76px;
+      align-items: center; gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(148,163,184,.18);
+    }
+    #input-focus-sheet .ifs-title {
+      min-width: 0; text-align: center; font-size: 14px;
+      line-height: 1.3; font-weight: 750; color: #f8fafc;
+    }
+    #input-focus-sheet button {
+      min-height: 40px; border-radius: 12px; font-size: 13px;
+      font-weight: 700; touch-action: manipulation;
+    }
+    #input-focus-sheet .ifs-cancel { color: #cbd5e1; background: rgba(148,163,184,.12); }
+    #input-focus-sheet .ifs-save { color: white; background: #0284c7; }
+    #input-focus-sheet .ifs-editor-wrap {
+      flex: 1 1 auto; min-height: 80px; overflow-y: auto;
+      padding: 14px; overscroll-behavior: contain;
+    }
+    #input-focus-sheet .ifs-editor {
+      display: block; width: 100%; min-height: 100%;
+      resize: none; outline: none;
+      border: 1px solid rgba(148,163,184,.35);
+      border-radius: 16px; background: #1f2937; color: #f8fafc;
+      padding: 15px; font: 500 17px/1.55 Inter, system-ui, sans-serif;
+      caret-color: #38bdf8;
+      -webkit-appearance: none; appearance: none;
+    }
+    #input-focus-sheet input.ifs-editor { min-height: 64px; height: 100%; }
+    #input-focus-sheet .ifs-editor:focus {
+      border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.14);
+    }
+    #input-focus-sheet .ifs-suggestions {
+      flex: 0 0 auto; display: flex; gap: 8px;
+      overflow-x: auto; white-space: nowrap;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid rgba(148,163,184,.2);
+      background: #0b1220; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    #input-focus-sheet .ifs-suggestions::-webkit-scrollbar { display:none; }
+    #input-focus-sheet .ifs-chip {
+      flex: 0 0 auto; min-height: 36px; padding: 0 13px;
+      color: #dbeafe; background: #1e3a5f;
+      border: 1px solid rgba(96,165,250,.3); border-radius: 999px;
+    }
+    body.ifs-sheet-open { overflow: hidden !important; overscroll-behavior: none !important; }
+  }
+  @media (max-width: 480px) {
+    #input-focus-sheet { border-radius: 20px 20px 0 0; }
+    #input-focus-sheet .ifs-editor-wrap { padding: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #input-focus-sheet, #input-focus-sheet-backdrop { transition: none !important; }
+  }
+</style>
+<script id="input-focus-sheet-script">
+(() => {
+  'use strict';
+  const fieldLabels = {
+    'clinical-allergy': 'Dị ứng',
+    'clinical-findings': 'Bất thường lâm sàng/cận lâm sàng liên quan GMHS',
+    'clinical-history': 'Tiền sử/thuốc liên quan đến GMHS',
+    'airway-note-peripheral': 'Vị trí đặt tĩnh mạch ngoại biên',
+    'airway-note-central': 'Vị trí đặt tĩnh mạch trung tâm',
+    'airway-note-arterial': 'Vị trí đặt động mạch xâm lấn',
+    'airway-notes': 'Diễn biến và lưu ý khác'
+  };
+  const mobileTablet = window.matchMedia('(max-width: 1024px)');
+  let activeOriginal = null;
+  let activeEditor = null;
+  let savedBodyOverflow = '';
+  let savedScrollY = 0;
+  let closeTimer = 0;
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'input-focus-sheet-backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+  backdrop.innerHTML = `
+    <section id="input-focus-sheet" role="dialog" aria-modal="true" aria-labelledby="ifs-title">
+      <header class="ifs-header">
+        <button type="button" class="ifs-cancel">Hủy</button>
+        <div class="ifs-title" id="ifs-title"></div>
+        <button type="button" class="ifs-save">Lưu</button>
+      </header>
+      <div class="ifs-editor-wrap"></div>
+      <div class="ifs-suggestions" aria-label="Gợi ý nhanh"></div>
+    </section>`;
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!document.body.contains(backdrop)) document.body.appendChild(backdrop);
+  });
+  if (document.body) document.body.appendChild(backdrop);
+
+  const sheet = backdrop.querySelector('#input-focus-sheet');
+  const editorWrap = backdrop.querySelector('.ifs-editor-wrap');
+  const suggestions = backdrop.querySelector('.ifs-suggestions');
+  const title = backdrop.querySelector('.ifs-title');
+
+  function isEnabled() { return mobileTablet.matches; }
+
+  function updateViewport() {
+    if (!backdrop.classList.contains('is-open')) return;
+    const vv = window.visualViewport;
+    const visibleHeight = vv ? vv.height : window.innerHeight;
+    const offsetTop = vv ? vv.offsetTop : 0;
+    const keyboardGap = Math.max(0, window.innerHeight - visibleHeight - offsetTop);
+    sheet.style.setProperty('--ifs-available-height', Math.max(240, visibleHeight) + 'px');
+    sheet.style.setProperty('--ifs-keyboard-gap', keyboardGap + 'px');
+  }
+
+  function suggestionList(id) {
+    if (id === 'clinical-allergy') return ['Không ghi nhận', 'Có'];
+    if (id === 'airway-note-peripheral' || id === 'airway-note-central' || id === 'airway-note-arterial') {
+      return ['Tay trái', 'Tay phải'];
+    }
+    return ['Không ghi nhận'];
+  }
+
+  function addSuggestion(value) {
+    if (!activeEditor) return;
+    const current = activeEditor.value || '';
+    if (activeEditor.tagName === 'TEXTAREA') {
+      activeEditor.value = current.trim() ? current.replace(/\s+$/, '') + '\n' + value : value;
+    } else {
+      activeEditor.value = value;
+    }
+    activeEditor.focus({ preventScroll: true });
+    activeEditor.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function openSheet(original) {
+    if (!isEnabled() || !original || !document.body.contains(original)) return;
+    if (activeOriginal === original && backdrop.classList.contains('is-open')) return;
+    if (activeOriginal) closeSheet(false);
+
+    activeOriginal = original;
+    savedScrollY = window.scrollY;
+    savedBodyOverflow = document.body.style.overflow;
+    document.body.classList.add('ifs-sheet-open');
+
+    const editor = original.cloneNode(false);
+    editor.removeAttribute('id');
+    editor.removeAttribute('name');
+    editor.removeAttribute('oninput');
+    editor.removeAttribute('onchange');
+    editor.removeAttribute('onkeyup');
+    editor.removeAttribute('onblur');
+    editor.className = 'ifs-editor';
+    editor.removeAttribute('style');
+    editor.value = original.value || '';
+    if (editor.tagName === 'TEXTAREA') {
+      editor.rows = Math.max(4, Math.min(9, Number(original.rows) || 4));
+    }
+    activeEditor = editor;
+    editorWrap.replaceChildren(editor);
+    title.textContent = fieldLabels[original.id] || 'Nhập thông tin';
+
+    suggestions.replaceChildren();
+    suggestionList(original.id).forEach(value => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'ifs-chip';
+      chip.textContent = value;
+      chip.addEventListener('click', () => addSuggestion(value));
+      suggestions.appendChild(chip);
+    });
+
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    updateViewport();
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      if (activeEditor) {
+        activeEditor.focus({ preventScroll: true });
+        if (activeEditor.tagName === 'INPUT') activeEditor.select();
+      }
+      updateViewport();
+    }, 80);
+  }
+
+  function closeSheet(commit) {
+    if (!activeOriginal) return;
+    const original = activeOriginal;
+    const editor = activeEditor;
+    if (commit && editor) {
+      original.value = editor.value;
+      const eventName = original.hasAttribute('oninput') ? 'input' :
+        (original.hasAttribute('onchange') ? 'change' : 'input');
+      original.dispatchEvent(new Event(eventName, { bubbles: true }));
+      if (eventName !== 'change' && original.hasAttribute('onchange')) {
+        original.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('ifs-sheet-open');
+    document.body.style.overflow = savedBodyOverflow;
+    activeOriginal = null;
+    activeEditor = null;
+    editorWrap.replaceChildren();
+    if (window.scrollY !== savedScrollY) window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+  }
+
+  document.addEventListener('focusin', event => {
+    const target = event.target;
+    if (!isEnabled() || !target || !fieldLabels[target.id]) return;
+    if (backdrop.contains(target)) return;
+    event.preventDefault();
+    target.blur();
+    openSheet(target);
+  }, true);
+
+  backdrop.querySelector('.ifs-cancel').addEventListener('click', () => closeSheet(false));
+  backdrop.querySelector('.ifs-save').addEventListener('click', () => closeSheet(true));
+  backdrop.addEventListener('click', event => {
+    if (event.target === backdrop) closeSheet(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && backdrop.classList.contains('is-open')) {
+      event.preventDefault();
+      closeSheet(false);
+    }
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateViewport, { passive: true });
+    window.visualViewport.addEventListener('scroll', updateViewport, { passive: true });
+  }
+  window.addEventListener('resize', () => {
+    if (!isEnabled() && backdrop.classList.contains('is-open')) closeSheet(false);
+    updateViewport();
+  }, { passive: true });
+  mobileTablet.addEventListener?.('change', event => {
+    if (!event.matches && backdrop.classList.contains('is-open')) closeSheet(false);
+  });
+})();
+</script>
+
 </body>
 </html>
 
