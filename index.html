@@ -15207,6 +15207,36 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
   }
 }
 </style>
+<script>
+
+/* Input Focus Sheet controller. Inputs are edited in a proxy; original controls and handlers remain in place. */
+(()=>{
+  const mobileTablet=()=>window.matchMedia('(max-width: 1024px), (pointer: coarse)').matches;
+  let original=null, proxy=null, scrollY=0, vvHandler=null;
+  const backdrop=document.createElement('div'); backdrop.id='input-focus-backdrop';
+  const sheet=document.createElement('section'); sheet.id='input-focus-sheet'; sheet.setAttribute('role','dialog'); sheet.setAttribute('aria-modal','true'); sheet.setAttribute('aria-hidden','true');
+  sheet.innerHTML='<div class="ifs-header"><button type="button" class="ifs-action" data-ifs-cancel>Hủy</button><div class="ifs-title" data-ifs-title>Nhập liệu</div><button type="button" class="ifs-action ifs-save" data-ifs-save>Lưu</button></div><div class="ifs-body" data-ifs-body></div><div class="ifs-suggestions" data-ifs-suggestions></div>';
+  document.body.append(backdrop,sheet);
+  const titleEl=sheet.querySelector('[data-ifs-title]'), body=sheet.querySelector('[data-ifs-body]'), suggestions=sheet.querySelector('[data-ifs-suggestions]');
+  const labelFor=el=>{let l=el.labels&&el.labels[0]; if(!l&&el.id) l=document.querySelector('label[for="'+CSS.escape(el.id)+'"]'); let t=l?(l.innerText||l.textContent):''; return (t||el.getAttribute('aria-label')||el.getAttribute('placeholder')||el.name||el.id||'Nhập liệu').replace(/\s+/g,' ').trim().slice(0,90)};
+  const isEligible=el=>el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement;
+  const syncOriginal=()=>{if(!original||!proxy)return; original.value=proxy.value; original.dispatchEvent(new Event('input',{bubbles:true})); original.dispatchEvent(new Event('change',{bubbles:true}));};
+  const updateViewport=()=>{if(!window.visualViewport)return; const vv=window.visualViewport; const keyboardGap=Math.max(0,window.innerHeight-(vv.height+vv.offsetTop)); sheet.style.bottom=keyboardGap+'px'; sheet.style.maxHeight=Math.max(220,vv.height-8)+'px';};
+  const close=(commit)=>{if(!original)return; if(commit)syncOriginal(); if(vvHandler&&window.visualViewport){visualViewport.removeEventListener('resize',vvHandler);visualViewport.removeEventListener('scroll',vvHandler)} vvHandler=null; sheet.classList.remove('is-open');backdrop.classList.remove('is-open');sheet.setAttribute('aria-hidden','true'); const target=original; original=null; proxy=null; setTimeout(()=>{sheet.style.bottom='0px';sheet.style.maxHeight='';body.innerHTML='';suggestions.innerHTML='';document.body.style.overflow='';window.scrollTo(0,scrollY); if(target.isConnected) target.focus({preventScroll:true});},280); };
+  const open=el=>{if(!mobileTablet()||!isEligible(el)||el.disabled||el.readOnly||['hidden','checkbox','radio','file','button','submit','reset','image'].includes(el.type))return; original=el;scrollY=window.scrollY; document.body.style.overflow='hidden'; titleEl.textContent=labelFor(el); proxy=el.cloneNode(false); proxy.removeAttribute('id');proxy.removeAttribute('name');proxy.classList.add('ifs-editor');proxy.value=el.value;proxy.disabled=false;proxy.readOnly=false;proxy.setAttribute('aria-label',labelFor(el)); if(el instanceof HTMLTextAreaElement){proxy.rows=Math.max(3,Math.min(7,el.rows||4));proxy.style.minHeight='130px'} else {proxy.style.height='58px'; if(el.type==='number')proxy.inputMode=el.getAttribute('inputmode')||'decimal';}
+    body.replaceChildren(proxy); suggestions.innerHTML=''; const listId=el.getAttribute('list'); if(listId){const list=document.getElementById(listId);if(list){Array.from(list.options).slice(0,12).forEach(o=>{if(!o.value)return;const b=document.createElement('button');b.type='button';b.className='ifs-chip';b.textContent=o.label||o.value;b.addEventListener('click',()=>{proxy.value=o.value;proxy.dispatchEvent(new Event('input',{bubbles:true}));proxy.focus()});suggestions.append(b)})}}
+    if(!suggestions.children.length){suggestions.style.display='none'}else suggestions.style.display='flex';
+    proxy.addEventListener('input',()=>{}); proxy.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close(false)} if(e.key==='Enter'&&!(el instanceof HTMLTextAreaElement)&&!e.isComposing){e.preventDefault();close(true)}});
+    backdrop.classList.add('is-open');sheet.classList.add('is-open');sheet.setAttribute('aria-hidden','false'); if(window.visualViewport){vvHandler=updateViewport;visualViewport.addEventListener('resize',vvHandler);visualViewport.addEventListener('scroll',vvHandler)} setTimeout(()=>{updateViewport();proxy.focus({preventScroll:true});if(proxy.type==='text'||proxy.type==='search')proxy.setSelectionRange(proxy.value.length,proxy.value.length)},90);
+  };
+  document.addEventListener('focusin',e=>{const el=e.target;if(!isEligible(el)||el.closest('#input-focus-sheet'))return; if(!mobileTablet())return; // Open from a deliberate tap/focus on the page control.
+    if(e.isTrusted) { e.preventDefault(); el.blur(); open(el); }
+  },true);
+  sheet.querySelector('[data-ifs-cancel]').addEventListener('click',()=>close(false));sheet.querySelector('[data-ifs-save]').addEventListener('click',()=>close(true));backdrop.addEventListener('click',()=>close(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&original){e.preventDefault();close(false)}});
+})();
+
+</script>
 </body>
 </html>
 
@@ -15554,5 +15584,24 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
 @media (prefers-reduced-motion: reduce) {
   #save-indicator { transition: none !important; }
 }
+
+
+/* Input Focus Sheet: phone/tablet only; original desktop and print layouts remain untouched. */
+#input-focus-backdrop{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
+#input-focus-backdrop.is-open{opacity:1;visibility:visible}
+#input-focus-sheet{position:fixed;z-index:100001;left:0;right:0;bottom:0;max-height:min(78dvh,720px);height:auto;background:var(--sheet-bg,#fff);color:#0f172a;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(15,23,42,.2);transform:translate3d(0,105%,0);transition:transform .28s cubic-bezier(.2,.8,.2,1),bottom .16s ease,height .16s ease;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);overflow:hidden;will-change:transform}
+#input-focus-sheet.is-open{transform:translate3d(0,0,0)}
+#input-focus-sheet .ifs-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 12px;border-bottom:1px solid #e2e8f0;flex:0 0 auto}
+#input-focus-sheet .ifs-title{font-size:15px;font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#input-focus-sheet .ifs-action{border:0;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:700;background:#e2e8f0;color:#334155;min-height:40px}
+#input-focus-sheet .ifs-save{background:#2563eb;color:#fff}
+#input-focus-sheet .ifs-body{padding:20px 18px 10px;overflow:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:90px}
+#input-focus-sheet .ifs-editor{display:block;width:100%;min-height:54px;max-height:35vh;resize:vertical;border:1.5px solid #cbd5e1;border-radius:14px;background:#f8fafc;color:#0f172a;padding:14px 15px;font-family:inherit;font-size:20px;font-weight:600;line-height:1.4;outline:none;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+#input-focus-sheet .ifs-editor:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.14)}
+#input-focus-sheet .ifs-suggestions{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 12px;border-top:1px solid #e2e8f0;flex:0 0 auto;min-height:52px;overscroll-behavior-x:contain}
+#input-focus-sheet .ifs-chip{white-space:nowrap;border:1px solid #cbd5e1;border-radius:999px;background:#f1f5f9;color:#334155;padding:8px 13px;font-size:13px;font-weight:650}
+@media (max-width:1024px),(pointer:coarse){#input-focus-backdrop,#input-focus-sheet{display:flex} }
+@media (min-width:1025px) and (pointer:fine){#input-focus-backdrop,#input-focus-sheet{display:none!important}}
+@media print{#input-focus-backdrop,#input-focus-sheet{display:none!important}}
 
 </style>
