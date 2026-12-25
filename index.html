@@ -3489,7 +3489,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="header-title-gradient text-xs sm:text-base font-bold tracking-tight">PHIẾU THEO DÕI GÂY MÊ ĐIỆN TỬ</h1>
-              <span id="save-indicator" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">
+              <span id="save-indicator" data-save-status="saved" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-medium save-indicator-saved">
                 ● Đã lưu
               </span>
             </div>
@@ -4139,8 +4139,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         <!-- Card Thanh Sự Kiện (Event Timeline) & Thông số Máy thở / Đường thở -->
         <div id="event-vent-card" class="bg-or-panel border border-or-border rounded-2xl p-3 shadow-xl scroll-mt-28">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Mốc sự kiện phẫu thuật & Gây mê (1 chạm)</span>
-            <span class="text-[11px] text-slate-400">Tự động gắn giờ mốc đang chọn hoặc tùy chỉnh</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Mốc sự kiện phẫu thuật & Gây mê</span>
           </div>
 
           <!-- Lưới nút sự kiện 1 chạm + Mốc khác -->
@@ -6438,17 +6437,18 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       const indicator = document.getElementById('save-indicator');
       if (!indicator) return;
       const styles = {
-        pending: ['● Chờ lưu', 'bg-amber-500/15 text-amber-400 border-amber-500/30'],
-        saving: ['● Đang lưu…', 'bg-sky-500/15 text-sky-400 border-sky-500/30'],
-        saved: [`● Đã lưu${detail ? ' ' + detail : ''}`, 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'],
-        failed: ['● Lưu thất bại', 'bg-rose-500/15 text-rose-400 border-rose-500/30']
+        pending: ['● Chờ lưu', 'save-indicator-pending'],
+        saving: ['● Đang lưu…', 'save-indicator-saving'],
+        saved: [`● Đã lưu${detail ? ' ' + detail : ''}`, 'save-indicator-saved'],
+        failed: ['● Lưu thất bại', 'save-indicator-failed']
       };
-      const [label, classes] = styles[status] || styles.pending;
+      const [label, stateClass] = styles[status] || styles.pending;
       indicator.textContent = label;
+      indicator.dataset.saveStatus = styles[status] ? status : 'pending';
       indicator.title = status === 'failed'
         ? 'Dữ liệu chưa được xác nhận lưu vào IndexedDB. Hãy giữ nguyên trang và thử sao lưu hồ sơ.'
         : status === 'saved' ? 'Đã ghi hoàn tất vào IndexedDB.' : 'Có thay đổi đang chờ được ghi vào IndexedDB.';
-      indicator.className = `text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full border font-medium ${classes}`;
+      indicator.className = `text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-medium ${stateClass}`;
     }
 
     function hasUnsavedChanges() {
@@ -15508,5 +15508,51 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
         display:none !important;
       }
     }
+
+
+/* Save indicator: gradient nền theo trạng thái, không dùng viền. Hover chỉ kích hoạt khi đã lưu thành công. */
+#save-indicator {
+  border: 0 !important;
+  background-image: linear-gradient(135deg, var(--save-gradient-start), var(--save-gradient-mid), var(--save-gradient-end)) !important;
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+  transition: background-position .24s ease, box-shadow .24s ease, transform .24s ease, filter .24s ease;
+}
+#save-indicator.save-indicator-pending {
+  --save-gradient-start: rgba(245, 158, 11, .25);
+  --save-gradient-mid: rgba(251, 191, 36, .15);
+  --save-gradient-end: rgba(249, 115, 22, .22);
+  color: #b45309 !important;
+}
+#save-indicator.save-indicator-saving {
+  --save-gradient-start: rgba(14, 165, 233, .24);
+  --save-gradient-mid: rgba(56, 189, 248, .14);
+  --save-gradient-end: rgba(2, 132, 199, .22);
+  color: #0369a1 !important;
+}
+#save-indicator.save-indicator-saved {
+  --save-gradient-start: rgba(16, 185, 129, .25);
+  --save-gradient-mid: rgba(52, 211, 153, .15);
+  --save-gradient-end: rgba(5, 150, 105, .23);
+  color: #047857 !important;
+}
+#save-indicator.save-indicator-failed {
+  --save-gradient-start: rgba(244, 63, 94, .24);
+  --save-gradient-mid: rgba(251, 113, 133, .14);
+  --save-gradient-end: rgba(225, 29, 72, .22);
+  color: #be123c !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  #save-indicator.save-indicator-saved:hover {
+    background-position: 100% 50%;
+    filter: saturate(1.12) brightness(1.035);
+    box-shadow: 0 4px 10px rgba(5, 150, 105, .20);
+    transform: translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #save-indicator { transition: none !important; }
+}
 
 </style>
