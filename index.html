@@ -2,7 +2,7 @@
 <html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Phiếu Theo Dõi Gây Mê Điện Tử (OR Anesthesia Record)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3397,6 +3397,40 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 }
 </style>
 
+
+  <style id="mobile-keyboard-viewport-fix">
+    /* Vùng làm việc co theo visual viewport khi bàn phím ảo xuất hiện. */
+    @media (max-width: 1023px) {
+      html, body { min-height: 100%; }
+      body.keyboard-viewport-open {
+        min-height: 0 !important;
+        overflow-y: hidden;
+      }
+      body.keyboard-viewport-open #app-workspace {
+        height: var(--app-visible-height, 100dvh) !important;
+        min-height: 0 !important;
+        max-height: var(--app-visible-height, 100dvh) !important;
+      }
+      body.keyboard-viewport-open #main-workspace {
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: calc(9rem + env(safe-area-inset-bottom)) !important;
+        scroll-padding-top: 90px;
+        scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+      }
+      #main-workspace {
+        padding-bottom: calc(9rem + env(safe-area-inset-bottom)) !important;
+        scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+      }
+      #main-workspace input,
+      #main-workspace textarea,
+      #main-workspace select {
+        scroll-margin-block: 35vh;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -13255,6 +13289,13 @@ let adminDetailsCloseTimer = null;
         if (!(target instanceof HTMLElement) ||
             !target.matches('input:not([type="hidden"]), textarea, select')) return;
         activeField = target;
+        if (target.matches('input:not([type="hidden"]), textarea')) {
+          window.setTimeout(() => {
+            if (target.isConnected && document.activeElement === target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            }
+          }, 300);
+        }
         // Ở iPhone ngang không tự cuộn theo visualViewport: tránh giật trang
         // khi bàn phím ảo thay đổi chiều cao trong lúc nhập liên tục.
         if (isTouchLandscape()) return;
@@ -13279,9 +13320,33 @@ let adminDetailsCloseTimer = null;
           if (!isTouchLandscape()) scheduleAdjustment(100);
         });
       }
+      const appWorkspace = document.getElementById('app-workspace');
+      const syncKeyboardViewport = () => {
+        if (!appWorkspace || !window.visualViewport) return;
+        const vv = window.visualViewport;
+        const keyboardLikelyOpen = isMobileLayout() &&
+          (window.innerHeight - vv.height > 120 || vv.height < window.innerHeight * 0.78);
+        if (keyboardLikelyOpen) {
+          document.body.classList.add('keyboard-viewport-open');
+          document.documentElement.style.setProperty('--app-visible-height', `${Math.max(240, vv.height)}px`);
+        } else {
+          document.body.classList.remove('keyboard-viewport-open');
+          document.documentElement.style.removeProperty('--app-visible-height');
+        }
+      };
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncKeyboardViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncKeyboardViewport, { passive: true });
+      }
+      window.addEventListener('resize', syncKeyboardViewport, { passive: true });
       window.addEventListener('orientationchange', () => {
+        window.setTimeout(syncKeyboardViewport, 350);
         if (!isTouchLandscape()) scheduleAdjustment(350);
       });
+      document.addEventListener('focusout', () => {
+        window.setTimeout(syncKeyboardViewport, 250);
+      }, true);
+      syncKeyboardViewport();
     })();
     // Menu chọn nhanh được đưa ra body và tự căn trong visual viewport (đặc biệt Safari/iPhone).
     (() => {
