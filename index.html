@@ -15037,6 +15037,72 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
 }
 </style>
 
+
+<style id="iphone-portrait-header-label-final-fix">
+/* Final override: iPhone portrait only. Keep desktop, iPad and print layouts untouched. */
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  /* Hide the administrative label by its stable ID, including dynamic text updates. */
+  body #app-workspace header #toggle-header-text {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Keep the six header actions evenly sized and centered. */
+  body #app-workspace header > div > div:last-child {
+    display: flex !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    align-items: stretch !important;
+  }
+  body #app-workspace header > div > div:last-child > button {
+    box-sizing: border-box !important;
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 2px !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    justify-content: center !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+  }
+  body #app-workspace header > div > div:last-child > button .header-action-label {
+    display: none !important;
+  }
+
+  /* The print button's label may be inserted as a plain text node by JavaScript.
+     Zero font-size hides that text while preserving the SVG icon. */
+  body #print-preview-modal #print-action-button {
+    box-sizing: border-box !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    white-space: nowrap !important;
+  }
+  body #print-preview-modal #print-action-button .print-action-icon,
+  body #print-preview-modal #print-action-button svg {
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+  }
+}
+</style>
 </body>
 </html>
 
