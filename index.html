@@ -3341,6 +3341,62 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 }
 </style>
 
+
+<style id="foldable-header-layout-fix-v1">
+/* Header co giãn theo không gian thực tế: tránh ép thương hiệu thành cột chữ hẹp
+   trên điện thoại gập khi mở màn hình; các nút tự xuống hàng khi thiếu chỗ. */
+@media screen and (min-width: 481px) {
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    column-gap: 12px !important;
+    row-gap: 10px !important;
+  }
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:first-child {
+    flex: 0 1 auto !important;
+    min-width: max-content !important;
+    max-width: 100% !important;
+    gap: 10px !important;
+  }
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:first-child > div {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+  }
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:first-child h1 {
+    display: inline-block !important;
+    max-width: none !important;
+    min-width: max-content !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+  }
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:first-child p:not(#mobile-pt-summary) {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+  }
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) {
+    display: flex !important;
+    flex: 1 1 620px !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 7px !important;
+  }
+  #app-workspace > header > .flex.flex-wrap.items-center.justify-between > div:nth-child(2) > button {
+    flex: 0 1 auto !important;
+    min-width: max-content !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+  }
+}
+</style>
+
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
