@@ -3301,13 +3301,25 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
 <style id="header-icon-only-mobile-portrait">
 @media screen and (max-width: 480px) and (orientation: portrait) {
-  header .header-action-label { display: none !important; }
-  header #account-open-btn, header #toggle-header-btn, header button[onclick="openArchiveModal()"],
-  header #theme-toggle-btn, header button[onclick="openPrintPreview()"],
-  header button[onclick="confirmResetCase()"] {
+  /* Ẩn nhãn theo đúng ID, không phụ thuộc nút có nằm trong thẻ header hay không. */
+  #app-workspace #toggle-header-btn #toggle-header-text,
+  #app-workspace #account-open-btn .header-action-label,
+  #app-workspace button[onclick="openArchiveModal()"] .header-action-label,
+  #app-workspace #theme-toggle-btn .header-action-label,
+  #app-workspace button[onclick="openPrintPreview()"] .header-action-label,
+  #app-workspace button[onclick="confirmResetCase()"] .header-action-label {
+    display: none !important;
+    font-size: 0 !important;
+  }
+  #app-workspace #account-open-btn, #app-workspace #toggle-header-btn,
+  #app-workspace button[onclick="openArchiveModal()"],
+  #app-workspace #theme-toggle-btn, #app-workspace button[onclick="openPrintPreview()"],
+  #app-workspace button[onclick="confirmResetCase()"] {
     width: 38px !important; min-width: 38px !important; height: 38px !important;
     padding: 0 !important; gap: 0 !important; justify-content: center !important;
   }
+  /* Toolbar xem/in: chỉ giữ SVG, kể cả khi JS thay đổi nhãn nút. */
+  #print-preview-actions .print-action-label { display: none !important; }
 }
 </style>
 </head>
@@ -12259,10 +12271,10 @@ let adminDetailsCloseTimer = null;
       const printButton = document.getElementById('print-action-button');
       if (isIOSStandaloneMode()) {
         if (printHint) printHint.textContent = 'iPhone đang chạy ứng dụng từ Màn hình chính. Bấm nút bên dưới để mở phiếu trong Safari, rồi bấm Lưu PDF/ In tại Safari.';
-        printButton.textContent = 'Mở Safari để lưu PDF';
+        printButton.innerHTML = `${svgIcon('printer',17).replace('class="svg-ui-icon"', 'class="svg-ui-icon print-action-icon"')}<span class="print-action-label">Mở Safari để lưu PDF</span>`;
       } else {
         if (printHint) printHint.textContent = 'Bấm "Lưu PDF/ In" để xuất hồ sơ bệnh án hoàn chỉnh.';
-        printButton.innerHTML = `${svgIcon('printer',17)} Lưu PDF/ In`;
+        printButton.innerHTML = `${svgIcon('printer',17).replace('class="svg-ui-icon"', 'class="svg-ui-icon print-action-icon"')}<span class="print-action-label">Lưu PDF/ In</span>`;
       }
       const previewModal = document.getElementById('print-preview-modal');
       const printableSheet = document.getElementById('printable-sheet');
@@ -15306,4 +15318,11 @@ body:not(.light-mode) #print-preview-toolbar #print-mode-group > button:active {
       }
     }
 
+</style>
+
+<style id="iphone-portrait-label-hide-final">
+@media screen and (max-width: 480px) and (orientation: portrait), screen and (max-device-width: 480px) and (orientation: portrait) {
+  #toggle-header-btn #toggle-header-text { display:none !important; }
+  #print-preview-actions #print-action-button .print-action-label { display:none !important; }
+}
 </style>
