@@ -3298,6 +3298,18 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 }
 </style>
 
+
+<style id="header-icon-only-mobile-portrait">
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  header .header-action-label { display: none !important; }
+  header #account-open-btn, header #toggle-header-btn, header button[onclick="openArchiveModal()"],
+  header #theme-toggle-btn, header button[onclick="openPrintPreview()"],
+  header button[onclick="confirmResetCase()"] {
+    width: 38px !important; min-width: 38px !important; height: 38px !important;
+    padding: 0 !important; gap: 0 !important; justify-content: center !important;
+  }
+}
+</style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -3404,23 +3416,23 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         <!-- Nút thu/mở hành chính trên mobile & Nút hành động -->
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button type="button" onclick="openAccountModal()" id="account-open-btn"
-            class="bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5">Tài khoản</button>
+            class="bg-violet-700 hover:bg-violet-600 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5" aria-label="Tài khoản" title="Tài khoản"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span class="header-action-label">Tài khoản</span></button>
           <button type="button" id="toggle-header-btn" onclick="toggleHeaderDetails()" aria-controls="header-collapsible-body" aria-expanded="false" title="Mở/thu gọn thông tin hành chính"
             class="bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center gap-1 whitespace-nowrap">
-            <span id="toggle-header-icon"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span id="toggle-header-text">Mở hành chính</span>
+            <span id="toggle-header-icon"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6a1.5 1.5 0 0 0-3-1 1.5 1.5 0 0 0-3 1ZM9 11h6M9 15h6"/></svg></span> <span id="toggle-header-text" class="header-action-label">Hành chính</span>
           </button>
           <button type="button" onclick="openArchiveModal()"
-            class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Hồ sơ</button>
+            class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="header-action-label">Hồ sơ</span></button>
           <button type="button" id="theme-toggle-btn" onclick="toggleTheme()"
-            class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><span id="theme-toggle-icon"><svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span id="theme-toggle-label">Sáng</span></button>
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl inline-flex items-center gap-1.5"><span id="theme-toggle-icon"><svg class="svg-ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span id="theme-toggle-label" class="header-action-label">Sáng</span></button>
           <button onclick="openPrintPreview()"
             class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow transition flex items-center gap-1">
-            <span><svg class="svg-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg></span> <span class="hidden sm:inline">Xem & Xuất Phiếu</span><span class="sm:hidden">Xuất</span>
+            <span><svg class="svg-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg></span> <span class="header-action-label hidden sm:inline">Xem & In</span><span class="header-action-label sm:hidden">Xuất</span>
           </button>
 
           <button onclick="confirmResetCase()"
-            class="bg-slate-800 hover:bg-rose-900/60 border border-slate-600 hover:border-rose-500/50 text-slate-300 hover:text-rose-200 text-xs sm:text-sm font-medium px-2.5 py-2 rounded-xl transition">
-            Mới
+            class="bg-slate-800 hover:bg-rose-900/60 border border-slate-600 hover:border-rose-500/50 text-slate-300 hover:text-rose-200 text-xs sm:text-sm font-medium px-2.5 py-2 rounded-xl transition inline-flex items-center justify-center gap-1.5" aria-label="Mới" title="Mới">
+            <svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 11v6m-3-3h6"/></svg><span class="header-action-label">Mới</span>
           </button>
         </div>
       </div>
@@ -4402,6 +4414,24 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   <!-- ===================================================================== -->
   <!-- MODAL CHỌN / NHẬP MỐC SỰ KIỆN KHÁC                                   -->
   <!-- ===================================================================== -->
+
+
+  <!-- MODAL DANH SÁCH THUỐC KHÁC TRONG THAO TÁC NHANH -->
+  <div id="quick-other-drugs-modal" class="no-print hidden fixed inset-0 z-[12010] bg-black/75 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="quick-other-drugs-title">
+    <div class="w-full max-w-md max-h-[85dvh] overflow-hidden rounded-2xl border border-sky-500/40 bg-slate-900 text-slate-100 shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between gap-3 p-4 border-b border-slate-700">
+        <div>
+          <h3 id="quick-other-drugs-title" class="font-bold text-base">Chọn thuốc khác</h3>
+          <p class="text-xs text-slate-400 mt-1">Danh sách thuốc Bolus, không bao gồm 3 thuốc có sẵn.</p>
+        </div>
+        <button type="button" onclick="closeQuickOtherDrugsModal()" class="w-9 h-9 rounded-xl border border-slate-600 bg-slate-800" aria-label="Đóng">✕</button>
+      </div>
+      <div id="quick-other-drugs-list" class="p-3 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div class="p-3 border-t border-slate-700 flex justify-end">
+        <button type="button" onclick="closeQuickOtherDrugsModal()" class="rounded-xl px-4 py-2 border border-slate-600 bg-slate-800 text-sm font-semibold">Đóng</button>
+      </div>
+    </div>
+  </div>
   <div id="chart-quick-actions" class="no-print hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border border-sky-500/40 rounded-2xl p-4 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
@@ -4865,17 +4895,17 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14h18"/></svg><span class="print-action-label">In bảng</span>
         </button>
         <div id="print-mode-group" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1 shrink-0" role="group" aria-label="Chế độ in">
-          <button type="button" id="print-mode-color" aria-label="In màu" title="In màu" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.3-3.5 1.7 1.7 0 0 1 1.1-3h1.2A4.2 4.2 0 0 0 21 10.3C21 6.3 17 3 12 3Z"/><path d="M7.5 10h.01M10 7h.01M15 7.5h.01M17 11h.01"/></svg><span class="print-action-label">In màu</span></button>
-          <button type="button" id="print-mode-bw" aria-label="In trắng đen" title="In trắng đen" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11h.01"/></svg><span class="print-action-label">In trắng đen</span></button>
+          <button type="button" id="print-mode-color" aria-label="In màu" title="In màu" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.3-3.5 1.7 1.7 0 0 1 1.1-3h1.2A4.2 4.2 0 0 0 21 10.3C21 6.3 17 3 12 3Z"/><path d="M7.5 10h.01M10 7h.01M15 7.5h.01M17 11h.01"/></svg><span class="print-action-label">Màu</span></button>
+          <button type="button" id="print-mode-bw" aria-label="In trắng đen" title="In trắng đen" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11h.01"/></svg><span class="print-action-label">Trắng đen</span></button>
         </div>
         <button type="button" onclick="openSignaturePad()" aria-label="Ký trực tiếp" title="Ký trực tiếp" class="print-preview-action bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">
           <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 9.5-9.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9"/></svg><span class="print-action-label">Ký trực tiếp</span>
         </button>
-        <button id="print-action-button" onclick="handlePrintAction()" aria-label="In / Lưu file PDF" title="In / Lưu file PDF" class="print-preview-action bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-4 py-2 rounded-xl shadow">
-          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg><span class="print-action-label">In / Lưu file PDF</span>
+        <button id="print-action-button" onclick="handlePrintAction()" aria-label="Lưu PDF/ In" title="Lưu PDF/ In" class="print-preview-action bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-4 py-2 rounded-xl shadow">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg><span class="print-action-label">Lưu PDF/ In</span>
         </button>
-        <button onclick="closePrintPreview()" aria-label="Quay lại chỉnh sửa" title="Quay lại chỉnh sửa" class="print-preview-action bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-2 sm:px-3.5 py-2 rounded-xl">
-          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span class="print-action-label">Quay lại chỉnh sửa</span>
+        <button onclick="closePrintPreview()" aria-label="Quay lại" title="Quay lại" class="print-preview-action bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-2 sm:px-3.5 py-2 rounded-xl">
+          <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 17-5-5 5-5M5 12h14"/></svg><span class="print-action-label">Quay lại</span>
         </button>
       </div>
     </div>
@@ -7776,7 +7806,7 @@ let adminDetailsCloseTimer = null;
         if (icon) icon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5"/><path d="m7 20 5-5 5 5"/></svg>';
       } else {
         body.classList.add('admin-details-leave');
-        if (txt) txt.textContent = 'Mở hành chính';
+        if (txt) txt.textContent = 'Hành chính';
         if (icon) icon.innerHTML = svgIcon('clipboard', 16);
       }
 
@@ -9616,12 +9646,54 @@ let adminDetailsCloseTimer = null;
       inheritVentToCurrentSlot();
       closeChartQuickActions();
     }
+    function openQuickOtherDrugsModal() {
+      const modal = document.getElementById('quick-other-drugs-modal');
+      const list = document.getElementById('quick-other-drugs-list');
+      if (!modal || !list) return;
+      const excluded = new Set(['fentanyl', 'propofol', 'rocuronium']);
+      const drugs = getAllBolusDrugs().filter(d => !excluded.has(String(d.id).toLowerCase()));
+      list.innerHTML = '';
+      if (!drugs.length) {
+        const empty = document.createElement('p');
+        empty.className = 'col-span-full text-sm text-slate-400 text-center py-6';
+        empty.textContent = 'Chưa có thuốc khác trong danh mục Bolus.';
+        list.append(empty);
+      } else {
+        drugs.forEach(drug => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          // Đồng bộ màu thuốc với nút tương ứng trong #tab-panel-bolus / #drug-grid.
+          button.className = `min-h-11 w-full ${drug.colorClass || 'bg-slate-700/60 border-slate-500 text-slate-200 hover:bg-slate-700'} border-2 rounded-xl px-3 py-3 text-left text-sm font-extrabold transition active:scale-[.98] shadow`;
+          button.textContent = drug.name || drug.id;
+          button.addEventListener('click', () => {
+            closeQuickOtherDrugsModal();
+            quickSelectDrug(drug.id);
+          });
+          list.append(button);
+        });
+      }
+      const fullscreenHost = document.getElementById('chart-workspace-card');
+      if (isChartFullscreenActive() && fullscreenHost && !fullscreenHost.contains(modal)) fullscreenHost.appendChild(modal);
+      else if (!fullscreenHost?.contains(modal)) document.body.appendChild(modal);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeQuickOtherDrugsModal() {
+      const modal = document.getElementById('quick-other-drugs-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeQuickOtherDrugsModal();
+    });
+
     function runChartQuickAction(kind) {
-      closeChartQuickActions();
       if (kind === 'other-drugs') {
-        switchRightTab('bolus');
-        document.getElementById('tab-panel-bolus')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        closeChartQuickActions();
+        openQuickOtherDrugsModal();
       } else if (kind === 'vitals') {
+        closeChartQuickActions();
         document.getElementById('in-sbp')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         setTimeout(() => document.getElementById('in-sbp')?.focus({ preventScroll: true }), 250);
       } else if (kind === 'vent') {
@@ -12186,11 +12258,11 @@ let adminDetailsCloseTimer = null;
       const printHint = document.getElementById('print-platform-hint');
       const printButton = document.getElementById('print-action-button');
       if (isIOSStandaloneMode()) {
-        if (printHint) printHint.textContent = 'iPhone đang chạy ứng dụng từ Màn hình chính. Bấm nút bên dưới để mở phiếu trong Safari, rồi bấm In / Lưu file PDF tại Safari.';
+        if (printHint) printHint.textContent = 'iPhone đang chạy ứng dụng từ Màn hình chính. Bấm nút bên dưới để mở phiếu trong Safari, rồi bấm Lưu PDF/ In tại Safari.';
         printButton.textContent = 'Mở Safari để lưu PDF';
       } else {
-        if (printHint) printHint.textContent = 'Bấm "In / Lưu file PDF" để xuất hồ sơ bệnh án hoàn chỉnh.';
-        printButton.innerHTML = `${svgIcon('printer',17)} In / Lưu file PDF`;
+        if (printHint) printHint.textContent = 'Bấm "Lưu PDF/ In" để xuất hồ sơ bệnh án hoàn chỉnh.';
+        printButton.innerHTML = `${svgIcon('printer',17)} Lưu PDF/ In`;
       }
       const previewModal = document.getElementById('print-preview-modal');
       const printableSheet = document.getElementById('printable-sheet');
@@ -12233,7 +12305,7 @@ let adminDetailsCloseTimer = null;
         url.searchParams.set('iosPrintPreview', '1');
         // target=_blank được iOS xử lý như mở trang trong Safari từ web app độc lập.
         window.open(url.toString(), '_blank');
-        showToast('Đang mở phiếu trong Safari. Tại Safari, bấm In / Lưu file PDF để hiện tùy chọn in.');
+        showToast('Đang mở phiếu trong Safari. Tại Safari, bấm Lưu PDF/ In để hiện tùy chọn in.');
         return;
       }
       window.print();
@@ -12655,7 +12727,7 @@ let adminDetailsCloseTimer = null;
         const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
         history.replaceState(null, '', cleanUrl);
         openPrintPreview();
-        showToast('Phiếu đã sẵn sàng. Bấm “In / Lưu file PDF” để mở tùy chọn in của Safari.');
+        showToast('Phiếu đã sẵn sàng. Bấm “Lưu PDF/ In” để mở tùy chọn in của Safari.');
       }
     };
       // Đóng nhanh hộp thoại: phím ESC hoặc chạm/click vào vùng nền bên ngoài.
