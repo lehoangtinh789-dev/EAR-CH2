@@ -15243,8 +15243,9 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
       border-radius: 22px 22px 0 0;
       box-shadow: 0 -12px 40px rgba(0,0,0,.28);
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      transition: transform .24s cubic-bezier(.2,.8,.2,1), height .12s ease-out, max-height .12s ease-out;
-      will-change: transform, height;
+      /* Chỉ animate transform khi mở/đóng; không animate kích thước theo bàn phím. */
+      transition: transform .24s cubic-bezier(.2,.8,.2,1);
+      will-change: transform;
     }
     #input-focus-sheet-backdrop.is-open #input-focus-sheet {
       transform: translate(-50%, 0);
@@ -15325,7 +15326,9 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
   let activeEditor = null;
   let savedBodyOverflow = '';
   let savedScrollY = 0;
-  let closeTimer = 0;
+  let viewportRaf = 0;
+  let lastViewportHeight = -1;
+  let lastKeyboardGap = -1;
 
   const backdrop = document.createElement('div');
   backdrop.id = 'input-focus-sheet-backdrop';
@@ -15352,14 +15355,27 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
 
   function isEnabled() { return mobileTablet.matches; }
 
+  // Gộp resize/scroll của visualViewport vào một frame; chỉ cập nhật khi giá trị đổi.
   function updateViewport() {
-    if (!backdrop.classList.contains('is-open')) return;
-    const vv = window.visualViewport;
-    const visibleHeight = vv ? vv.height : window.innerHeight;
-    const offsetTop = vv ? vv.offsetTop : 0;
-    const keyboardGap = Math.max(0, window.innerHeight - visibleHeight - offsetTop);
-    sheet.style.setProperty('--ifs-available-height', Math.max(240, visibleHeight) + 'px');
-    sheet.style.setProperty('--ifs-keyboard-gap', keyboardGap + 'px');
+    if (!backdrop.classList.contains('is-open') || viewportRaf) return;
+    viewportRaf = requestAnimationFrame(() => {
+      viewportRaf = 0;
+      if (!backdrop.classList.contains('is-open')) return;
+      const vv = window.visualViewport;
+      const visibleHeight = Math.max(240, vv ? vv.height : window.innerHeight);
+      const offsetTop = vv ? vv.offsetTop : 0;
+      const keyboardGap = Math.max(0, window.innerHeight - visibleHeight - offsetTop);
+      const roundedHeight = Math.round(visibleHeight);
+      const roundedGap = Math.round(keyboardGap);
+      if (Math.abs(roundedHeight - lastViewportHeight) >= 2) {
+        sheet.style.setProperty('--ifs-available-height', roundedHeight + 'px');
+        lastViewportHeight = roundedHeight;
+      }
+      if (Math.abs(roundedGap - lastKeyboardGap) >= 2) {
+        sheet.style.setProperty('--ifs-keyboard-gap', roundedGap + 'px');
+        lastKeyboardGap = roundedGap;
+      }
+    });
   }
 
   function suggestionList(id) {
@@ -15422,18 +15438,13 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
     backdrop.classList.add('is-open');
     backdrop.setAttribute('aria-hidden', 'false');
     updateViewport();
-    // Focus ngay trong cùng thao tác chạm để iOS/Android bật bàn phím tức thì.
+    // Chỉ focus một lần trong user gesture; tránh gọi focus lần hai khi bàn phím đang mở.
     try {
       activeEditor.focus({ preventScroll: true });
       if (activeEditor.tagName === 'INPUT') activeEditor.select();
-    } catch (_) { activeEditor.focus(); }
-    clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => {
-      if (activeEditor && document.activeElement !== activeEditor) {
-        activeEditor.focus({ preventScroll: true });
-      }
-      updateViewport();
-    }, 120);
+    } catch (_) {
+      activeEditor.focus();
+    }
   }
 
   function closeSheet(commit) {
@@ -15451,6 +15462,13 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
     }
     backdrop.classList.remove('is-open');
     backdrop.setAttribute('aria-hidden', 'true');
+    if (viewportRaf) {
+      cancelAnimationFrame(viewportRaf);
+      viewportRaf = 0;
+    }
+    lastViewportHeight = -1;
+    lastKeyboardGap = -1;
+    if (editor && document.activeElement === editor) editor.blur();
     document.body.classList.remove('ifs-sheet-open');
     document.body.style.overflow = savedBodyOverflow;
     activeOriginal = null;
