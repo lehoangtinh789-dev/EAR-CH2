@@ -15212,8 +15212,11 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
 
 <!-- Input Focus Sheet: chỉ áp dụng cho 7 trường được chỉ định trên phone/tablet -->
 <style id="input-focus-sheet-styles">
-  @media (max-width: 1024px) {
+  /* Không để các nút Hủy/Lưu của sheet rơi vào luồng trang khi sheet đóng. */
+  #input-focus-sheet-backdrop { display: none; }
+  @media (max-width: 1024px), (pointer: coarse) and (max-width: 1366px) {
     #input-focus-sheet-backdrop {
+      display: flex;
       position: fixed; inset: 0; z-index: 99990;
       display: flex; align-items: flex-end; justify-content: center;
       background: rgba(2, 6, 23, .58);
@@ -15316,7 +15319,8 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
     'airway-note-arterial': 'Vị trí đặt động mạch xâm lấn',
     'airway-notes': 'Diễn biến và lưu ý khác'
   };
-  const mobileTablet = window.matchMedia('(max-width: 1024px)');
+  // Bao phủ iPad cả dọc và ngang, kể cả iPad Pro có CSS width lớn.
+  const mobileTablet = window.matchMedia('(max-width: 1024px), (pointer: coarse) and (max-width: 1366px)');
   let activeOriginal = null;
   let activeEditor = null;
   let savedBodyOverflow = '';
