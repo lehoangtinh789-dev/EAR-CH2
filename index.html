@@ -3310,6 +3310,37 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   }
 }
 </style>
+
+<style id="iphone-portrait-print-button-text-node-fix">
+@media screen and (max-width: 480px) and (orientation: portrait) {
+  #print-preview-modal #print-preview-actions #print-action-button,
+  #print-preview-modal #print-preview-actions #print-action-button * {
+    font-size: 0 !important;
+    line-height: 0 !important;
+  }
+  #print-preview-modal #print-preview-actions #print-action-button {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  #print-preview-modal #print-preview-actions #print-action-button svg {
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+  }
+}
+</style>
+
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
 
@@ -12296,6 +12327,15 @@ let adminDetailsCloseTimer = null;
       } else {
         if (printHint) printHint.textContent = 'Bấm "Lưu PDF/ In" để xuất hồ sơ bệnh án hoàn chỉnh.';
         printButton.innerHTML = `${svgIcon('printer',17)} Lưu PDF/ In`;
+      }
+      // iPhone dọc: chỉ giữ biểu tượng SVG, không tạo text node có thể lọt qua CSS.
+      if (window.matchMedia('(max-width: 480px) and (orientation: portrait)').matches) {
+        printButton.innerHTML = svgIcon('printer', 19);
+        printButton.setAttribute('aria-label', 'Lưu PDF/ In');
+        printButton.setAttribute('title', 'Lưu PDF/ In');
+        printButton.classList.add('iphone-portrait-icon-only');
+      } else {
+        printButton.classList.remove('iphone-portrait-icon-only');
       }
       const previewModal = document.getElementById('print-preview-modal');
       const printableSheet = document.getElementById('printable-sheet');
