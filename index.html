@@ -15217,6 +15217,75 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
   box-shadow:0 2px 8px rgba(51,65,85,.055),inset 0 1px 0 rgba(255,255,255,.88) !important;
 }
 </style>
+
+<style id="phone-module-tabs">
+@media screen and (max-width:767px), screen and (max-width:1023px) and (max-height:500px){
+  body[data-mtab="monitor"] #event-vent-card,
+  body[data-mtab="monitor"] #section-meds-fluids,
+  body[data-mtab="events"] #chart-workspace-card,
+  body[data-mtab="events"] #section-meds-fluids,
+  body[data-mtab="bolus"] #section-monitoring,
+  body[data-mtab="infusion"] #section-monitoring,
+  body[data-mtab="fluids"] #section-monitoring{display:none!important}
+  /* Thanh tab bên trong chỉ còn dùng cho Thuốc: Bolus và Tiến trình */
+  body[data-mtab="infusion"] #section-meds-fluids>div:first-child,
+  body[data-mtab="fluids"] #section-meds-fluids>div:first-child{display:none!important}
+  body[data-mtab="bolus"] #section-meds-fluids>div:first-child{grid-template-columns:1fr 1fr}
+  #tab-btn-infusion,#tab-btn-fluids{display:none!important}
+  nav[data-module-nav]{grid-template-columns:repeat(5,minmax(0,1fr))!important;padding-bottom:calc(.375rem + env(safe-area-inset-bottom,0px))}
+  nav[data-module-nav] button{min-height:48px}
+  nav[data-module-nav] button[aria-current="page"]{outline:2px solid currentColor;outline-offset:-2px}
+  #main-workspace{padding-bottom:88px}
+}
+@media screen and (min-width:768px) and (min-height:501px), screen and (min-width:1024px){
+  [data-mnav="events"]{display:none!important}
+}
+</style>
+<script id="phone-module-tabs-js">
+(() => {
+  const nav = document.querySelector('nav.fixed.bottom-0');
+  if (!nav) return;
+  const phone = window.matchMedia('(max-width: 767px), (max-width: 1023px) and (max-height: 500px)');
+  const btns = [...nav.querySelectorAll('button')];
+  ['monitor','bolus','infusion','fluids'].forEach((k, i) => btns[i].dataset.mnav = k);
+  const ev = btns[0].cloneNode(true);
+  ev.dataset.mnav = 'events';
+  ev.querySelector('span:last-child').textContent = 'Sự kiện';
+  ev.querySelector('span').textContent = '⚑';
+  ev.removeAttribute('onclick');
+  btns[0].after(ev);
+  nav.dataset.moduleNav = '';
+
+  const oldJump = window.mobileJumpTo;
+  const oldSwitch = window.switchRightTab;
+  function mark(tab) {
+    document.body.dataset.mtab = tab;
+    nav.querySelectorAll('button').forEach(b => {
+      if (b.dataset.mnav === tab) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+  }
+  function show(tab) {
+    mark(tab);
+    if (['bolus','infusion','fluids'].includes(tab)) oldSwitch(tab);
+    window.scrollTo(0, 0);
+    // Vẽ lại biểu đồ sau khi khối được hiện trở lại
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
+  window.mobileJumpTo = target => {
+    if (!phone.matches) return oldJump(target);
+    show(target === 'monitoring' ? 'monitor' : target);
+  };
+  window.switchRightTab = name => {
+    oldSwitch(name);
+    const cur = document.body.dataset.mtab;
+    if (['bolus','infusion','fluids'].includes(cur)) mark(name === 'medtimeline' ? 'bolus' : name);
+  };
+  ev.addEventListener('click', () => show('events'));
+  mark('monitor');
+  phone.addEventListener('change', () => show(document.body.dataset.mtab));
+})();
+</script>
 </body>
 </html>
 
