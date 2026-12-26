@@ -7858,7 +7858,9 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       state.patient.age = document.getElementById('pt-age').value;
       state.patient.gender = document.getElementById('pt-gender').value;
       state.patient.id = document.getElementById('pt-id').value;
-      state.patient.weight = parseFloat(document.getElementById('pt-weight').value) || 0;
+      const weightInput = document.getElementById('pt-weight');
+      if (Number(weightInput.value) < 0) { weightInput.value = ''; showToast('Cân nặng không được âm', 'error'); }
+      state.patient.weight = parseFloat(weightInput.value) || 0;
       state.patient.height = parseFloat(document.getElementById('pt-height').value) || 0;
       state.patient.asa = document.getElementById('pt-asa').value;
       state.patient.mallampati = document.getElementById('pt-mallampati').value;
@@ -8241,6 +8243,9 @@ let adminDetailsCloseTimer = null;
       const ignored = new Set(['index','minuteOffset','bpRed']);
       if (Object.entries(slot).some(([key, value]) => !ignored.has(key) && value !== null && value !== undefined && value !== '' && value !== false)) return true;
       if ((state.events || []).some(ev => Number(ev.slotIndex) === index || Number(ev.minuteOffset) === Number(slot.minuteOffset))) return true;
+      const atOrAfter = (date, time) => !!time && getMinuteOffsetForDateTime(date || getDateForTimeNearSlot(time, 0), time) >= Number(slot.minuteOffset);
+      if ((state.fluidsIn || []).some(f => atOrAfter(f.date, f.time))) return true;
+      if ((state.infusions || []).some(inf => atOrAfter(inf.startDate, inf.startTime) || atOrAfter(inf.endDate, inf.endTime))) return true;
       const dateTime = getSlotDateTimeParts(index);
       if ((state.bolusLogs || []).some(log => {
         const d = log.date || getDateForTimeNearSlot(log.time, 0);
@@ -8867,6 +8872,14 @@ let adminDetailsCloseTimer = null;
       const pi = parseFloat(document.getElementById('in-slot-pi').value);
       const peep = parseFloat(document.getElementById('in-slot-peep').value);
       const fio2 = parseFloat(document.getElementById('in-slot-fio2').value);
+
+      // Chỉ cảnh báo, vẫn lưu: giá trị cực đoan có thể là số đo thật.
+      const odd = ['in-sbp','in-dbp','in-map','in-hr','in-spo2','in-etco2','in-rso2','in-cvp','in-temperature','in-bis','in-slot-vt','in-slot-rr','in-slot-pi','in-slot-peep','in-slot-fio2']
+        .map(id => document.getElementById(id))
+        .filter(el => el.value !== '' && (Number(el.value) < Number(el.min) || Number(el.value) > Number(el.max)))
+        .map(el => `${el.closest('.vital-field')?.querySelector('label, span')?.textContent.trim() || el.id}: ${el.value}`);
+      if (sbp >= 0 && dbp >= 0 && dbp >= sbp) odd.push('HA tâm trương không thấp hơn tâm thu');
+      if (odd.length) showToast(`Vui lòng kiểm tra lại (đã lưu): ${odd.join('; ')}`, 'error');
 
       state.slots[idx] = {
         ...state.slots[idx],
@@ -11370,6 +11383,9 @@ let adminDetailsCloseTimer = null;
     function stopInfusion(id) {
       const inf = state.infusions.find(i => i.id === id);
       if (inf) {
+        if (getMinuteOffsetForDateTime(getSlotDateLabel(state.activeSlotIndex), getSlotTimeLabel(state.activeSlotIndex)) < getMinuteOffsetForDateTime(inf.startDate, inf.startTime)) {
+          showToast('Không thể dừng truyền trước giờ bắt đầu', 'error'); return;
+        }
         inf.active = false;
         inf.endTime = getSlotTimeLabel(state.activeSlotIndex);
         inf.endDate = getSlotDateLabel(state.activeSlotIndex);
@@ -11406,7 +11422,12 @@ let adminDetailsCloseTimer = null;
         return;
       }
 
-      inf.drug = newDrug;
+      if (!isActive) {
+const s = getMinuteOffsetForDateTime(newStartDate || inf.startDate, newStart || inf.startTime);
+const e = getMinuteOffsetForDateTime(newEndDate || inf.endDate || getSlotDateLabel(state.activeSlotIndex), newEndRaw || inf.endTime || getSlotTimeLabel(state.activeSlotIndex));
+if (e < s) { showToast('Giờ dừng không thể trước giờ bắt đầu', 'error'); return; }
+}
+inf.drug = newDrug;
       inf.rate = newRate;
       inf.total = null;
       if (newStart) {
