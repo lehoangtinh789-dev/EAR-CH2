@@ -5672,6 +5672,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     let sharedDiagnosisOptions = null;
     let sharedProcedureOptions = null;
     let sharedStaffDirectory = null;
+    // Xóa danh sách nhân viên cũ còn lưu trên trình duyệt.
+    try { localStorage.removeItem(STAFF_DIRECTORY_KEY); } catch (_) {}
     const INSTITUTION_OPTIONS_KEYS = {
       hospital: 'or_institution_hospitals_v1',
       performingDepartment: 'or_institution_performing_departments_v1',
@@ -6860,7 +6862,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           customFluids: JSON.parse(localStorage.getItem(CUSTOM_FLUIDS_KEY) || '[]'),
           drugOverrides: JSON.parse(localStorage.getItem(DRUG_OVERRIDES_KEY) || '{}'),
           fluidOverrides: JSON.parse(localStorage.getItem(FLUID_OVERRIDES_KEY) || '{}'),
-          staffDirectory: JSON.parse(localStorage.getItem(STAFF_DIRECTORY_KEY) || '{}'),
+          staffDirectory: {},
           diagnosisOptions: JSON.parse(localStorage.getItem(DIAGNOSIS_OPTIONS_KEY) || 'null'),
           procedureOptions: JSON.parse(localStorage.getItem(PROCEDURE_OPTIONS_KEY) || 'null')
         };
@@ -7078,7 +7080,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         const drafts = [];
         let importedDrugs = null, importedFluids = null;
         let importedDrugOverrides = null, importedFluidOverrides = null;
-        let importedStaffDirectory = null, importedDiagnosisOptions = null, importedProcedureOptions = null;
+        let importedDiagnosisOptions = null, importedProcedureOptions = null;
 
         // Nhận diện các kiểu đóng gói hồ sơ đơn, danh sách, backup cũ/mới và bản nháp hiện tại.
         const containers = [
@@ -7120,7 +7122,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         importedFluids = Array.isArray(config.customFluids) ? config.customFluids : (Array.isArray(config.fluids) ? config.fluids : null);
         importedDrugOverrides = config.drugOverrides && typeof config.drugOverrides === 'object' ? config.drugOverrides : null;
         importedFluidOverrides = config.fluidOverrides && typeof config.fluidOverrides === 'object' ? config.fluidOverrides : null;
-        importedStaffDirectory = config.staffDirectory && typeof config.staffDirectory === 'object' ? config.staffDirectory : null;
         importedDiagnosisOptions = Array.isArray(config.diagnosisOptions) ? config.diagnosisOptions : null;
         importedProcedureOptions = Array.isArray(config.procedureOptions) ? config.procedureOptions : null;
 
@@ -7188,7 +7189,6 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         if (importedFluids) { localStorage.setItem(CUSTOM_FLUIDS_KEY, JSON.stringify(importedFluids)); customFluids = importedFluids; }
         if (importedDrugOverrides) localStorage.setItem(DRUG_OVERRIDES_KEY, JSON.stringify(importedDrugOverrides));
         if (importedFluidOverrides) localStorage.setItem(FLUID_OVERRIDES_KEY, JSON.stringify(importedFluidOverrides));
-        if (importedStaffDirectory) localStorage.setItem(STAFF_DIRECTORY_KEY, JSON.stringify(importedStaffDirectory));
         if (importedDiagnosisOptions) localStorage.setItem(DIAGNOSIS_OPTIONS_KEY, JSON.stringify(importedDiagnosisOptions));
         if (importedProcedureOptions) localStorage.setItem(PROCEDURE_OPTIONS_KEY, JSON.stringify(importedProcedureOptions));
         renderClinicalOptionLists();
@@ -7380,7 +7380,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 /* F · STAFF DIRECTORY AND CLINICAL LOOKUPS */
     function getStaffDirectory() {
       if (sharedStaffDirectory !== null) return sharedStaffDirectory;
-      try { return JSON.parse(localStorage.getItem(STAFF_DIRECTORY_KEY) || '{}'); } catch (_) { return {}; }
+      // Chỉ dùng danh sách từ đường link ngoài.
+      return {};
     }
 
     function normalizeStaffHeader(value) {
@@ -7524,6 +7525,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       if (!codeEl || !nameEl) return;
       const query = codeEl.value.trim().toLocaleUpperCase('vi');
       const directory = getStaffDirectory();
+      // Chưa tải được danh sách: giữ nguyên họ tên đã có trong phiếu.
+      if (!Object.keys(directory).length) return;
       const exact = directory[query];
       if (exact) {
         nameEl.value = exact.name;
@@ -7954,13 +7957,13 @@ let adminDetailsCloseTimer = null;
     document.addEventListener('pointerdown', event => {
       if (!document.body.classList.contains('admin-details-open')) return;
       const target = event.target;
-      if (target?.closest?.('#header-collapsible-body, #toggle-header-btn, #input-focus-sheet-backdrop')) return;
+      if (target?.closest?.('#header-collapsible-body, #toggle-header-btn')) return;
       toggleHeaderDetails();
     }, true);
 
     // Chặn thao tác nhập liệu và mở dropdown bên ngoài phần hành chính trong thời gian tạm mở.
     (function installAdminDetailsInteractionGuard() {
-      const outsideAdmin = target => !target.closest('#header-collapsible-body, #toggle-header-btn, #input-focus-sheet-backdrop');
+      const outsideAdmin = target => !target.closest('#header-collapsible-body, #toggle-header-btn');
       const blockedTarget = target => target?.closest?.(
         'input, textarea, select, details > summary, [role="combobox"], .vital-quick-select, .patient-choice-btn'
       );
@@ -13148,107 +13151,59 @@ let adminDetailsCloseTimer = null;
     // Đồng bộ trạng thái khóa khi mở lại hồ sơ / tải lại ứng dụng.
     startMedicationReminderMonitor();
 
-    // Tự đưa trường nhập liệu vào vùng nhìn thấy phía trên bàn phím ảo (iOS Safari/Android).
-    // Ưu tiên cuộn panel/modal đang chứa trường; nếu không có thì cuộn trang.
+    // Giữ ô đang nhập ở trên bàn phím ảo: thêm khoảng đệm rồi tự cuộn.
     (() => {
-      const isMobileLayout = () =>
-        window.matchMedia('(max-width: 1023px)').matches ||
-        (navigator.maxTouchPoints > 0 && window.innerWidth < 1200);
-      // iOS Safari landscape: visualViewport emits several resize/scroll events
-      // while the keyboard animates. Repositioning the page on each event causes
-      // a visible up/down bounce during typing. Let Safari handle the focused
-      // field natively in this orientation; modal panels already scroll internally.
-      const isTouchLandscape = () => navigator.maxTouchPoints > 0 &&
-        window.matchMedia('(orientation: landscape) and (max-width: 1024px)').matches;
+      const vv = window.visualViewport;
+      if (!vv || !navigator.maxTouchPoints) return;
 
-      let activeField = null;
-      let adjustQueued = false;
+      const FIELD = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, [contenteditable="true"]';
+      let padded = null, oldValue = '', oldPriority = '', timer;
 
-      function getVisibleViewport() {
-        const vv = window.visualViewport;
-        return {
-          top: vv ? vv.offsetTop : 0,
-          bottom: vv ? vv.offsetTop + vv.height : window.innerHeight
-        };
+      function findScroller(el) {
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          if (/(auto|scroll)/.test(getComputedStyle(p).overflowY)) return p;
+        }
+        return document.body;
       }
 
-      function adjustFocusedField() {
-        adjustQueued = false;
-        const field = activeField;
-        if (!field || !field.isConnected || document.activeElement !== field ||
-            !isMobileLayout() || isTouchLandscape() || field.type === 'hidden') return;
+      function reset() {
+        if (padded) padded.style.setProperty('padding-bottom', oldValue, oldPriority);
+        padded = null;
+      }
 
-        const viewport = getVisibleViewport();
-        const rect = field.getBoundingClientRect();
-        const marginTop = 84;
-        const marginBottom = 24;
+      function adjust() {
+        const el = document.activeElement;
+        if (!el?.matches(FIELD)) return reset();
+        if (vv.scale > 1.05) return; // đang phóng to thì không can thiệp
+
+        const box = findScroller(el);
+        reset();
+        padded = box;
+        oldValue = box.style.getPropertyValue('padding-bottom');
+        oldPriority = box.style.getPropertyPriority('padding-bottom');
+
+        const keyboard = window.innerHeight - vv.height;
+        if (keyboard > 100) box.style.setProperty('padding-bottom', keyboard + 'px', 'important');
+
+        const r = el.getBoundingClientRect();
+        const top = vv.offsetTop + 60;
+        const bottom = vv.offsetTop + vv.height - 16;
         let delta = 0;
+        if (r.bottom > bottom) delta = Math.min(r.bottom - bottom, r.top - top);
+        else if (r.top < top) delta = r.top - top;
 
-        if (rect.bottom > viewport.bottom - marginBottom) {
-          delta = rect.bottom - (viewport.bottom - marginBottom);
-        } else if (rect.top < viewport.top + marginTop) {
-          delta = rect.top - (viewport.top + marginTop);
-        }
-        if (Math.abs(delta) < 2) return;
-
-        // Cuộn vùng chứa gần nhất có thể cuộn (ví dụ modal, ngăn kéo hành chính).
-        let parent = field.parentElement;
-        while (parent && parent !== document.body && parent !== document.documentElement) {
-          const style = getComputedStyle(parent);
-          const canScroll = /(auto|scroll|overlay)/.test(style.overflowY) &&
-            parent.scrollHeight > parent.clientHeight + 2;
-          if (canScroll) {
-            const before = parent.scrollTop;
-            parent.scrollTop += delta;
-            if (parent.scrollTop !== before) return;
-          }
-          parent = parent.parentElement;
-        }
-
-        // Cuộn tài liệu; dùng instant để tránh giật khi bàn phím đang chuyển động.
-        window.scrollBy({ top: delta, left: 0, behavior: 'auto' });
+        if (box === document.body) window.scrollBy(0, delta);
+        else box.scrollTop += delta;
       }
 
-      function scheduleAdjustment(delay = 80) {
-        if (adjustQueued) return;
-        adjustQueued = true;
-        window.setTimeout(() => {
-          requestAnimationFrame(adjustFocusedField);
-        }, delay);
-      }
+      const schedule = () => {
+        clearTimeout(timer);
+        timer = setTimeout(adjust, 150);
+      };
 
-      document.addEventListener('focusin', event => {
-        const target = event.target;
-        if (!(target instanceof HTMLElement) ||
-            !target.matches('input:not([type="hidden"]), textarea, select')) return;
-        activeField = target;
-        // Ở iPhone ngang không tự cuộn theo visualViewport: tránh giật trang
-        // khi bàn phím ảo thay đổi chiều cao trong lúc nhập liên tục.
-        if (isTouchLandscape()) return;
-        // Safari thường cập nhật visualViewport sau khi focus và sau khi bàn phím xuất hiện.
-        scheduleAdjustment(250);
-        window.setTimeout(() => scheduleAdjustment(80), 500);
-      }, true);
-
-      document.addEventListener('focusout', event => {
-        if (event.target === activeField) {
-          window.setTimeout(() => {
-            if (document.activeElement !== activeField) activeField = null;
-          }, 100);
-        }
-      }, true);
-
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-          if (!isTouchLandscape()) scheduleAdjustment(100);
-        });
-        window.visualViewport.addEventListener('scroll', () => {
-          if (!isTouchLandscape()) scheduleAdjustment(100);
-        });
-      }
-      window.addEventListener('orientationchange', () => {
-        if (!isTouchLandscape()) scheduleAdjustment(350);
-      });
+      document.addEventListener('focusin', schedule);
+      document.addEventListener('focusout', schedule);
+      vv.addEventListener('resize', schedule);
     })();
     // Menu chọn nhanh được đưa ra body và tự căn trong visual viewport (đặc biệt Safari/iPhone).
     (() => {
@@ -15224,339 +15179,6 @@ html body:not(#_):not(#__) .vital-quick-select[open] > summary svg { transform:r
 
 
 <!-- Input Focus Sheet: chỉ áp dụng cho 7 trường được chỉ định trên phone/tablet -->
-<style id="input-focus-sheet-styles">
-  /* Không để các nút Hủy/Lưu của sheet rơi vào luồng trang khi sheet đóng. */
-  #input-focus-sheet-backdrop { display: none; }
-  @media (max-width: 1024px), (any-pointer: coarse) {
-    #input-focus-sheet-backdrop {
-      display: flex;
-      position: fixed; inset: 0; z-index: 99990;
-      display: flex; align-items: flex-end; justify-content: center;
-      background: rgba(2, 6, 23, .58);
-      -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
-      opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity .22s ease, visibility .22s ease;
-      overscroll-behavior: contain;
-    }
-    #input-focus-sheet-backdrop.is-open {
-      opacity: 1; visibility: visible; pointer-events: auto;
-    }
-    #input-focus-sheet {
-      width: 100%; max-width: 760px;
-      height: min(520px, var(--ifs-available-height, 70dvh));
-      max-height: calc(var(--ifs-available-height, 70dvh) - 8px);
-      position: absolute; left: 50%;
-      bottom: var(--ifs-keyboard-gap, 0px);
-      transform: translate(-50%, 24px);
-      display: flex; flex-direction: column;
-      overflow: hidden;
-      background: linear-gradient(145deg, #f8fbff 0%, #eef5ff 52%, #f4f1ff 100%); color: #243247;
-      border: 1px solid rgba(148,163,184,.28);
-      border-bottom: 0;
-      border-radius: 22px 22px 0 0;
-      box-shadow: 0 -12px 40px rgba(0,0,0,.28);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      /* Chỉ animate transform khi mở/đóng; không animate kích thước theo bàn phím. */
-      transition: transform .24s cubic-bezier(.2,.8,.2,1);
-      will-change: transform;
-    }
-    #input-focus-sheet-backdrop.is-open #input-focus-sheet {
-      transform: translate(-50%, 0);
-    }
-    #input-focus-sheet .ifs-header {
-      min-height: 58px; flex: 0 0 auto;
-      display: grid; grid-template-columns: 76px minmax(0,1fr) 76px;
-      align-items: center; gap: 8px;
-      padding: 8px 14px;
-      border-bottom: 1px solid rgba(148,163,184,.18);
-    }
-    #input-focus-sheet .ifs-title {
-      min-width: 0; text-align: center; font-size: 14px;
-      line-height: 1.3; font-weight: 750; color: #243247;
-    }
-    #input-focus-sheet button {
-      min-height: 40px; border-radius: 12px; font-size: 13px;
-      font-weight: 700; touch-action: manipulation;
-    }
-    #input-focus-sheet .ifs-cancel { color: #475569; background: linear-gradient(135deg,#f1f5f9,#e8eef7); border: 1px solid #fff; }
-    #input-focus-sheet .ifs-save { color: #23415f; background: linear-gradient(135deg,#ccecff,#dce7ff); border: 1px solid #fff; box-shadow: 0 3px 10px rgba(96,145,190,.16); }
-    #input-focus-sheet .ifs-editor-wrap {
-      flex: 1 1 auto; min-height: 80px; overflow-y: auto;
-      padding: 14px; overscroll-behavior: contain;
-    }
-    #input-focus-sheet .ifs-editor {
-      display: block; width: 100%; min-height: 100%;
-      /* Cho phép bàn phím hệ thống bật ngay khi editor nhận focus. */
-      pointer-events: auto; touch-action: manipulation;
-      resize: none; outline: none;
-      border: 1px solid rgba(148,163,184,.38);
-      border-radius: 16px; background: linear-gradient(145deg,#ffffff,#f5f8ff); color: #243247;
-      padding: 15px; font: 500 17px/1.55 Inter, system-ui, sans-serif;
-      caret-color: #4b91c7;
-      -webkit-appearance: none; appearance: none;
-    }
-    #input-focus-sheet input.ifs-editor { min-height: 64px; height: 100%; }
-    #input-focus-sheet .ifs-editor:focus {
-      border-color: #8bbde0; box-shadow: 0 0 0 3px rgba(139,189,224,.18);
-    }
-    #input-focus-sheet .ifs-suggestions {
-      flex: 0 0 auto; display: flex; gap: 8px;
-      overflow-x: auto; white-space: nowrap;
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-      border-top: 1px solid rgba(148,163,184,.2);
-      background: linear-gradient(90deg,#f0f6fc,#f5f2ff); scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    #input-focus-sheet .ifs-suggestions::-webkit-scrollbar { display:none; }
-    #input-focus-sheet .ifs-chip {
-      flex: 0 0 auto; min-height: 36px; padding: 0 13px;
-      color: #405a75; background: linear-gradient(135deg,#e2f1fb,#ecebfa);
-      border: 1px solid rgba(154,184,211,.42); border-radius: 999px;
-    }
-    body.ifs-sheet-open { overflow: hidden !important; overscroll-behavior: none !important; }
-  }
-  @media (max-width: 480px) {
-    #input-focus-sheet { border-radius: 20px 20px 0 0; }
-    #input-focus-sheet .ifs-editor-wrap { padding: 12px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #input-focus-sheet, #input-focus-sheet-backdrop { transition: none !important; }
-  }
-</style>
-<script id="input-focus-sheet-script">
-(() => {
-  'use strict';
-  const fieldLabels = {
-    'clinical-allergy': 'Dị ứng',
-    'clinical-findings': 'Bất thường lâm sàng/cận lâm sàng liên quan GMHS',
-    'clinical-history': 'Tiền sử/thuốc liên quan đến GMHS',
-    'airway-note-peripheral': 'Vị trí đặt tĩnh mạch ngoại biên',
-    'airway-note-central': 'Vị trí đặt tĩnh mạch trung tâm',
-    'airway-note-arterial': 'Vị trí đặt động mạch xâm lấn',
-    'airway-notes': 'Diễn biến và lưu ý khác'
-  };
-  // Bao phủ iPad cả dọc và ngang, kể cả iPad Pro có CSS width lớn.
-  // iPadOS có thể báo Safari desktop và chiều rộng lớn; nhận diện thêm bằng
-  // nền tảng MacIntel + cảm ứng đa điểm, đồng thời hỗ trợ iPad dùng trackpad.
-  const mobileTablet = window.matchMedia('(max-width: 1024px), (any-pointer: coarse)');
-  const isIPadOS = /iPad/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let activeOriginal = null;
-  let activeEditor = null;
-  let savedBodyOverflow = '';
-  let savedScrollY = 0;
-  let viewportRaf = 0;
-  let lastViewportHeight = -1;
-  let lastKeyboardGap = -1;
-
-  const backdrop = document.createElement('div');
-  backdrop.id = 'input-focus-sheet-backdrop';
-  backdrop.setAttribute('aria-hidden', 'true');
-  backdrop.innerHTML = `
-    <section id="input-focus-sheet" role="dialog" aria-modal="true" aria-labelledby="ifs-title">
-      <header class="ifs-header">
-        <button type="button" class="ifs-cancel">Hủy</button>
-        <div class="ifs-title" id="ifs-title"></div>
-        <button type="button" class="ifs-save">Lưu</button>
-      </header>
-      <div class="ifs-editor-wrap"></div>
-      <div class="ifs-suggestions" aria-label="Gợi ý nhanh"></div>
-    </section>`;
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!document.body.contains(backdrop)) document.body.appendChild(backdrop);
-  });
-  if (document.body) document.body.appendChild(backdrop);
-
-  const sheet = backdrop.querySelector('#input-focus-sheet');
-  const editorWrap = backdrop.querySelector('.ifs-editor-wrap');
-  const suggestions = backdrop.querySelector('.ifs-suggestions');
-  const title = backdrop.querySelector('.ifs-title');
-
-  function isEnabled() { return mobileTablet.matches || isIPadOS; }
-
-  // Gộp resize/scroll của visualViewport vào một frame; chỉ cập nhật khi giá trị đổi.
-  function updateViewport() {
-    if (!backdrop.classList.contains('is-open') || viewportRaf) return;
-    viewportRaf = requestAnimationFrame(() => {
-      viewportRaf = 0;
-      if (!backdrop.classList.contains('is-open')) return;
-      const vv = window.visualViewport;
-      const visibleHeight = Math.max(240, vv ? vv.height : window.innerHeight);
-      const offsetTop = vv ? vv.offsetTop : 0;
-      const keyboardGap = Math.max(0, window.innerHeight - visibleHeight - offsetTop);
-      const roundedHeight = Math.round(visibleHeight);
-      const roundedGap = Math.round(keyboardGap);
-      if (Math.abs(roundedHeight - lastViewportHeight) >= 2) {
-        sheet.style.setProperty('--ifs-available-height', roundedHeight + 'px');
-        lastViewportHeight = roundedHeight;
-      }
-      if (Math.abs(roundedGap - lastKeyboardGap) >= 2) {
-        sheet.style.setProperty('--ifs-keyboard-gap', roundedGap + 'px');
-        lastKeyboardGap = roundedGap;
-      }
-    });
-  }
-
-  function suggestionList(id) {
-    if (id === 'clinical-allergy') return ['Không ghi nhận', 'Có'];
-    if (id === 'airway-note-peripheral' || id === 'airway-note-central' || id === 'airway-note-arterial') {
-      return ['Tay trái', 'Tay phải'];
-    }
-    return ['Không ghi nhận'];
-  }
-
-  function addSuggestion(value) {
-    if (!activeEditor) return;
-    const current = activeEditor.value || '';
-    if (activeEditor.tagName === 'TEXTAREA') {
-      activeEditor.value = current.trim() ? current.replace(/\s+$/, '') + '\n' + value : value;
-    } else {
-      activeEditor.value = value;
-    }
-    activeEditor.focus({ preventScroll: true });
-    activeEditor.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  function openSheet(original) {
-    if (!isEnabled() || !original || !document.body.contains(original)) return;
-    if (activeOriginal === original && backdrop.classList.contains('is-open')) return;
-    if (activeOriginal) closeSheet(false);
-
-    activeOriginal = original;
-    savedScrollY = window.scrollY;
-    savedBodyOverflow = document.body.style.overflow;
-    document.body.classList.add('ifs-sheet-open');
-
-    const editor = original.cloneNode(false);
-    editor.removeAttribute('id');
-    editor.removeAttribute('name');
-    editor.removeAttribute('oninput');
-    editor.removeAttribute('onchange');
-    editor.removeAttribute('onkeyup');
-    editor.removeAttribute('onblur');
-    editor.className = 'ifs-editor';
-    editor.removeAttribute('style');
-    editor.value = original.value || '';
-    if (editor.tagName === 'TEXTAREA') {
-      editor.rows = Math.max(4, Math.min(9, Number(original.rows) || 4));
-    }
-    // Đưa editor vào DOM trước khi mở sheet để iOS có thể focus ngay trong
-    // cùng thao tác chạm (không đợi animation hoặc setTimeout).
-    editor.setAttribute('autofocus', '');
-    editor.setAttribute('tabindex', '0');
-    activeEditor = editor;
-    editorWrap.replaceChildren(editor);
-    title.textContent = fieldLabels[original.id] || 'Nhập thông tin';
-
-    suggestions.replaceChildren();
-    suggestionList(original.id).forEach(value => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'ifs-chip';
-      chip.textContent = value;
-      chip.addEventListener('click', () => addSuggestion(value));
-      suggestions.appendChild(chip);
-    });
-
-    backdrop.classList.add('is-open');
-    backdrop.setAttribute('aria-hidden', 'false');
-    updateViewport();
-
-    // DIRECT INPUT: focus đồng bộ ngay trong pointerdown/touch gesture.
-    // Không dùng timeout/animation-end vì iOS có thể chặn bàn phím nếu mất user activation.
-    const editorToFocus = activeEditor;
-    if (editorToFocus && editorToFocus.isConnected) {
-      try {
-        editorToFocus.focus({ preventScroll: true });
-      } catch (_) {
-        editorToFocus.focus();
-      }
-      if (editorToFocus.tagName === 'INPUT' && typeof editorToFocus.select === 'function') {
-        try { editorToFocus.select(); } catch (_) {}
-      }
-    }
-  }
-
-  function closeSheet(commit) {
-    if (!activeOriginal) return;
-    const original = activeOriginal;
-    const editor = activeEditor;
-    if (commit && editor) {
-      original.value = editor.value;
-      const eventName = original.hasAttribute('oninput') ? 'input' :
-        (original.hasAttribute('onchange') ? 'change' : 'input');
-      original.dispatchEvent(new Event(eventName, { bubbles: true }));
-      if (eventName !== 'change' && original.hasAttribute('onchange')) {
-        original.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
-    backdrop.classList.remove('is-open');
-    backdrop.setAttribute('aria-hidden', 'true');
-    if (viewportRaf) {
-      cancelAnimationFrame(viewportRaf);
-      viewportRaf = 0;
-    }
-    lastViewportHeight = -1;
-    lastKeyboardGap = -1;
-    if (editor && document.activeElement === editor) editor.blur();
-    document.body.classList.remove('ifs-sheet-open');
-    document.body.style.overflow = savedBodyOverflow;
-    activeOriginal = null;
-    activeEditor = null;
-    editorWrap.replaceChildren();
-    if (window.scrollY !== savedScrollY) window.scrollTo({ top: savedScrollY, behavior: 'instant' });
-  }
-
-  // Bắt ngay lần chạm đầu tiên (kể cả chạm nhãn) và mở bàn phím trong user gesture.
-  document.addEventListener('pointerdown', event => {
-    if (!isEnabled() || backdrop.classList.contains('is-open')) return;
-    let target = event.target;
-    if (target?.tagName === 'LABEL' && target.htmlFor) {
-      target = document.getElementById(target.htmlFor);
-    } else {
-      target = target?.closest?.('input, textarea');
-    }
-    if (!target || !fieldLabels[target.id]) return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    openSheet(target);
-  }, true);
-
-  document.addEventListener('focusin', event => {
-    const target = event.target;
-    if (!isEnabled() || !target || !fieldLabels[target.id]) return;
-    if (backdrop.contains(target)) return;
-    event.preventDefault();
-    target.blur();
-    openSheet(target);
-  }, true);
-
-  backdrop.querySelector('.ifs-cancel').addEventListener('click', () => closeSheet(false));
-  backdrop.querySelector('.ifs-save').addEventListener('click', () => closeSheet(true));
-  backdrop.addEventListener('click', event => {
-    if (event.target === backdrop) closeSheet(false);
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && backdrop.classList.contains('is-open')) {
-      event.preventDefault();
-      closeSheet(false);
-    }
-  });
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', updateViewport, { passive: true });
-    window.visualViewport.addEventListener('scroll', updateViewport, { passive: true });
-  }
-  window.addEventListener('resize', () => {
-    if (!isEnabled() && backdrop.classList.contains('is-open')) closeSheet(false);
-    updateViewport();
-  }, { passive: true });
-  mobileTablet.addEventListener?.('change', event => {
-    if (!event.matches && !isIPadOS && backdrop.classList.contains('is-open')) closeSheet(false);
-  });
-})();
-</script>
 
 </body>
 </html>
