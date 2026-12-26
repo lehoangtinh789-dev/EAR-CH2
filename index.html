@@ -13721,7 +13721,7 @@ body.light-mode #fullscreen-inputs-dropdown > summary {
 body.light-mode #fullscreen-inputs-dropdown .vital-field,
 body.light-mode #fullscreen-inputs-dropdown > div > .grid > div:has(#in-mac),
 body.light-mode #additional-vitals-fields > div {
-  background:linear-gradient(135deg,#eef6ff 0%,#effaf8 100%) !important;
+  background:linear-gradient(135deg,#c7dcff 0%,#f3f0ff 100%) !important;
   border:2px solid #fff !important;
   box-shadow:0 2px 8px rgba(51,65,85,.055),inset 0 1px 0 rgba(255,255,255,.88) !important;
 }
@@ -13938,34 +13938,34 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number inp
   box-shadow:none !important;text-shadow:none !important;
 }
 #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field input::placeholder { color:#94a3b8 !important;opacity:1; }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range {
-  display:block;width:100%;height:22px;margin:4px 0 0;padding:0;
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range {
+  display:block;width:100%;height:5px;margin:7px 0 1px;padding:0;
   border:0;border-radius:999px;appearance:none;-webkit-appearance:none;
   background:transparent;cursor:pointer;touch-action:pan-y;
   -webkit-tap-highlight-color:transparent;
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-webkit-slider-runnable-track {
-  height:7px;border-radius:999px;
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-runnable-track {
+  height:5px;border-radius:999px;
   background:linear-gradient(90deg,var(--range-accent,#159b89) 0%,var(--range-accent,#159b89) var(--range-progress,0%),#dbe3e9 var(--range-progress,0%),#dbe3e9 100%);
   box-shadow:inset 0 1px 2px rgba(15,23,42,.08);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-moz-range-track {
-  height:7px;border-radius:999px;background:#dbe3e9;box-shadow:inset 0 1px 2px rgba(15,23,42,.08);
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-track {
+  height:5px;border-radius:999px;background:#dbe3e9;box-shadow:inset 0 1px 2px rgba(15,23,42,.08);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-moz-range-progress {
-  height:7px;border-radius:999px;background:var(--range-accent,#159b89);
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-progress {
+  height:5px;border-radius:999px;background:var(--range-accent,#159b89);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-webkit-slider-thumb {
-  appearance:none;-webkit-appearance:none;width:22px;height:22px;margin-top:-7.5px;
-  border-radius:50%;background:var(--range-accent,#159b89);border:4px solid #fff;
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-thumb {
+  appearance:none;-webkit-appearance:none;width:17px;height:17px;margin-top:-6px;
+  border-radius:50%;background:var(--range-accent,#159b89);border:3px solid #fff;
   box-shadow:0 2px 8px rgba(15,23,42,.24),0 0 0 1px rgba(255,255,255,.65);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-moz-range-thumb {
-  width:15px;height:15px;border-radius:50%;background:var(--range-accent,#159b89);
-  border:4px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.24);
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-thumb {
+  width:12px;height:12px;border-radius:50%;background:var(--range-accent,#159b89);
+  border:3px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.24);
 }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range:focus-visible { outline:0; }
-#active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range:focus-visible::-webkit-slider-thumb {
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range:focus-visible { outline:0; }
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range:focus-visible::-webkit-slider-thumb {
   box-shadow:0 0 0 4px color-mix(in srgb,var(--range-accent,#159b89) 22%,transparent),0 2px 8px rgba(15,23,42,.24);
 }
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field {
@@ -13979,13 +13979,13 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vit
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field > span { color:#cbd5e1 !important; }
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field input[type="number"] { color:#f8fafc !important; }
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field input::placeholder { color:#64748b !important; }
-body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-webkit-slider-runnable-track {
+body:not(.light-mode) #fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-runnable-track {
   background:linear-gradient(90deg,var(--range-accent,#159b89) 0%,var(--range-accent,#159b89) var(--range-progress,0%),#475569 var(--range-progress,0%),#475569 100%);
 }
-body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-moz-range-track { background:#475569; }
+body:not(.light-mode) #fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-track { background:#475569; }
 @media (prefers-reduced-motion:no-preference) {
-  #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range::-webkit-slider-thumb { transition:box-shadow .15s ease,transform .15s ease; }
-  #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field .vital-range:active::-webkit-slider-thumb { transform:scale(1.06); }
+  #fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-thumb { transition:box-shadow .15s ease,transform .15s ease; }
+  #fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range:active::-webkit-slider-thumb { transform:scale(1.06); }
 }
 </style>
 
@@ -14023,15 +14023,15 @@ body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel .vent-number.vit
 #active-slot-toolbar .clinical-vent-panel .vent-heading {
   color:#8a5a08 !important;
 }
-#active-slot-toolbar .clinical-vent-panel .vital-range::-webkit-slider-runnable-track {
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-webkit-slider-runnable-track {
   background:linear-gradient(90deg,var(--range-accent,#159b89) 0%,var(--range-accent,#159b89) var(--range-progress,0%),
     color-mix(in srgb,var(--range-accent,#159b89) 12%,#fff) var(--range-progress,0%),
     color-mix(in srgb,var(--range-accent,#159b89) 12%,#fff) 100%) !important;
 }
-#active-slot-toolbar .clinical-vent-panel .vital-range::-moz-range-track {
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-track {
   background:color-mix(in srgb,var(--range-accent,#159b89) 12%,#fff) !important;
 }
-#active-slot-toolbar .clinical-vent-panel .vital-range::-moz-range-progress {
+#fullscreen-inputs-dropdown#fullscreen-inputs-dropdown .vital-range::-moz-range-progress {
   background:var(--range-accent,#159b89) !important;
 }
 body:not(.light-mode) #active-slot-toolbar .clinical-vent-panel {
@@ -15180,6 +15180,22 @@ html body:not(#_):not(#__) .vital-quick-select[open] > summary svg { transform:r
 
 <!-- Input Focus Sheet: chỉ áp dụng cho 7 trường được chỉ định trên phone/tablet -->
 
+<style id="copy-previous-button-color-sync">
+/* Hai nút "Chép mốc trước" dùng chung màu của nút Sinh hiệu. */
+html body:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) #active-slot-toolbar button[onclick="inheritVentToCurrentSlot()"] {
+  background:linear-gradient(135deg,#047857,#0f766e) !important;
+  color:#fff !important;
+  border-color:transparent !important;
+}
+</style>
+<style id="vent-field-color-sync">
+/* Ô thông số máy thở dùng cùng nền và viền với ô sinh hiệu (chế độ sáng). */
+html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) #active-slot-toolbar .clinical-vent-panel .vent-number.vital-field {
+  background:linear-gradient(135deg,#c7dcff 0%,#f3f0ff 100%) !important;
+  border:2px solid #fff !important;
+  box-shadow:0 2px 8px rgba(51,65,85,.055),inset 0 1px 0 rgba(255,255,255,.88) !important;
+}
+</style>
 </body>
 </html>
 
