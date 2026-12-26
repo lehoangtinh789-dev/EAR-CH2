@@ -13254,6 +13254,8 @@ let adminDetailsCloseTimer = null;
     (() => {
       const selector = '.vital-quick-select';
       const openedMenus = new Set();
+      const fades = new WeakMap();
+      const fadeTime = ms => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
       function placeQuickMenu(details) {
         const summary = details.querySelector(':scope > summary');
         const menu = details.querySelector(':scope > .vital-quick-options') ||
@@ -13300,23 +13302,42 @@ let adminDetailsCloseTimer = null;
       }
       function restoreQuickMenu(details) {
         const menu = document.querySelector(`[data-quick-menu-owner="${details.dataset.quickMenuId}"]`);
-        if (!menu) return;
-        menu.classList.remove('vital-menu-viewport');
-        menu.removeAttribute('style');
-        menu.removeAttribute('data-quick-menu-owner');
-        details.appendChild(menu);
         openedMenus.delete(details);
+        if (!menu) return;
+        fades.get(menu)?.cancel();
+        const from = getComputedStyle(menu).opacity;
+        menu.style.pointerEvents = 'none';
+        const fade = menu.animate([{ opacity: from }, { opacity: 0 }],
+          { duration: fadeTime(150), easing: 'ease-in', fill: 'forwards' });
+        fades.set(menu, fade);
+        fade.onfinish = () => {
+          menu.classList.remove('vital-menu-viewport');
+          menu.removeAttribute('style');
+          menu.removeAttribute('data-quick-menu-owner');
+          details.appendChild(menu);
+          fade.cancel();
+        };
       }
       document.querySelectorAll(selector).forEach((details, index) => {
         details.dataset.quickMenuId = 'quick-vital-' + index;
         details.addEventListener('toggle', () => {
           if (details.open) {
-            const menu = details.querySelector(':scope > .vital-quick-options');
+            // Menu có thể vẫn đang mờ dần ngoài details khi người dùng mở lại.
+            const menu = details.querySelector(':scope > .vital-quick-options') ||
+              document.querySelector(`[data-quick-menu-owner="${details.dataset.quickMenuId}"]`);
             if (!menu) return;
+            fades.get(menu)?.cancel();
+            menu.style.pointerEvents = '';
+            menu.style.visibility = 'hidden';
             menu.dataset.quickMenuOwner = details.dataset.quickMenuId;
             document.body.appendChild(menu);
             openedMenus.add(details);
-            requestAnimationFrame(() => placeQuickMenu(details));
+            requestAnimationFrame(() => {
+              if (!details.open) return;
+              placeQuickMenu(details);
+              fades.set(menu, menu.animate([{ opacity: 0 }, { opacity: 1 }],
+                { duration: fadeTime(180), easing: 'ease-out' }));
+            });
           } else {
             restoreQuickMenu(details);
           }
@@ -15040,6 +15061,31 @@ body:not(.light-mode) .vital-quick-select > summary:focus-visible { outline-colo
 @media print { .vital-quick-select > summary { display:none !important; } }
 </style>
 
+
+<style id="vital-quick-uniform">
+/* Nút chọn nhanh đều nhau + mũi tên xoay theo trạng thái đóng/mở */
+html body:not(#_):not(#__) .vital-quick-select > summary {
+  box-sizing:border-box !important; width:18px !important; height:18px !important;
+  min-width:0 !important; min-height:0 !important; padding:0 !important; border-radius:6px !important;
+}
+html body:not(#_):not(#__) .vital-quick-select > summary svg {
+  display:block; flex:0 0 auto; width:11px; height:11px;
+  transform:rotate(0deg); transition:transform .2s ease;
+}
+html body:not(#_):not(#__) .vital-quick-select[open] > summary svg { transform:rotate(180deg); }
+/* Các giá trị xếp lưới, ô bằng nhau: 4 cột (menu 9 giá trị: 3 cột) */
+@media screen {
+  .vital-quick-options { display:grid; grid-template-columns:repeat(4,40px); gap:4px; }
+  .vital-quick-options:has(> button:nth-child(9):last-child) { grid-template-columns:repeat(3,40px); }
+  html body:not(#_):not(#__) .vital-quick-options button {
+    box-sizing:border-box !important; width:100% !important; min-width:0 !important;
+    height:30px !important; min-height:0 !important; padding:0 !important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html body:not(#_):not(#__) .vital-quick-select > summary svg { transition:none; }
+}
+</style>
 
 <style id="header-action-buttons-unified">
 /* 26 · HEADER ACTION BUTTONS · cascade order intentionally preserved */
