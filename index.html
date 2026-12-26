@@ -3562,7 +3562,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
               <label for="pt-hospital" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Bệnh viện</label>
               <select id="pt-hospital" onchange="handleInstitutionFieldChange('hospital')"
                 class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
-                <option value="">-- Chọn bệnh viện --</option><option value="__other">+ Nhập mới</option>
+                <option value="">-- Chọn bệnh viện --</option><option value="__other">⊕ Nhập mới</option>
               </select>
               <div class="flex gap-1 mt-1">
                 <input id="pt-hospital-other" type="text" placeholder="Nhập tên bệnh viện mới" oninput="handleInstitutionFieldChange('hospital', true)"
@@ -3575,7 +3575,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
               <label for="pt-performing-department" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Khoa thực hiện</label>
               <select id="pt-performing-department" onchange="handleInstitutionFieldChange('performingDepartment')"
                 class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
-                <option value="">-- Chọn khoa thực hiện --</option><option value="__other">+ Nhập mới</option>
+                <option value="">-- Chọn khoa thực hiện --</option><option value="__other">⊕ Nhập mới</option>
               </select>
               <div class="flex gap-1 mt-1">
                 <input id="pt-performing-department-other" type="text" placeholder="Nhập khoa thực hiện mới" oninput="handleInstitutionFieldChange('performingDepartment', true)"
@@ -3588,7 +3588,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
               <label for="pt-treatment-department" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Khoa điều trị</label>
               <select id="pt-treatment-department" onchange="handleInstitutionFieldChange('treatmentDepartment')"
                 class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-sky-400 focus:outline-none">
-                <option value="">-- Chọn khoa điều trị --</option><option value="__other">+ Nhập mới</option>
+                <option value="">-- Chọn khoa điều trị --</option><option value="__other">⊕ Nhập mới</option>
               </select>
               <div class="flex gap-1 mt-1">
                 <input id="pt-treatment-department-other" type="text" placeholder="Nhập khoa điều trị mới" oninput="handleInstitutionFieldChange('treatmentDepartment', true)"
@@ -3953,11 +3953,11 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                   </select>
                   <button id="remove-slot-step-btn" onclick="removeLastTimeSlot()" title="Xóa bớt 1 cột cuối bảng theo bước nhảy"
                     class="hover:bg-rose-900/60 text-rose-300 text-xs font-semibold px-2.5 py-1.5 border-r border-slate-700 active:scale-95 transition whitespace-nowrap">
-                    −5 phút
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg> 5 phút
                   </button>
                   <button id="add-slot-step-btn" onclick="addNewTimeSlot()" title="Thêm 1 cột vào bảng theo bước nhảy"
                     class="hover:bg-slate-700 text-slate-100 text-xs font-semibold px-2.5 py-1.5 active:scale-95 transition whitespace-nowrap">
-                    +5 phút
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 5 phút
                   </button>
                 </div>
               </div>
@@ -4351,7 +4351,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
                 </button>
                 <button onclick="openAddDrugModal('bolus')"
                   class="bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl active:scale-95 transition flex items-center gap-1 whitespace-nowrap">
-                  <span>＋</span> <span>Thêm thuốc mới</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></span> <span>Thêm thuốc mới</span>
                 </button>
                 <button type="button" onclick="openMedicationReminderModal()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 whitespace-nowrap"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> Nhắc nhở</button>
               </div>
@@ -4395,7 +4395,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Khởi chạy bơm tiêm điện / TCI</h3>
               <button onclick="openAddDrugModal('infusion')"
                 class="bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-300 text-xs font-bold px-2.5 py-1 rounded-xl active:scale-95 transition flex items-center gap-1">
-                <span>＋</span> <span>Thêm thuốc truyền mới</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></span> <span>Thêm thuốc truyền mới</span>
               </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-1">
@@ -4449,10 +4449,10 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           <!-- Nhập nhanh Dịch Vào -->
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-bold text-sky-300">+ Dịch truyền / Chế phẩm máu (Dịch vào)</span>
+              <span class="text-xs font-bold text-sky-300"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> Dịch vào (Dịch truyền / Chế phẩm máu)</span>
               <button onclick="openAddFluidModal()"
                 class="bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 text-xs font-bold px-2.5 py-1 rounded-xl active:scale-95 transition flex items-center gap-1">
-                <span>＋</span> <span>Thêm dịch mới</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></span> <span>Thêm dịch mới</span>
               </button>
             </div>
             <div id="fluid-in-buttons-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-2 max-h-[145px] overflow-y-auto pr-0.5">
@@ -4464,7 +4464,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           <!-- Nhập nhanh Dịch Ra (Máu mất, Nước tiểu & Dẫn lưu tùy chỉnh) -->
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-rose-300">- Ghi nhận Dịch ra (Máu mất, Nước tiểu, Dẫn lưu)</span>
+              <span class="text-xs font-bold text-rose-300"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg> Dịch ra (Máu mất/ Nước tiểu/ Dẫn lưu)</span>
             </div>
             <div id="fluid-out-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[155px] overflow-y-auto pr-0.5">
               <!-- Render động: Máu mất, Nước tiểu & các loại dịch ra tùy chỉnh -->
@@ -4589,7 +4589,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
         <div>
           <span class="text-[10px] uppercase tracking-wider font-bold text-amber-400">Timeline sự kiện</span>
-          <h3 class="text-base sm:text-lg font-extrabold text-white">＋ Chọn hoặc Nhập Mốc Sự Kiện Khác</h3>
+          <h3 class="text-base sm:text-lg font-extrabold text-white"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> Thêm sự kiện khác</h3>
         </div>
         <button onclick="closeCustomEventModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
@@ -4690,7 +4690,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         <div><label class="block text-slate-400 mb-1">Liều cần dùng</label><div class="flex gap-2"><input id="reminder-dose" type="number" min="0.01" step="any" placeholder="Nhập liều" class="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"/><span id="reminder-unit" class="self-center font-bold text-slate-300">mg</span></div></div>
         <div><label class="block text-slate-400 mb-1">Thời điểm nhắc</label><input id="reminder-datetime" type="datetime-local" class="w-full bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-sm text-white"/></div>
         <p class="reminder-note text-[11px] text-amber-200/80 bg-amber-950/30 border border-amber-500/20 rounded-lg p-2">Chuông/rung và hộp thoại hoạt động khi trang ứng dụng đang mở. Cho phép thông báo nếu trình duyệt yêu cầu.</p>
-        <div class="flex justify-end gap-2"><button onclick="closeMedicationReminderModal()" class="px-3 py-2 rounded-lg bg-slate-700">Đóng</button><button onclick="saveMedicationReminder()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-extrabold">＋ Tạo nhắc nhở</button></div>
+        <div class="flex justify-end gap-2"><button onclick="closeMedicationReminderModal()" class="px-3 py-2 rounded-lg bg-slate-700">Đóng</button><button onclick="saveMedicationReminder()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-extrabold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> Tạo nhắc nhở</button></div>
       </div>
     </div>
   </div>
@@ -4708,7 +4708,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
         <div>
           <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Danh mục thuốc tùy chỉnh</span>
-          <h3 class="text-base sm:text-lg font-extrabold text-white">＋ Thêm Thuốc Mới</h3>
+          <h3 class="text-base sm:text-lg font-extrabold text-white"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> Thêm Thuốc Mới</h3>
         </div>
         <button onclick="closeAddDrugModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
@@ -4803,7 +4803,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
         <div>
           <span class="text-[10px] uppercase tracking-wider font-bold text-sky-400">Danh mục dịch & Xuất nhập</span>
-          <h3 class="text-base sm:text-lg font-extrabold text-white">＋ Thêm Loại Dịch Mới</h3>
+          <h3 class="text-base sm:text-lg font-extrabold text-white"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> Thêm Loại Dịch Mới</h3>
         </div>
         <button onclick="closeAddFluidModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
@@ -5012,7 +5012,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         </button>
         <div id="print-mode-group" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border border-slate-600 bg-slate-950 p-1 shrink-0" role="group" aria-label="Chế độ in">
           <button type="button" id="print-mode-color" aria-label="In màu" title="In màu" aria-pressed="true" onclick="setPrintColorMode('color')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold bg-sky-600 text-white"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.3-3.5 1.7 1.7 0 0 1 1.1-3h1.2A4.2 4.2 0 0 0 21 10.3C21 6.3 17 3 12 3Z"/><path d="M7.5 10h.01M10 7h.01M15 7.5h.01M17 11h.01"/></svg><span class="print-action-label">Màu</span></button>
-          <button type="button" id="print-mode-bw" aria-label="In trắng đen" title="In trắng đen" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"><svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 11h.01"/></svg><span class="print-action-label">Trắng đen</span></button>
+          <button type="button" id="print-mode-bw" aria-label="In trắng đen" title="In trắng đen" aria-pressed="false" onclick="setPrintColorMode('bw')" class="print-mode-option rounded-lg px-2 sm:px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.4em;height:1.4em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="print-action-label">Trắng đen</span></button>
         </div>
         <button type="button" onclick="openSignaturePad()" aria-label="Ký trực tiếp" title="Ký trực tiếp" class="print-preview-action bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-2 sm:px-3 py-2 rounded-xl shadow">
           <svg class="print-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 9.5-9.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9"/></svg><span class="print-action-label">Ký trực tiếp</span>
@@ -7329,8 +7329,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     function updateTimeStepButtonsLabel(step) {
       const addBtn = document.getElementById('add-slot-step-btn');
       const remBtn = document.getElementById('remove-slot-step-btn');
-      if (addBtn) addBtn.textContent = `+${step} phút`;
-      if (remBtn) remBtn.textContent = `−${step} phút`;
+      if (addBtn) addBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> ${step} phút`;
+      if (remBtn) remBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg> ${step} phút`;
     }
 
     function changeTimeStep(newStep) {
@@ -7767,7 +7767,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       getInstitutionOptions(key).forEach(value => {
         const option = document.createElement('option'); option.value = value; option.textContent = value; select.appendChild(option);
       });
-      const other = document.createElement('option'); other.value = '__other'; other.textContent = '+ Nhập mới'; select.appendChild(other);
+      const other = document.createElement('option'); other.value = '__other'; other.textContent = '⊕ Nhập mới'; select.appendChild(other);
       select.value = Array.from(select.options).some(option => option.value === current) ? current : '';
     }
 
@@ -11675,10 +11675,10 @@ let adminDetailsCloseTimer = null;
               class="w-full min-w-0 bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-white focus:border-rose-400 focus:outline-none" />
           </div>
           <div class="grid grid-cols-4 gap-1">
-            <button onclick="adjustOutput('blood', -50)" class="bg-slate-900 hover:bg-slate-700 text-slate-300 rounded py-1 text-[11px] font-mono font-bold">-50</button>
-            <button onclick="adjustOutput('blood', 50)" class="bg-rose-950/70 hover:bg-rose-800 text-rose-200 rounded py-1 text-[11px] font-mono font-bold">+50</button>
-            <button onclick="adjustOutput('blood', 100)" class="bg-rose-950/70 hover:bg-rose-800 text-rose-200 rounded py-1 text-[11px] font-mono font-bold">+100</button>
-            <button onclick="adjustOutput('blood', 250)" class="bg-rose-950/70 hover:bg-rose-800 text-rose-200 rounded py-1 text-[11px] font-mono font-bold">+250</button>
+            <button onclick="adjustOutput('blood', -50)" class="bg-slate-900 hover:bg-slate-700 text-slate-300 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg> 50</button>
+            <button onclick="adjustOutput('blood', 50)" class="bg-rose-950/70 hover:bg-rose-800 text-rose-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 50</button>
+            <button onclick="adjustOutput('blood', 100)" class="bg-rose-950/70 hover:bg-rose-800 text-rose-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 100</button>
+            <button onclick="adjustOutput('blood', 250)" class="bg-rose-950/70 hover:bg-rose-800 text-rose-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 250</button>
           </div>
         </div>
 
@@ -11694,10 +11694,10 @@ let adminDetailsCloseTimer = null;
               class="w-full min-w-0 bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-white focus:border-amber-400 focus:outline-none" />
           </div>
           <div class="grid grid-cols-4 gap-1">
-            <button onclick="adjustOutput('urine', -50)" class="bg-slate-900 hover:bg-slate-700 text-slate-300 rounded py-1 text-[11px] font-mono font-bold">-50</button>
-            <button onclick="adjustOutput('urine', 50)" class="bg-amber-950/70 hover:bg-amber-800 text-amber-200 rounded py-1 text-[11px] font-mono font-bold">+50</button>
-            <button onclick="adjustOutput('urine', 100)" class="bg-amber-950/70 hover:bg-amber-800 text-amber-200 rounded py-1 text-[11px] font-mono font-bold">+100</button>
-            <button onclick="adjustOutput('urine', 250)" class="bg-amber-950/70 hover:bg-amber-800 text-amber-200 rounded py-1 text-[11px] font-mono font-bold">+250</button>
+            <button onclick="adjustOutput('urine', -50)" class="bg-slate-900 hover:bg-slate-700 text-slate-300 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg> 50</button>
+            <button onclick="adjustOutput('urine', 50)" class="bg-amber-950/70 hover:bg-amber-800 text-amber-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 50</button>
+            <button onclick="adjustOutput('urine', 100)" class="bg-amber-950/70 hover:bg-amber-800 text-amber-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 100</button>
+            <button onclick="adjustOutput('urine', 250)" class="bg-amber-950/70 hover:bg-amber-800 text-amber-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 250</button>
           </div>
         </div>
       `;
@@ -11716,10 +11716,10 @@ let adminDetailsCloseTimer = null;
               ×
             </button>
             <div class="grid grid-cols-4 gap-1">
-              <button onclick="adjustCustomOutput(${jsStr(item.id)}, -50)" class="bg-slate-900 hover:bg-slate-700 text-slate-300 rounded py-1 text-[11px] font-mono font-bold">-50</button>
-              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 50)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+50</button>
-              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 100)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+100</button>
-              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 200)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+200</button>
+              <button onclick="adjustCustomOutput(${jsStr(item.id)}, -50)" class="bg-slate-900 hover:bg-slate-700 text-slate-300 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg> 50</button>
+              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 50)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 50</button>
+              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 100)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 100</button>
+              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 200)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> 200</button>
             </div>
           </div>
         `;
@@ -12253,7 +12253,7 @@ let adminDetailsCloseTimer = null;
             const baseDate = getPrintMedicationBaseDate();
             const startLabel = `${startDate && startDate !== baseDate ? formatShortDate(startDate)+' ' : ''}${inf.startTime || '--:--'}`;
             const endLabel = inf.endTime ? `${endDate !== startDate && endDate !== baseDate ? formatShortDate(endDate)+' ' : ''}${inf.endTime}` : 'Đang chạy';
-            return `<div class="pl-1">- <strong>${escapeHtmlAttr(inf.drug)}</strong>: ${inf.rate} <span class="font-mono text-[10px] text-slate-700">(${escapeHtmlAttr(startLabel)} → ${escapeHtmlAttr(endLabel)})</span></div>`;
+            return `<div class="pl-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg> <strong>${escapeHtmlAttr(inf.drug)}</strong>: ${inf.rate} <span class="font-mono text-[10px] text-slate-700">(${escapeHtmlAttr(startLabel)} → ${escapeHtmlAttr(endLabel)})</span></div>`;
           }).join('');
       }
       document.getElementById('print-drugs-summary').innerHTML = drugsHtml || '<p class="italic text-slate-500">Không ghi nhận thuốc</p>';
@@ -12277,7 +12277,7 @@ let adminDetailsCloseTimer = null;
         .map(([name, info]) => `
           <div class="border-b border-dotted border-slate-300 pb-0.5 last:border-b-0">
             <div class="flex justify-between">
-              <span>+ <strong>${escapeHtmlAttr(name)}</strong>:</span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg> <strong>${escapeHtmlAttr(name)}</strong>:</span>
               <strong>${info.total} mL</strong>
             </div>
             <div class="pl-2.5 text-[10px] font-mono text-slate-700">
@@ -12297,7 +12297,7 @@ let adminDetailsCloseTimer = null;
       getCustomFluidsOut().forEach(item => {
         const val = (state.outputs.custom && state.outputs.custom[item.id]) || 0;
         if (val > 0) {
-          fluidsHtml += `<div class="flex justify-between"><span>- ${escapeHtmlAttr(item.name)}:</span><strong>${val} mL</strong></div>`;
+          fluidsHtml += `<div class="flex justify-between"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.2em;flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg> ${escapeHtmlAttr(item.name)}:</span><strong>${val} mL</strong></div>`;
         }
       });
 
