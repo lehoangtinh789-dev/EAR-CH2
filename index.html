@@ -3606,13 +3606,13 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
 
           <div class="col-span-1 lg:col-span-1">
             <label class="block text-[10px] uppercase tracking-wider text-amber-400 font-bold">Cân nặng (kg)</label>
-            <input id="pt-weight" type="number" inputmode="decimal" min="1" max="300" step="0.5" placeholder="60" oninput="updatePatientInfo()"
+            <input id="pt-weight" type="number" inputmode="decimal" min="1" max="300" step="0.5" placeholder="kg" oninput="updatePatientInfo()"
               class="w-full bg-amber-950/40 border border-amber-500/50 rounded-lg px-2 py-1.5 text-sm font-mono font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
           </div>
 
           <div class="col-span-1 lg:col-span-1">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Chiều cao (cm)</label>
-            <input id="pt-height" type="number" inputmode="numeric" min="30" max="230" placeholder="165" oninput="updatePatientInfo()"
+            <input id="pt-height" type="number" inputmode="numeric" min="30" max="230" placeholder="cm" oninput="updatePatientInfo()"
               class="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1.5 text-sm font-mono text-white focus:border-sky-400 focus:outline-none" />
           </div>
 
@@ -3814,8 +3814,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           <span class="text-teal-300">Sugammadex: <strong id="calc-suga" class="font-mono">--</strong></span>
         </div>
         <div class="flex items-center gap-2 font-mono text-[11px] shrink-0">
-          <span class="text-slate-400">GM: <strong id="duration-anes" class="text-emerald-400">00:00</strong></span>
-          <span class="text-slate-400">PT: <strong id="duration-surg" class="text-amber-400">00:00</strong></span>
+          <span class="text-slate-400">GM: <strong id="duration-anes" class="text-emerald-400">--:--</strong></span>
+          <span class="text-slate-400">PT: <strong id="duration-surg" class="text-amber-400">--:--</strong></span>
         </div>
       </div>
     </header>
@@ -4902,10 +4902,10 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       <button type="button" onclick="closeResetModal()" aria-label="Đóng hộp thoại" title="Đóng" class="absolute top-2 right-2 w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xl leading-none">×</button>
       <div class="text-3xl mb-2"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></div>
       <h3 class="text-base font-bold text-white mb-1">Tạo phiếu gây mê mới?</h3>
-      <p class="text-xs text-slate-400 mb-4">“Xóa & Tạo mới” sẽ xóa dữ liệu ca hiện tại. “Mở tab mới” tạo phiếu trống ở tab riêng và giữ nguyên ca đang làm.</p>
+      <p class="text-xs text-slate-400 mb-4">“Lưu & Tạo mới” cất ca hiện tại vào kho hồ sơ rồi mở phiếu trống. “Mở tab mới” tạo phiếu trống ở tab riêng và giữ nguyên ca đang làm.</p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button onclick="closeResetModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">Hủy bỏ</button>
-        <button onclick="executeResetCase()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Xóa & Tạo mới</button>
+        <button onclick="executeResetCase()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Lưu & Tạo mới</button>
         <button onclick="openNewCaseTab()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Mở tab mới</button>
       </div>
     </div>
@@ -5836,8 +5836,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           age: '',
           gender: 'M',
           id: '',
-          weight: 60,
-          height: 165,
+          weight: '',
+          height: '',
           asa: 'II',
           mallampati: '',
           bloodGroup: '',
@@ -6461,6 +6461,20 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         pendingSaveTimer !== null || saveInFlight;
     }
 
+    // Phiếu trắng không được tạo hồ sơ rỗng trong kho.
+    function caseHasData(s) {
+      const filled = v => Array.isArray(v) ? v.some(filled)
+        : (v && typeof v === 'object') ? Object.values(v).some(filled)
+        : typeof v === 'number' ? v !== 0 : typeof v === 'string' ? v.trim() !== '' : v === true;
+      const p = s.patient || {};
+      const patientKeys = ['name','id','age','weight','height','mallampati','bloodGroup','position','stomachStatus','surgeryUrgency','diagnosis','procedure'];
+      const vitalKeys = ['sbp','dbp','hatb','hr','spo2','etco2','rso2','cvp','temperature','bis','mac','vt','rr','pi','peep','fio2'];
+      return patientKeys.some(k => filled(p[k]))
+        || (s.slots || []).some(slot => vitalKeys.some(k => slot?.[k] !== null && slot?.[k] !== undefined && slot[k] !== ''))
+        || [s.events, s.bolusLogs, s.infusions, s.fluidsIn, s.medicationReminders, s.signaturePaths].some(list => (list || []).length > 0)
+        || filled(s.outputs) || filled(s.clinicalNotes) || filled(s.team) || filled(s.ventilator) || filled(s.airwayNotes) || filled(s.airwayAccessNotes);
+    }
+
     function flushPendingSave() {
       if (pendingSaveTimer !== null) {
         clearTimeout(pendingSaveTimer);
@@ -6471,6 +6485,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       const batchRevision = saveRevision;
       let writes;
       try {
+        // Ca mới có dữ liệu được cấp recordId để tự vào kho hồ sơ, kể cả khi chưa có Mã BN.
+        if (!activeArchiveId && !state.archiveExcluded && caseHasData(state)) activeArchiveId = PatientDB.createRecordId();
         // Gán recordId trước khi tạo snapshot để bản nháp và hồ sơ lưu cùng khóa.
         if (activeArchiveId) state.recordId = activeArchiveId;
         if (Array.isArray(state.slots)) {
@@ -6632,14 +6648,14 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           return !q || code.toLowerCase().includes(q) || String(p.name || '').toLowerCase().includes(q) || recordId.includes(q);
         }).sort((a,b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
         if (!rows.length) {
-          host.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Chưa có hồ sơ phù hợp. Nhập Mã BN ở phiếu hiện tại; hồ sơ sẽ tự lưu vào danh sách.</p>';
+          host.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Chưa có hồ sơ phù hợp. Ca đang làm sẽ tự lưu vào danh sách khi có dữ liệu.</p>';
           return;
         }
         host.innerHTML = rows.map(item => {
           const recordId = String(item.recordId);
           const code = String(item.patientCode || item.state?.patient?.id || 'Chưa có Mã BN');
           const p = item.state?.patient || {};
-          const name = escapeHtmlAttr(p.name || 'Chưa nhập tên');
+          const name = escapeHtmlAttr(p.name || [p.age && `Tuổi ${p.age}`, p.diagnosis || p.procedure].filter(Boolean).join(' · ') || 'Chưa nhập tên');
           const safeCode = escapeHtmlAttr(code);
           const date = item.savedAt ? new Date(item.savedAt).toLocaleString('vi-VN') : '';
           const shortRecordId = recordId.length > 13 ? `${recordId.slice(0, 8)}…${recordId.slice(-4)}` : recordId;
@@ -6695,10 +6711,13 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       try {
         const existing = await PatientDB.getCase(id);
         if (!existing) { showToast('Không tìm thấy hồ sơ để xóa'); return; }
+        await flushPendingSave();
         await PatientDB.deleteCase(id);
         if (activeArchiveId === id) {
           activeArchiveId = '';
           state.recordId = '';
+          state.archiveExcluded = true;
+          saveState();
         }
         renderArchiveList();
         showToast('Đã xóa hồ sơ khỏi trình duyệt này');
@@ -6711,9 +6730,12 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       if (!count) { showToast('Không có hồ sơ lưu để xóa'); return; }
       if (!(await openUniversalConfirm(`Bạn chắc chắn muốn xóa toàn bộ ${count} hồ sơ đã lưu trên trình duyệt/máy này? Nên sao lưu trước. Thao tác không thể hoàn tác.`,{confirmText:'Xóa tất cả'}))) return;
       try {
+        await flushPendingSave();
         await PatientDB.clearCases();
         activeArchiveId = '';
         state.recordId = '';
+        state.archiveExcluded = true;
+        saveState();
         renderArchiveList();
         showToast(`Đã xóa ${count} hồ sơ lưu trên trình duyệt này`);
       } catch (e) { console.error(e); showToast('Không thể xóa hồ sơ'); }
@@ -6728,6 +6750,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         const item = await PatientDB.getCase(String(recordId));
         if (!item?.state) { showToast('Không tìm thấy hồ sơ'); return; }
         if (!(await openUniversalConfirm(`Mở hồ sơ ${item.patientCode || 'chưa có Mã BN'}? Dữ liệu hiện tại đã được tự lưu.`))) return;
+        saveState();
+        if (!(await flushPendingSave())) return;
         state = { ...getInitialState(), ...item.state, startDateTime: item.state.startDateTime || (item.state.startTime ? `${getRoundedCurrentDateTime().slice(0, 10)}T${item.state.startTime}` : getInitialState().startDateTime) };
         activeArchiveId = String(item.recordId);
         state.recordId = activeArchiveId;
@@ -6902,7 +6926,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       objectFields.forEach(key => {
         if (incoming[key] !== undefined && !isPlainObject(incoming[key])) throw new Error(`Trường ${key} trong hồ sơ không hợp lệ.`);
       });
-      const arrayFields = ['slots','events','bolusLogs','infusions','fluidsIn','medicationReminders','signaturePaths'];
+      const arrayFields = ['slots','events','bolusLogs','infusions','fluidsIn','medicationReminders'];
       arrayFields.forEach(key => {
         if (incoming[key] !== undefined && !Array.isArray(incoming[key])) throw new Error(`Trường ${key} phải là danh sách.`);
         if (Array.isArray(incoming[key]) && incoming[key].some(item => !isPlainObject(item))) throw new Error(`Danh sách ${key} chứa phần tử không hợp lệ.`);
@@ -6986,11 +7010,31 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         return { ...ev, label: String(ev.label ?? ''), time: String(ev.time ?? ''),
           ...(Number.isFinite(offset) ? { minuteOffset: offset, slotIndex } : {}) };
       }) : [];
-      merged.bolusLogs = Array.isArray(incoming.bolusLogs) ? incoming.bolusLogs : [];
-      merged.infusions = Array.isArray(incoming.infusions) ? incoming.infusions : [];
-      merged.fluidsIn = Array.isArray(incoming.fluidsIn) ? incoming.fluidsIn : [];
-      merged.medicationReminders = Array.isArray(incoming.medicationReminders) ? incoming.medicationReminders : [];
-      merged.signaturePaths = Array.isArray(incoming.signaturePaths) ? incoming.signaturePaths : [];
+      // Id và số liệu từ file ngoài được ép về số hữu hạn: id đi vào onclick="...(${id})" nên không được là chuỗi tùy ý.
+      const normalizeRecordList = (list, label, numericFields) => {
+        const seen = new Set();
+        const nextId = () => { let n; do { n = Date.now() * 100 + Math.floor(Math.random() * 100); } while (seen.has(n)); return n; };
+        return (Array.isArray(list) ? list : []).map((item, index) => {
+          const out = { ...item };
+          let id = Number(out.id);
+          if (!Number.isSafeInteger(id) || id <= 0 || seen.has(id)) id = nextId();
+          seen.add(id); out.id = id;
+          numericFields.forEach(key => {
+            if (out[key] === undefined || out[key] === null || out[key] === '') return;
+            const n = Number(out[key]);
+            if (!Number.isFinite(n)) throw new Error(`${label} thứ ${index + 1} có trường ${key} không phải số.`);
+            out[key] = n;
+          });
+          return out;
+        });
+      };
+      merged.bolusLogs = normalizeRecordList(incoming.bolusLogs, 'Thuốc tiêm', ['amount']);
+      merged.infusions = normalizeRecordList(incoming.infusions, 'Thuốc truyền', ['rate']);
+      merged.fluidsIn = normalizeRecordList(incoming.fluidsIn, 'Dịch truyền', ['volume']);
+      merged.medicationReminders = normalizeRecordList(incoming.medicationReminders, 'Nhắc thuốc', ['amount']);
+      // Chữ ký là chuỗi path SVG; dùng cùng bộ lọc với loadState.
+      merged.signaturePaths = Array.isArray(incoming.signaturePaths)
+        ? incoming.signaturePaths.filter(d => typeof d === 'string' && /^[MmLlQqCcSsTtHhVvZzAa0-9.,\s-]+$/.test(d)) : [];
       merged.startDateTime = importedStartDateTime;
       return merged;
     }
@@ -7103,6 +7147,8 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
         // Nếu file có phiếu không mã, phục hồi phiếu đầu tiên vào màn hình hiện tại.
         // Không tạo Mã BN giả và không đưa phiếu này vào kho lưu trữ theo Mã BN.
         if (drafts.length) {
+          saveState();
+          await flushPendingSave();
           state = preparedDraft;
           state.patient.id = '';
           state.recordId = '';
@@ -7283,7 +7329,24 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
     }
 
     // Tắt toàn bộ toast chú thích; các hộp thoại xác nhận/nhập liệu chức năng vẫn giữ nguyên.
-    function showToast() { return; }
+    let toastTimer = null;
+    function showToast(message, type) {
+      let box = document.getElementById('app-toast');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'app-toast';
+        box.className = 'no-print';
+        box.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:2147483647;width:max-content;max-width:min(92vw,520px);padding:10px 16px;border-radius:12px;font:600 14px/1.4 system-ui,sans-serif;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none';
+        document.body.appendChild(box);
+      }
+      const isError = type === 'error' || /không|thất bại|lỗi|vui lòng|hãy /i.test(String(message));
+      box.setAttribute('role', isError ? 'alert' : 'status');
+      box.style.background = isError ? '#b91c1c' : '#0f766e';
+      box.textContent = String(message || '');
+      box.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.hidden = true; }, isError ? 6000 : 2500);
+    }
 
     // =========================================================================
     // 1. HÀNH CHÍNH, Ê-KÍP & TÍNH TOÁN LIỀU THUỐC THEO CÂN NẶNG
@@ -10472,6 +10535,12 @@ let adminDetailsCloseTimer = null;
       container.replaceChildren(fragment);
     }
 
+    // So khớp nhãn mốc không phân biệt hoa/thường, dấu và kiểu mã hóa Unicode (NFC/NFD).
+    function normalizeEventLabel(value) {
+      return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+    }
+
     function calculateDurations() {
       const events = (Array.isArray(state.events) ? state.events : []).filter(e => e && typeof e === 'object');
       const eventOffset = event => {
@@ -10481,29 +10550,35 @@ let adminDetailsCloseTimer = null;
         if (Number.isFinite(offset)) return offset;
         return Number(event.slotIndex || 0) * (parseInt(state.timeStep, 10) || 5);
       };
-      const ordered = events.map(event => ({ event, offset: eventOffset(event) }))
+      const ordered = events.map(event => ({ event, offset: eventOffset(event), label: normalizeEventLabel(event.label) }))
         .filter(item => Number.isFinite(item.offset))
         .sort((a, b) => a.offset - b.offset);
-      const findFirst = test => ordered.find(item => test(String(item.event.label || '').toLocaleLowerCase('vi')));
-      const pairDuration = (startTests, endTests) => {
-        const start = findFirst(label => startTests.some(term => label.includes(term)));
-        if (!start) return 0;
-        const end = ordered.find(item => item.offset >= start.offset && endTests.some(term =>
-          String(item.event.label || '').toLocaleLowerCase('vi').includes(term)));
-        return end ? Math.max(0, Math.round(end.offset - start.offset)) : 0;
+      const matches = (item, terms) => terms.some(term => item.label.includes(term));
+      // Trả về số phút, hoặc null nếu thiếu mốc bắt đầu/kết thúc (khác với 0 phút thật sự).
+      const pairDuration = (startTerms, endTerms) => {
+        const start = ordered.find(item => matches(item, startTerms));
+        if (!start) return { minutes: null, missing: 'bắt đầu' };
+        const end = ordered.find(item => item.offset >= start.offset && matches(item, endTerms));
+        if (!end) return { minutes: null, missing: 'kết thúc' };
+        return { minutes: Math.max(0, Math.round(end.offset - start.offset)), missing: '' };
       };
       const formatMins = mins => {
-        if (mins <= 0) return '00:00';
         const h = Math.floor(mins / 60).toString().padStart(2, '0');
         const m = (mins % 60).toString().padStart(2, '0');
         return `${h}:${m}`;
       };
-      const anesMins = pairDuration(['bắt đầu mê', 'khởi mê'], ['rút nkq', 'rút nội khí quản', 'hồi tỉnh']);
-      const surgMins = pairDuration(['rạch da'], ['đóng da']);
-      const anesEl = document.getElementById('duration-anes');
-      const surgEl = document.getElementById('duration-surg');
-      if (anesEl) anesEl.textContent = formatMins(anesMins);
-      if (surgEl) surgEl.textContent = formatMins(surgMins);
+      const anes = pairDuration(['bat dau me', 'khoi me'], ['rut nkq', 'rut noi khi quan', 'rut ong noi khi quan', 'rut mask thanh quan', 'rut lma', 'hoi tinh', 'ban giao hoi suc']);
+      const surg = pairDuration(['rach da'], ['dong da']);
+      const show = (id, result, startHint, endHint) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = result.minutes === null ? '--:--' : formatMins(result.minutes);
+        el.title = result.minutes === null
+          ? (result.missing === 'bắt đầu' ? `Chưa có mốc bắt đầu (${startHint})` : `Chưa có mốc kết thúc (${endHint})`)
+          : '';
+      };
+      show('duration-anes', anes, '"Bắt đầu mê" / "Khởi mê"', '"Rút NKQ" / "Hồi tỉnh" / "Bàn giao hồi sức"');
+      show('duration-surg', surg, '"Rạch da"', '"Đóng da"');
     }
 
 /* Y · VENTILATOR MODE FIELD SYNCHRONIZATION */
@@ -10647,17 +10722,17 @@ let adminDetailsCloseTimer = null;
       }
       grid.innerHTML = allDrugs.map(drug => `
         <div class="relative group">
-          <button onclick="openDoseModal('${drug.id}')"
-            class="w-full ${drug.colorClass} border-2 rounded-xl p-2.5 text-left active:scale-95 transition flex flex-col justify-between min-h-[60px] shadow">
+          <button onclick="openDoseModal(${jsStr(drug.id)})"
+            class="w-full ${escapeHtmlAttr(drug.colorClass)} border-2 rounded-xl p-2.5 text-left active:scale-95 transition flex flex-col justify-between min-h-[60px] shadow">
             <div class="flex items-center justify-between w-full pr-3">
-              <span class="font-extrabold text-xs sm:text-sm tracking-tight truncate ${drug.group === 'Giải giãn cơ' ? 'drug-reversal-name' : ''}">${drug.name}</span>
-              <span class="text-[10px] font-mono opacity-80 ml-1 ${drug.group === 'Giải giãn cơ' ? 'drug-reversal-name' : ''}">${drug.unit}</span>
+              <span class="font-extrabold text-xs sm:text-sm tracking-tight truncate ${drug.group === 'Giải giãn cơ' ? 'drug-reversal-name' : ''}">${escapeHtmlAttr(drug.name)}</span>
+              <span class="text-[10px] font-mono opacity-80 ml-1 ${drug.group === 'Giải giãn cơ' ? 'drug-reversal-name' : ''}">${escapeHtmlAttr(drug.unit)}</span>
             </div>
-            <span class="drug-group-label text-[10px] opacity-75 truncate mt-1">${drug.group}</span>
+            <span class="drug-group-label text-[10px] opacity-75 truncate mt-1">${escapeHtmlAttr(drug.group)}</span>
           </button>
-          <button onclick="editDrugCatalog('${drug.id}', event)" title="Sửa thông tin / liều" class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-slate-950/80 text-amber-300 text-[11px] flex items-center justify-center"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
+          <button onclick="editDrugCatalog(${jsStr(drug.id)}, event)" title="Sửa thông tin / liều" class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-slate-950/80 text-amber-300 text-[11px] flex items-center justify-center"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
           ${drug.isCustom ? `
-            <button onclick="deleteCustomDrug('${drug.id}', event)" title="Xóa thuốc tùy chỉnh"
+            <button onclick="deleteCustomDrug(${jsStr(drug.id)}, event)" title="Xóa thuốc tùy chỉnh"
               class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-950/80 hover:bg-rose-600 text-slate-300 hover:text-white text-[11px] font-bold flex items-center justify-center">
               ×
             </button>
@@ -10690,9 +10765,9 @@ let adminDetailsCloseTimer = null;
 
       const presetsContainer = document.getElementById('modal-preset-buttons');
       presetsContainer.innerHTML = drug.presets.map(val => `
-        <button onclick="recordBolusDose(${val})"
+        <button onclick="recordBolusDose(${Number(val)})"
           class="bg-slate-800 hover:bg-sky-600 border border-slate-600 hover:border-sky-400 text-white font-mono font-bold text-sm py-3 rounded-xl active:scale-95 transition">
-          ${val} ${drug.unit}
+          ${escapeHtmlAttr(val)} ${escapeHtmlAttr(drug.unit)}
         </button>
       `).join('');
 
@@ -10776,7 +10851,7 @@ let adminDetailsCloseTimer = null;
     }
     function triggerMedicationReminder(r){
       r.alerted=true;activeMedicationReminderId=r.id;saveState();renderBolusSummary();playMedicationReminderAlarm();
-      document.getElementById('reminder-alert-detail').innerHTML=`<strong class="text-amber-200 text-lg">${escapeHtmlAttr(r.name)}</strong><br><span class="text-xl font-mono">${r.amount} ${escapeHtmlAttr(r.unit)}</span><br><span class="text-xs text-slate-400">${new Date(r.dueAt).toLocaleString('vi-VN')}</span>`;
+      document.getElementById('reminder-alert-detail').innerHTML=`<strong class="text-amber-200 text-lg">${escapeHtmlAttr(r.name)}</strong><br><span class="text-xl font-mono">${escapeHtmlAttr(r.amount)} ${escapeHtmlAttr(r.unit)}</span><br><span class="text-xs text-slate-400">${new Date(r.dueAt).toLocaleString('vi-VN')}</span>`;
       document.getElementById('medication-reminder-alert').classList.remove('hidden');
       if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Đến thời điểm dùng thuốc',{body:`${r.name} – ${r.amount} ${r.unit}`,tag:`med-reminder-${r.id}`,requireInteraction:true});}catch(e){}}
     }
@@ -11026,7 +11101,7 @@ let adminDetailsCloseTimer = null;
       document.getElementById('total-bolus-count').textContent = `${state.bolusLogs.length} lượt tiêm`;
       const actual = getChronologicalBolusGroups().map(g => `<div class="bolus-summary-card bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 min-w-0">
         <div class="bolus-summary-heading flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0"><strong class="text-white min-w-0 break-words">${escapeHtmlAttr(g.name)}</strong><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold shrink-0">Tổng: ${g.total} ${escapeHtmlAttr(g.unit)}</span></div>
-        <div class="bolus-time-row text-[11px] text-slate-400 font-mono mt-1 flex flex-nowrap gap-1.5 overflow-x-auto overscroll-x-contain">${g.entries.map(e=>`<span class="bolus-time-item inline-flex flex-row items-center justify-start gap-1 bg-slate-900 px-1.5 py-1 rounded"><button onclick="jumpToMedicationTime('${e.time}','${e.date || getDateForTimeNearSlot(e.time,0)}')" class="bolus-time-clock text-sky-300 underline font-bold">${e.time}</button><span class="bolus-time-dose whitespace-nowrap">${e.amount}${escapeHtmlAttr(e.unit)}</span><span class="bolus-time-actions inline-flex items-center gap-1"><button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span></span>`).join('')}</div></div>`).join('');
+        <div class="bolus-time-row text-[11px] text-slate-400 font-mono mt-1 flex flex-nowrap gap-1.5 overflow-x-auto overscroll-x-contain">${g.entries.map(e=>`<span class="bolus-time-item inline-flex flex-row items-center justify-start gap-1 bg-slate-900 px-1.5 py-1 rounded"><button onclick="jumpToMedicationTime(${jsStr(e.time)},${jsStr(e.date || getDateForTimeNearSlot(e.time,0))})" class="bolus-time-clock text-sky-300 underline font-bold">${escapeHtmlAttr(e.time)}</button><span class="bolus-time-dose whitespace-nowrap">${escapeHtmlAttr(e.amount)}${escapeHtmlAttr(e.unit)}</span><span class="bolus-time-actions inline-flex items-center gap-1"><button onclick="editBolusLogDose(${e.id})" class="text-emerald-300">Liều✎</button><button onclick="editBolusLogTime(${e.id})" class="text-amber-300">Giờ✎</button><button onclick="removeBolusLog(${e.id})" class="text-rose-400">×</button></span></span>`).join('')}</div></div>`).join('');
       const pending = (state.medicationReminders||[]).filter(r=>r.status==='pending');
       const planned = pending.map(r=>`<div class="bg-amber-950/35 border border-amber-400/60 rounded-lg px-2.5 py-2 flex justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><strong class="text-amber-200">${escapeHtmlAttr(r.name)}</strong><span class="text-amber-200 font-mono font-bold">Dự kiến: ${r.amount} ${escapeHtmlAttr(r.unit)}</span><span class="text-[10px] bg-amber-400/20 text-amber-200 px-1.5 rounded">CHƯA THỰC HIỆN</span></div><div class="text-[11px] text-amber-100/80 mt-1"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> ${new Date(r.dueAt).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><button onclick="removeMedicationReminder(${r.id})" class="text-rose-300 text-lg font-bold">×</button></div>`).join('');
       container.innerHTML = (actual || '<p class="text-slate-500 italic py-2 text-center">Chưa ghi nhận thuốc tiêm tĩnh mạch</p>') + (planned ? `<div class="border-t border-amber-500/30 pt-2 mt-2"><div class="text-[10px] uppercase text-amber-300 font-bold mb-1.5">Nhắc thuốc sắp đến</div><div class="space-y-1.5">${planned}</div></div>` : '');
@@ -11042,7 +11117,7 @@ let adminDetailsCloseTimer = null;
       if (selectEl) {
         const currentVal = selectEl.value;
         selectEl.innerHTML = allInfDrugs.map(d =>
-          `<option value="${d.name} (${d.unit})">${d.name} — ${d.unit}</option>`
+          `<option value="${escapeHtmlAttr(`${d.name} (${d.unit})`)}">${escapeHtmlAttr(d.name)} — ${escapeHtmlAttr(d.unit)}</option>`
         ).join('');
         if (currentVal && Array.from(selectEl.options).some(o => o.value === currentVal)) {
           selectEl.value = currentVal;
@@ -11053,8 +11128,8 @@ let adminDetailsCloseTimer = null;
         const customInf = customDrugs.filter(d => d.route === 'infusion');
         chipsEl.innerHTML = customInf.map(d => `
           <span class="inline-flex items-center gap-1 bg-slate-800 border border-slate-700 text-slate-200 text-[11px] px-2 py-0.5 rounded-lg">
-            <span>${d.name}</span>
-            <button onclick="deleteCustomDrug('${d.id}', event)" class="text-rose-400 hover:text-rose-300 font-bold">×</button>
+            <span>${escapeHtmlAttr(d.name)}</span>
+            <button onclick="deleteCustomDrug(${jsStr(d.id)}, event)" class="text-rose-400 hover:text-rose-300 font-bold">×</button>
           </span>
         `).join('');
       }
@@ -11215,13 +11290,52 @@ let adminDetailsCloseTimer = null;
       showToast(`⏱️ Bắt đầu truyền ${drug}`);
     }
 
-    function getInfusionTotal(inf) {
-      if (Number.isFinite(Number(inf.total)) && inf.total > 0) return Number(inf.total);
+    // Đơn vị nằm cuối tên thuốc: "Remifentanil (mcg/kg/phút)". Chỉ tính tổng khi đơn vị là
+    // lượng/thời gian (mg/giờ, mcg/kg/phút, ...). Nồng độ đích TCI (mcg/mL) KHÔNG phải tốc độ nên không có tổng.
+    const INFUSION_AMOUNT_LABELS = { mcg: 'mcg', mg: 'mg', g: 'g', ui: 'UI', ml: 'mL', ng: 'ng' };
+    function parseInfusionUnit(inf) {
+      const m = String(inf?.drug || '').match(/\(([^()]+)\)\s*$/);
+      if (!m) return null;
+      const raw = m[1].trim().toLocaleLowerCase('vi').replace(/\s+/g, '');
+      const p = raw.match(/^(mcg|mg|g|ui|ml|ng)(\/kg)?\/(phút|phut|min|giờ|gio|h|hr)$/);
+      if (!p) return { supported: false, raw: m[1].trim() };
+      return { supported: true, amount: INFUSION_AMOUNT_LABELS[p[1]], perKg: !!p[2], perMinute: /^(phút|phut|min)$/.test(p[3]) };
+    }
+
+    function getInfusionMinutes(inf) {
       if (!inf.endTime || !inf.startTime) return null;
       const start = new Date(`${inf.startDate || getMedicationRecordDate(inf,'startTime','startDate')}T${inf.startTime}:00`);
       const end = new Date(`${inf.endDate || getMedicationRecordDate(inf,'endTime','endDate')}T${inf.endTime}:00`);
-      const hours = (end - start) / 3600000;
-      return Number.isFinite(hours) && hours >= 0 ? Number(inf.rate) * hours : null;
+      const minutes = (end - start) / 60000;
+      return Number.isFinite(minutes) && minutes >= 0 ? minutes : null;
+    }
+
+    // Trả về { status: 'ok'|'need-weight'|'none', value, unit }. Tính lại mỗi lần (không dùng inf.total đã lưu,
+    // vì bản cũ có thể đã lưu tổng sai). Tổng giả định tốc độ không đổi trong cả đợt truyền.
+    function getInfusionDoseInfo(inf) {
+      const unit = parseInfusionUnit(inf);
+      const minutes = getInfusionMinutes(inf);
+      const rate = Number(inf.rate);
+      if (!unit || !unit.supported || minutes === null || !Number.isFinite(rate)) return { status: 'none', value: null, unit: '' };
+      let value = unit.perMinute ? rate * minutes : rate * minutes / 60;
+      if (unit.perKg) {
+        const weight = Number(state?.patient?.weight);
+        if (!(weight > 0)) return { status: 'need-weight', value: null, unit: unit.amount };
+        value *= weight;
+      }
+      return { status: 'ok', value: Number(value.toFixed(2)), unit: unit.amount };
+    }
+
+    function getInfusionTotal(inf) {
+      const info = getInfusionDoseInfo(inf);
+      return info.status === 'ok' ? info.value : null;
+    }
+
+    function infusionTotalBadgeHtml(inf) {
+      const info = getInfusionDoseInfo(inf);
+      if (info.status === 'ok') return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold shrink-0" title="Ước tính theo tốc độ không đổi trong cả đợt truyền">Tổng: ${info.value} ${escapeHtmlAttr(info.unit)}</span>`;
+      if (info.status === 'need-weight') return '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold shrink-0" title="Đơn vị tính theo kg nên cần cân nặng bệnh nhân">Tổng: nhập cân nặng</span>';
+      return '';
     }
 
     function stopInfusion(id) {
@@ -11231,8 +11345,6 @@ let adminDetailsCloseTimer = null;
         inf.endTime = getSlotTimeLabel(state.activeSlotIndex);
         inf.endDate = getSlotDateLabel(state.activeSlotIndex);
         inf.total = null;
-        const total = getInfusionTotal(inf);
-        if (total !== null) inf.total = Number(total.toFixed(2));
         renderInfusions();
         saveState();
         showToast(`Đã dừng truyền ${inf.drug} lúc ${inf.endTime}`);
@@ -11305,6 +11417,10 @@ let adminDetailsCloseTimer = null;
         .replace(/>/g, '&gt;');
     }
 
+    // Tham số chuỗi an toàn cho thuộc tính onclick="...": JSON.stringify tạo literal JS hợp lệ,
+    // rồi escape HTML để dấu " không phá thuộc tính. (escapeHtmlAttr một mình KHÔNG đủ trong chuỗi JS.)
+    function jsStr(value) { return escapeHtmlAttr(JSON.stringify(String(value ?? ''))); }
+
     function renderInfusions() {
       renderMedicationTimeline();
       const container = document.getElementById('infusion-list');
@@ -11374,7 +11490,7 @@ let adminDetailsCloseTimer = null;
               <strong class="text-white min-w-0 break-words">${escapeHtmlAttr(inf.drug)}</strong>
               <span class="px-1.5 py-0.5 rounded ${inf.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-500/20 text-slate-300'} font-mono font-bold shrink-0">${inf.active ? 'ĐANG CHẠY' : 'ĐÃ DỪNG'}</span>
               <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold shrink-0">Mức: ${inf.rate}</span>
-              ${!inf.active && getInfusionTotal(inf)!==null ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold shrink-0">Tổng: ${Number(getInfusionTotal(inf).toFixed(2))}</span>` : ''}
+              ${!inf.active ? infusionTotalBadgeHtml(inf) : ''}
             </div>
             <div class="infusion-time-row text-[11px] text-slate-400 font-mono mt-1 flex flex-wrap items-center gap-1.5 min-w-0">
               <span class="infusion-time-item inline-flex flex-row items-center gap-1 bg-slate-900 px-1.5 py-1 rounded">
@@ -11418,14 +11534,14 @@ let adminDetailsCloseTimer = null;
         const styleObj = FLUID_COLOR_STYLES[fl.colorKey] || FLUID_COLOR_STYLES.sky;
         return `
           <div class="relative group">
-            <button onclick="openFluidVolumeModal('${fl.id}')"
+            <button onclick="openFluidVolumeModal(${jsStr(fl.id)})"
               class="w-full ${styleObj.btnClass} border rounded-xl p-2 text-left active:scale-95 transition flex flex-col justify-between min-h-[52px]">
-              <span class="font-bold text-xs leading-tight pr-3 truncate">${fl.name}</span>
-              <span class="text-[10px] font-mono opacity-80 mt-0.5 pr-6">Chai ${fl.defaultVolume} mL</span>
+              <span class="font-bold text-xs leading-tight pr-3 truncate">${escapeHtmlAttr(fl.name)}</span>
+              <span class="text-[10px] font-mono opacity-80 mt-0.5 pr-6">Chai ${escapeHtmlAttr(fl.defaultVolume)} mL</span>
             </button>
-            <button onclick="editFluidCatalog('${fl.id}', event)" title="Sửa loại dịch" style="--fluid-edit-border:${({sky:'#38bdf8',amber:'#f59e0b',rose:'#f43f5e',yellow:'#eab308',emerald:'#10b981',purple:'#a855f7',slate:'#94a3b8'}[fl.colorKey] || '#38bdf8')}" class="fluid-catalog-edit absolute bottom-1 right-1 w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow-sm"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
+            <button onclick="editFluidCatalog(${jsStr(fl.id)}, event)" title="Sửa loại dịch" style="--fluid-edit-border:${({sky:'#38bdf8',amber:'#f59e0b',rose:'#f43f5e',yellow:'#eab308',emerald:'#10b981',purple:'#a855f7',slate:'#94a3b8'}[fl.colorKey] || '#38bdf8')}" class="fluid-catalog-edit absolute bottom-1 right-1 w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow-sm"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
             ${fl.isCustom ? `
-              <button onclick="deleteCustomFluid('${fl.id}', event)" title="Xóa dịch tùy chỉnh"
+              <button onclick="deleteCustomFluid(${jsStr(fl.id)}, event)" title="Xóa dịch tùy chỉnh"
                 class="absolute top-1 right-1 w-4 h-4 rounded-full bg-slate-950/80 hover:bg-rose-600 text-slate-300 hover:text-white text-[10px] font-bold flex items-center justify-center">
                 ×
               </button>
@@ -11562,19 +11678,19 @@ let adminDetailsCloseTimer = null;
         return `
           <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-2 flex flex-col justify-between relative">
             <div class="flex items-center justify-between mb-1.5 pr-4">
-              <span class="text-xs font-bold text-purple-300 truncate"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg> ${item.name}</span>
-              <strong class="font-mono text-xs font-bold text-white">${currentVal} mL</strong>
+              <span class="text-xs font-bold text-purple-300 truncate"><svg class="svg-ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg> ${escapeHtmlAttr(item.name)}</span>
+              <strong class="font-mono text-xs font-bold text-white">${escapeHtmlAttr(currentVal)} mL</strong>
             </div>
-            <button onclick="editFluidCatalog('${item.id}', event)" title="Sửa loại dịch ra" style="--fluid-edit-border:${({sky:'#38bdf8',amber:'#f59e0b',rose:'#f43f5e',yellow:'#eab308',emerald:'#10b981',purple:'#a855f7',slate:'#94a3b8'}[item.colorKey] || '#a855f7')}" class="fluid-catalog-edit absolute top-1 left-1 w-4 h-4 rounded-full text-[10px]"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
-            <button onclick="deleteCustomFluid('${item.id}', event)" title="Xóa loại dịch ra"
+            <button onclick="editFluidCatalog(${jsStr(item.id)}, event)" title="Sửa loại dịch ra" style="--fluid-edit-border:${({sky:'#38bdf8',amber:'#f59e0b',rose:'#f43f5e',yellow:'#eab308',emerald:'#10b981',purple:'#a855f7',slate:'#94a3b8'}[item.colorKey] || '#a855f7')}" class="fluid-catalog-edit absolute top-1 left-1 w-4 h-4 rounded-full text-[10px]"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
+            <button onclick="deleteCustomFluid(${jsStr(item.id)}, event)" title="Xóa loại dịch ra"
               class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-slate-900 hover:bg-rose-600 text-slate-400 hover:text-white text-[10px] font-bold flex items-center justify-center">
               ×
             </button>
             <div class="grid grid-cols-4 gap-1">
-              <button onclick="adjustCustomOutput('${item.id}', -50)" class="bg-slate-900 hover:bg-slate-700 text-slate-300 rounded py-1 text-[11px] font-mono font-bold">-50</button>
-              <button onclick="adjustCustomOutput('${item.id}', 50)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+50</button>
-              <button onclick="adjustCustomOutput('${item.id}', 100)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+100</button>
-              <button onclick="adjustCustomOutput('${item.id}', 200)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+200</button>
+              <button onclick="adjustCustomOutput(${jsStr(item.id)}, -50)" class="bg-slate-900 hover:bg-slate-700 text-slate-300 rounded py-1 text-[11px] font-mono font-bold">-50</button>
+              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 50)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+50</button>
+              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 100)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+100</button>
+              <button onclick="adjustCustomOutput(${jsStr(item.id)}, 200)" class="bg-purple-950/70 hover:bg-purple-800 text-purple-200 rounded py-1 text-[11px] font-mono font-bold">+200</button>
             </div>
           </div>
         `;
@@ -11627,9 +11743,9 @@ let adminDetailsCloseTimer = null;
         const chronologicalFluids = state.fluidsIn.map((f,index)=>({f,index})).sort((a,b)=>getMedicationRecordTimestamp(a.f)-getMedicationRecordTimestamp(b.f)||a.index-b.index).map(x=>x.f);
         inList.innerHTML = chronologicalFluids.map(f => `
           <div class="flex items-center justify-between bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/70">
-            <span><strong class="font-mono text-sky-300">${f.time}</strong> <small class="text-slate-400">${formatShortDate(getMedicationRecordDate(f))}</small> • ${f.name}</span>
+            <span><strong class="font-mono text-sky-300">${escapeHtmlAttr(f.time)}</strong> <small class="text-slate-400">${formatShortDate(getMedicationRecordDate(f))}</small> • ${escapeHtmlAttr(f.name)}</span>
             <div class="flex items-center gap-2">
-              <strong class="font-mono text-white">${f.volume} mL</strong>
+              <strong class="font-mono text-white">${escapeHtmlAttr(f.volume)} mL</strong>
               <button onclick="editFluidInVolume(${f.id})" title="Sửa thể tích" class="text-amber-300"><svg class="svg-ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg></button>
               <button onclick="removeFluidIn(${f.id})" class="text-rose-400 font-bold">×</button>
             </div>
@@ -11816,7 +11932,7 @@ let adminDetailsCloseTimer = null;
       const anes2 = tm.anes2 ? `BS Gây mê 2: ${tm.anes2}` : '';
       const techStr = tm.tech1 ? `KTV GM: ${tm.tech1}` : '';
       const teamParts = [...surgList, leadAnesthesiologist, anes2, techStr].filter(Boolean);
-      document.getElementById('print-team-summary').innerHTML = `<strong>Ê-kíp:</strong> ${teamParts.join(' • ')}`;
+      document.getElementById('print-team-summary').innerHTML = `<strong>Ê-kíp:</strong> ${teamParts.map(escapeHtmlAttr).join(' • ')}`;
       const an = state.anesthesiaDetails || {};
       const methods = Array.isArray(an.methods) ? an.methods : [];
       const airwayParts = [];
@@ -12555,7 +12671,9 @@ let adminDetailsCloseTimer = null;
       closeResetModal();
     }
 
-    function executeResetCase() {
+    async function executeResetCase() {
+      saveState();
+      if (!(await flushPendingSave())) return; // Lưu thất bại thì giữ nguyên ca đang làm.
       editingInfusionId = null;
       state = getInitialState();
       activeArchiveId = '';
@@ -12656,6 +12774,7 @@ let adminDetailsCloseTimer = null;
         if (savedDraft?.state) {
           state = normalizeImportedState(savedDraft.state);
           activeArchiveId = String(state.recordId || '').trim();
+          if (!activeArchiveId && caseHasData(state)) saveState();
         }
       } catch (migrationError) {
         console.error('Không thể chuyển dữ liệu lưu trữ sang IndexedDB:', migrationError);
