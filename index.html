@@ -15219,7 +15219,7 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
 </style>
 
 <style id="phone-module-tabs">
-@media screen and (max-width:767px), screen and (max-width:1023px) and (max-height:500px){
+@media screen and (max-width:767px), screen and (max-width:1023px) and (max-height:500px), screen and (orientation:portrait) and (max-width:1023px), screen and (orientation:portrait) and (pointer:coarse) and (max-width:1366px){
   body[data-mtab="monitor"] #event-vent-card,
   body[data-mtab="monitor"] #section-meds-fluids,
   body[data-mtab="events"] #chart-workspace-card,
@@ -15232,12 +15232,14 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
   body[data-mtab="fluids"] #section-meds-fluids>div:first-child{display:none!important}
   body[data-mtab="bolus"] #section-meds-fluids>div:first-child{grid-template-columns:1fr 1fr}
   #tab-btn-infusion,#tab-btn-fluids{display:none!important}
-  nav[data-module-nav]{grid-template-columns:repeat(5,minmax(0,1fr))!important;padding-bottom:calc(.375rem + env(safe-area-inset-bottom,0px))}
-  nav[data-module-nav] button{min-height:48px}
+  #app-workspace>nav[data-module-nav]{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important}
+  #app-workspace>nav[data-module-nav] button{min-width:0;min-height:52px;padding:4px 2px!important;justify-content:center}
+  #app-workspace>nav[data-module-nav] button span:last-child{white-space:nowrap}
   nav[data-module-nav] button[aria-current="page"]{outline:2px solid currentColor;outline-offset:-2px}
-  #main-workspace{padding-bottom:88px}
+  #main-workspace{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+  #main-workspace>section{grid-column:1/-1!important}
 }
-@media screen and (min-width:768px) and (min-height:501px), screen and (min-width:1024px){
+@media screen and (min-width:768px) and (min-height:501px) and (orientation:landscape), screen and (min-width:1024px) and (pointer:fine), screen and (min-width:1367px){
   [data-mnav="events"]{display:none!important}
 }
 </style>
@@ -15245,7 +15247,7 @@ html body.light-mode:not(#_):not(#__):not(#_c):not(#_d):not(#_e):not(#_f):not(#_
 (() => {
   const nav = document.querySelector('nav.fixed.bottom-0');
   if (!nav) return;
-  const phone = window.matchMedia('(max-width: 767px), (max-width: 1023px) and (max-height: 500px)');
+  const phone = window.matchMedia('(max-width: 767px), (max-width: 1023px) and (max-height: 500px), (orientation: portrait) and (max-width: 1023px), (orientation: portrait) and (pointer: coarse) and (max-width: 1366px)');
   const btns = [...nav.querySelectorAll('button')];
   ['monitor','bolus','infusion','fluids'].forEach((k, i) => btns[i].dataset.mnav = k);
   const ev = btns[0].cloneNode(true);
