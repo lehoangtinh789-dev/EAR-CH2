@@ -15564,6 +15564,21 @@ html body:not(#n0):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7
 html body:not(#n0):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9).light-mode :is(#fullscreen-inputs-dropdown>summary,#airway-notes-dropdown>summary){background:linear-gradient(135deg,#c7dcff,#f3f0ff)!important}
 }
 </style>
+<script id="inspector-autohide">
+  // Ẩn inspector panel khi bất kỳ popup/modal nào hiện ra (kể cả ở chế độ toàn màn hình).
+  (function () {
+    var ids = ['universal-input-modal','custom-event-modal','dose-modal','quick-other-drugs-modal','medication-reminder-modal','add-drug-modal','add-fluid-modal','fluid-volume-modal','archive-modal','reset-modal','signature-pad-modal','account-modal','ephemeral-print-modal','print-preview-modal','event-table-modal'];
+    var observer = new MutationObserver(function (changes) {
+      var opened = changes.some(function (c) { return !c.target.classList.contains('hidden'); });
+      var panel = document.getElementById('chart-context-inspector');
+      if (opened && panel && !panel.classList.contains('hidden')) closeChartInspector(true);
+    });
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+  })();
+</script>
 </body>
 </html>
 
