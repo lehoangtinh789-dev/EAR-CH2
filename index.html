@@ -4175,7 +4175,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
           </div>
 
           <!-- Lưới nút sự kiện 1 chạm + Mốc khác -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-3">
+          <div class="event-stamp-grid grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 mb-3">
             <button onclick="stampEvent('Bắt đầu mê', '🟢')"
               class="bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 rounded-xl py-2 px-2 text-xs font-semibold active:scale-95 transition text-center inline-flex items-center justify-center gap-1.5">
               <span data-event-icon="Bắt đầu mê"></span> Bắt đầu mê
@@ -15579,6 +15579,13 @@ html body:not(#n0):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7
     });
   })();
 </script>
+<style id="event-grid-landscape">
+/* iPad ngang: 8 nút mốc chia 2 hàng x 4, chữ luôn trên một dòng */
+@media screen and (min-width:768px) and (max-width:1439px) and (orientation:landscape) {
+  html body:not(#n0):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9) .event-stamp-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html body:not(#n0):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9) .event-stamp-grid>button{white-space:nowrap!important;min-width:0;padding-left:4px!important;padding-right:4px!important;gap:4px!important}
+}
+</style>
 </body>
 </html>
 
