@@ -7911,6 +7911,7 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
       state.patient.id = document.getElementById('pt-id').value;
       const weightInput = document.getElementById('pt-weight');
       if (Number(weightInput.value) < 0) { weightInput.value = ''; showToast('Cân nặng không được âm', 'error'); }
+      if (Number(weightInput.value) > 300) { weightInput.value = ''; showToast('Cân nặng tối đa 300 kg', 'error'); }
       state.patient.weight = parseFloat(weightInput.value) || 0;
       state.patient.height = parseFloat(document.getElementById('pt-height').value) || 0;
       state.patient.asa = document.getElementById('pt-asa').value;
@@ -8088,13 +8089,25 @@ let adminDetailsCloseTimer = null;
       const h = state.patient.height;
       const isMale = state.patient.gender === 'M';
 
+      // Tuổi nhập dạng "45t", "5 tuổi", "18th", "6 tháng", "20 ngày"
+      const ageText = String(state.patient.age || '').trim().toLowerCase().replace(',', '.');
+      const ageNum = parseFloat(ageText);
+      const ageYears = !Number.isFinite(ageNum) ? null
+        : /^[\d.]+\s*(th|m)/.test(ageText) ? ageNum / 12
+        : /^[\d.]+\s*(ng|d)/.test(ageText) ? ageNum / 365 : ageNum;
+      const isChild = ageYears !== null && ageYears < 18;
+      const needAge = ageYears === null && h > 0 && h < 140;
+
       let ibw = 0;
-      if (h > 100) {
+      if (isChild) {
+        // Nhi 1–17 tuổi, cao trên 74 cm: Traub-Kichen IBW = 2.396 × e^(0.01863 × cm)
+        if (ageYears >= 1 && h > 74) ibw = Math.round(2.396 * Math.exp(0.01863 * h) * 10) / 10;
+      } else if (!needAge && h > 100) {
         ibw = (isMale ? 50 : 45.5) + 0.91 * (h - 152.4);
         ibw = Math.max(10, Math.round(ibw * 10) / 10);
       }
 
-      document.getElementById('calc-ibw').textContent = ibw > 0 ? `IBW: ${ibw} kg` : 'IBW: -- kg';
+      document.getElementById('calc-ibw').textContent = ibw > 0 ? `IBW${isChild ? ' (nhi)' : ''}: ${ibw} kg` : needAge ? 'IBW: nhập tuổi' : 'IBW: -- kg';
 
       if (w > 0) {
         const propLow = Math.round(w * 2);
@@ -12007,10 +12020,10 @@ inf.drug = newDrug;
     function renderFluids() {
       renderFluidOutGrid();
 
-      const totalIn = state.fluidsIn.reduce((sum, f) => sum + f.volume, 0);
+      const totalIn = Math.round(state.fluidsIn.reduce((sum, f) => sum + f.volume, 0) * 10) / 10;
       const customOutSum = Object.values(state.outputs.custom || {}).reduce((sum, v) => sum + (v || 0), 0);
-      const totalOut = (state.outputs.blood || 0) + (state.outputs.urine || 0) + customOutSum;
-      const balance = totalIn - totalOut;
+      const totalOut = Math.round(((state.outputs.blood || 0) + (state.outputs.urine || 0) + customOutSum) * 10) / 10;
+      const balance = Math.round((totalIn - totalOut) * 10) / 10;
 
       document.getElementById('fluid-total-in').textContent = `${totalIn} mL`;
       document.getElementById('fluid-total-out').textContent = `${totalOut} mL`;
@@ -12497,10 +12510,10 @@ inf.drug = newDrug;
         groupedFluids[f.name].total += f.volume;
         groupedFluids[f.name].entries.push({time:f.time,date:getMedicationRecordDate(f),label:`+${f.volume}mL`,sortAt:getMedicationRecordTimestamp(f)});
       });
-      const totalIn = state.fluidsIn.reduce((s, f) => s + f.volume, 0);
+      const totalIn = Math.round(state.fluidsIn.reduce((s, f) => s + f.volume, 0) * 10) / 10;
       const customOutSum = Object.values(state.outputs.custom || {}).reduce((s, v) => s + (v || 0), 0);
-      const totalOut = (state.outputs.blood || 0) + (state.outputs.urine || 0) + customOutSum;
-      const bal = totalIn - totalOut;
+      const totalOut = Math.round(((state.outputs.blood || 0) + (state.outputs.urine || 0) + customOutSum) * 10) / 10;
+      const bal = Math.round((totalIn - totalOut) * 10) / 10;
 
       let fluidsHtml = Object.entries(groupedFluids)
         .sort((a,b) => Math.min(...a[1].entries.map(x=>x.sortAt)) - Math.min(...b[1].entries.map(x=>x.sortAt)))
