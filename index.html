@@ -3435,6 +3435,17 @@ body.light-mode #chart-context-inspector .ci-row.active{background:linear-gradie
   #chart-workspace-card .chart-title-row>div{justify-content:space-between}
 }
 </style>
+<style id="print-sheet-always-light">
+/* Tờ phiếu luôn là giấy trắng, không theo chủ đề tối/sáng của ứng dụng. */
+#print-preview-modal > #printable-sheet,
+#event-table-modal #event-table-print-area {
+  background:#fff !important;
+  color:#000 !important;
+  border-color:#cbd5e1 !important;
+  color-scheme:light;
+}
+#print-preview-modal #printable-sheet :is(h1,h2,h3,h4,h5) { color:#000 !important; -webkit-text-fill-color:#000 !important; }
+</style>
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden">
   <script>if (document.documentElement.classList.contains('light')) document.body.classList.add('light-mode');</script>
